@@ -40,12 +40,17 @@
       <div class="smx-nextmap" data-draw="next-map" data-source="track_maps"></div>
     </section>
 
-    <section class="smx-box smx-upnext">
+    <section class="smx-box smx-upnext smx-rlist">
       <h2>Next 5 rounds</h2>
-      <div class="smx-strip" id="upcoming" data-draw="strip" data-source="schedule" aria-label="The five rounds after the next one"></div>
+      <div class="smx-wrap">
+        <table data-source="schedule" aria-label="The five rounds after the next one">
+          <thead><tr><th class="n">Rd</th><th>Venue</th><th>Local time</th><th>Your time</th><th>Series</th><th>250 class</th><th>Track map</th></tr></thead>
+          <tbody data-draw="up-rows"></tbody>
+        </table>
+      </div>
     </section>
 
-    <section class="smx-box" id="calendar">
+    <section class="smx-box smx-rlist" id="calendar">
       <h2>Race calendar</h2>
       <p class="sub">Each round's start in the venue's local time, side by side with your time. Motocross times marked "expected" follow the 2026 race-day slots until the 2027 times are announced; playoff times are still TBA. In Supercross the 250s race as separate West and East divisions (seven rounds each), meeting at three East/West Showdowns.</p>
       <div class="smx-controls" role="group" aria-label="Filter by series">
@@ -54,9 +59,10 @@
         <button class="smx-chipbtn" type="button" data-series="Motocross" aria-pressed="false">Motocross</button>
         <button class="smx-chipbtn" type="button" data-series="SMX Playoffs" aria-pressed="false">Playoffs</button>
       </div>
-      <div class="smx-legend smx-conf-legend"><span><i class="is-west"></i>250 West week</span><span><i class="is-east"></i>250 East week</span><span><i class="is-showdown"></i>East/West Showdown</span></div>
-      <div class="smx-wrap">
-        <table data-source="schedule" data-row-key="round">
+      <div class="smx-legend smx-conf-legend"><span><i class="is-west"></i>250 West week</span><span><i class="is-east"></i>250 East week</span><span><i class="is-showdown"></i>East/West Showdown</span><span><i class="is-mx"></i>Motocross</span><span><i class="is-po"></i>Playoffs</span></div>
+      <div class="smx-month" data-draw="cal-month" data-source="schedule" aria-label="2027 race calendar by month"></div>
+      <div class="smx-wrap smx-calpick">
+        <table data-source="schedule" data-row-key="round" aria-label="The race picked on the calendar">
           <thead><tr>
             <th data-field="round" class="n">Rd</th>
             <th data-field="venue">Venue</th>
@@ -448,7 +454,12 @@ document.querySelectorAll('#calendar .smx-chipbtn').forEach((btn) => {
   btn.addEventListener('click', () => {
     window.SMX.series = btn.dataset.series || '';
     document.querySelectorAll('#calendar .smx-chipbtn').forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-    dash.draw('cal-rows');
+    const sd = dash.data('schedule');
+    if (sd.status === 'ok') {
+      const cur = sd.data.find((x) => String(x.round) === String(window.SMX.calPick));
+      if (!cur || !window.SMX.calShown(cur)) { window.SMX.calPick = null; window.SMX.calMonth = null; window.SMX.openHist = null; window.SMX.openRound = null; }
+    }
+    window.SMX.redrawRaces();
   });
 });
 
@@ -470,25 +481,6 @@ dash.draw('cd', (el) => {
   const ms = Math.max(0, window.SMX.startOf(n) - Date.now());
   const v = { d: Math.floor(ms / 86400e3), h: Math.floor(ms / 3600e3) % 24, m: Math.floor(ms / 60e3) % 60, s: Math.floor(ms / 1e3) % 60 }[el.dataset.unit];
   el.textContent = el.dataset.unit === 'd' ? String(v) : String(v).padStart(2, '0');
-});
-
-dash.draw('strip', (el) => {
-  const s = dash.data('schedule');
-  el.replaceChildren();
-  if (s.status === 'error') { const p = document.createElement('p'); p.className = 'smx-err'; p.textContent = "Couldn't load the calendar."; el.append(p); return; }
-  if (s.status !== 'ok') { el.textContent = '—'; return; }
-  window.SMX.upcoming(s.data).slice(1, 6).forEach((r) => {
-    const c = document.createElement('div'); c.className = 'smx-fx';
-    const k = document.createElement('div'); k.className = 'smx-fx-k'; k.style.color = window.SMX.col[r.series]; k.textContent = `Rd ${r.round} · ${window.SMX.short[r.series]}` + (r.conference ? ' · ' + window.SMX.confLabel[r.conference] : '');
-    const t = document.createElement('div'); t.className = 'smx-fx-t';
-    const i = document.createElement('i'); i.style.background = window.SMX.col[r.series];
-    t.append(i, document.createTextNode(r.venue));
-    const v = document.createElement('div'); v.className = 'smx-fx-v';
-    v.textContent = [r.stadium && r.stadium !== 'TBA' ? r.stadium : '', r.location].filter(Boolean).join(' · ') || 'Venue TBA';
-    const ml = document.createElement('div'); ml.className = 'smx-fx-lbl'; ml.textContent = 'Your time';
-    const m = document.createElement('div'); m.className = 'smx-fx-d smx-fx-mine'; m.textContent = window.SMX.mine(r);
-    c.append(k, t, v, ml, m); el.append(c);
-  });
 });
 
 dash.draw('count', (el) => {
@@ -539,111 +531,217 @@ dash.draw('timeline', (el) => {
   if (next) svg.append('text').attr('x', Math.min(W - m.r - 30, x(window.SMX.dayOf(next.date)) + r + 6)).attr('y', y(next.series) - 10).text('Next').style('fill', 'var(--smx-accent)').style('font-weight', 700);
 });
 
+/* one race as a calendar row (plus its open track history and map rows); scope keeps each table's open panels apart */
+window.SMX.raceRows = (r, tbody, next, up, scope) => {
+  const key = scope + ':' + r.round;
+  const tr = document.createElement('tr'); tr.dataset.key = String(r.round);
+  if (next && r.round === next.round) tr.className = 'is-next';
+  else if (!up.includes(r)) tr.className = 'past';
+  if (r.conference) tr.classList.add('conf-' + String(r.conference).toLowerCase());
+  const mk = (t, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = t; return td; };
+  const v = document.createElement('td');
+  const vb = document.createElement('b'); vb.textContent = r.venue; v.append(vb);
+  if (next && r.round === next.round) { const bd = document.createElement('span'); bd.className = 'smx-badge'; bd.textContent = 'Next'; v.append(bd); }
+  const vs = document.createElement('div'); vs.style.color = 'var(--smx-muted)'; vs.style.fontSize = 'var(--cds-font-size-caption)';
+  vs.textContent = [r.stadium && r.stadium !== 'TBA' ? r.stadium : '', r.location].filter(Boolean).join(' · '); v.append(vs);
+  const hist = window.SMX.histFor(r.venue);
+  const histOpen = hist && window.SMX.openHist === key;
+  if (hist) {
+    // previous winners, always on show under the venue
+    const pick = (val) => {
+      let t = String(val || '');
+      const m = t.match(/A([12]):\s*([^·]+)/g);
+      if (m) { const want = /Anaheim 2/.test(r.venue) ? 'A2' : 'A1'; const hit = m.find((x) => x.startsWith(want)); if (hit) t = hit.replace(/^A[12]:\s*/, ''); }
+      return t.replace(/\s*\([^)]*\)/g, '').trim();
+    };
+    const pw = document.createElement('div'); pw.className = 'smx-pw';
+    const isNew = !hist.last_year || hist.last_year === '—';
+    const ph = document.createElement('span'); ph.className = 'smx-pw-h';
+    ph.textContent = isNew ? 'Previous winners' : `Previous winners · ${hist.last_year}`;
+    pw.append(ph);
+    if (isNew) {
+      const nr = document.createElement('span'); nr.className = 'smx-pw-f'; nr.textContent = 'New venue: first race here in 2027';
+      pw.append(nr);
+    } else {
+      [['450', hist.last_450], ['250', hist.last_250]].forEach(([cls, who]) => {
+        const row = document.createElement('span'); row.className = 'smx-pw-r';
+        const tag = document.createElement('i'); tag.className = 'c' + cls; tag.textContent = cls;
+        const nm = document.createElement('span'); nm.textContent = pick(who) || '—';
+        row.append(tag, nm); pw.append(row);
+      });
+      if (/^\d{4}$/.test(String(hist.first_raced).trim())) {
+        const fr = document.createElement('span'); fr.className = 'smx-pw-f'; fr.textContent = `Racing here since ${String(hist.first_raced).trim()}`;
+        pw.append(fr);
+      }
+    }
+    v.append(pw);
+    const hb = document.createElement('button'); hb.type = 'button'; hb.className = 'smx-histbtn';
+    hb.setAttribute('aria-expanded', histOpen ? 'true' : 'false');
+    hb.setAttribute('aria-label', `${histOpen ? 'Hide' : 'Show'} the ${r.venue} track history`);
+    hb.textContent = histOpen ? 'Hide history ▴' : 'Track history ▾';
+    hb.addEventListener('click', () => { window.SMX.openHist = histOpen ? null : key; window.SMX.redrawRaces(); });
+    v.append(hb);
+  }
+  const se = document.createElement('td'); const dot = document.createElement('i'); dot.className = 'smx-dot'; dot.style.background = window.SMX.col[r.series];
+  se.append(dot, document.createTextNode(window.SMX.short[r.series]));
+  const cf = document.createElement('td');
+  if (r.conference) cf.append(window.SMX.conf(r)); else { cf.textContent = '—'; cf.className = 'muted'; }
+  if (r.triple_crown === 'yes') { const tc = document.createElement('span'); tc.className = 'smx-tc'; tc.textContent = 'Triple Crown'; cf.append(tc); }
+  const mc = document.createElement('td');
+  const mp = window.SMX.mapFor(r.round);
+  if (mp) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'smx-thumb';
+    b.setAttribute('aria-label', `Show the ${r.venue} track map`);
+    const im = new Image(); im.src = mp.map; im.alt = ''; im.loading = 'lazy'; b.append(im);
+    b.setAttribute('aria-expanded', window.SMX.openRound === key ? 'true' : 'false');
+    b.addEventListener('click', () => window.SMX.showMap(key));
+    mc.append(b);
+  } else { mc.textContent = r.series === 'Supercross' ? 'Not released' : '—'; mc.className = 'muted'; }
+  tr.append(mk(r.round, 'n'), v, mk(window.SMX.local(r)), mk(window.SMX.mine(r), r.start_utc ? 'hl' : ''), se, cf, mc);
+  tbody.append(tr);
+  if (histOpen) {
+    const hr = document.createElement('tr'); hr.className = 'smx-maprow smx-histrow';
+    const td = document.createElement('td'); td.colSpan = 7;
+    const box = document.createElement('div'); box.className = 'smx-hist';
+    const head = document.createElement('div'); head.className = 'smx-hist-head';
+    const ht = document.createElement('b'); ht.textContent = `${r.venue} history`;
+    const fy = document.createElement('span'); fy.className = 'smx-hist-first'; fy.textContent = 'First raced: ' + hist.first_raced;
+    head.append(ht, fy);
+    const p = document.createElement('p'); p.textContent = hist.history;
+    const grid = document.createElement('div'); grid.className = 'smx-hist-grid';
+    const cell = (k, val, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const kk = document.createElement('span'); kk.textContent = k; const vv = document.createElement('b'); vv.textContent = val; d.append(kk, vv); return d; };
+    const yr = hist.last_year && hist.last_year !== '—' ? ` (${hist.last_year})` : '';
+    grid.append(cell('Last 450 winner' + yr, hist.last_450), cell('Last 250 winner' + yr, hist.last_250), cell('Most 450 wins here', hist.most_wins, 'wide'));
+    box.append(head, p, grid); td.append(box); hr.append(td); tbody.append(hr);
+  }
+  if (mp && window.SMX.openRound === key) {
+    const mr = document.createElement('tr'); mr.className = 'smx-maprow';
+    const td = document.createElement('td'); td.colSpan = 7;
+    const fb = document.createElement('button'); fb.type = 'button'; fb.className = 'smx-mapfull';
+    fb.setAttribute('aria-label', `Close the ${r.venue} track map`);
+    const big = new Image(); big.src = mp.map; big.alt = `2027 ${r.venue} track map`;
+    const cap = document.createElement('span'); cap.textContent = `Rd ${r.round} · ${r.venue} track map · tap to close`;
+    fb.append(big, cap);
+    fb.addEventListener('click', () => window.SMX.showMap(key));
+    td.append(fb); mr.append(td); tbody.append(mr);
+  }
+};
+window.SMX.redrawRaces = () => { dash.draw('cal-rows'); dash.draw('up-rows'); dash.draw('cal-month'); };
+const smxRaceMsg = (tbody, s, n) => {
+  const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7;
+  td.textContent = s.status === 'error' ? "Couldn't load the calendar." : (s.status === 'ok' ? n : 'Loading…');
+  if (s.status === 'error') td.className = 'smx-err';
+  tr.append(td); tbody.append(tr);
+};
+
+/* the five rounds after the next one, as calendar rows */
+dash.draw('up-rows', (tbody) => {
+  const s = dash.data('schedule');
+  tbody.replaceChildren();
+  if (s.status !== 'ok') { smxRaceMsg(tbody, s); return; }
+  const up = window.SMX.upcoming(s.data);
+  const list = up.slice(1, 6);
+  if (!list.length) { smxRaceMsg(tbody, s, 'No more rounds this season.'); return; }
+  list.forEach((r) => window.SMX.raceRows(r, tbody, up[0], up, 'up'));
+});
+
+/* race calendar: a month grid, with the picked race shown under it */
+window.SMX.raceDay = (r) => { const d = window.SMX.startOf(r); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+window.SMX.ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+window.SMX.calMonth = null;
+window.SMX.calPick = null;
+window.SMX.calShown = (r) => { const f = window.SMX.series; return !f || (f.startsWith('conf:') ? r.conference === f.slice(5) : r.series === f); };
+window.SMX.calDefaults = (rows) => {
+  const up = window.SMX.upcoming(rows);
+  const first = up.find(window.SMX.calShown) || rows.filter(window.SMX.calShown).slice(-1)[0] || up[0] || rows[0];
+  if (!first) return;
+  const d = window.SMX.raceDay(first);
+  if (!window.SMX.calMonth) window.SMX.calMonth = d.getFullYear() + '-' + (d.getMonth() + 1);
+  if (window.SMX.calPick == null) window.SMX.calPick = String(first.round);
+};
+
+dash.draw('cal-month', (el) => {
+  const s = dash.data('schedule');
+  el.replaceChildren();
+  if (s.status !== 'ok') { const p = document.createElement('p'); p.className = s.status === 'error' ? 'smx-err' : 'smx-muted'; p.textContent = s.status === 'error' ? "Couldn't load the calendar." : 'Loading…'; el.append(p); return; }
+  const rows = s.data;
+  window.SMX.calDefaults(rows);
+  const up = window.SMX.upcoming(rows); const next = up[0];
+  const months = Array.from(new Set(rows.map((r) => { const d = window.SMX.raceDay(r); return d.getFullYear() + '-' + (d.getMonth() + 1); })));
+  months.sort((a, b) => { const [ay, am] = a.split('-').map(Number), [by, bm] = b.split('-').map(Number); return ay - by || am - bm; });
+  if (!months.includes(window.SMX.calMonth)) window.SMX.calMonth = months[0];
+  const [Y, M] = window.SMX.calMonth.split('-').map(Number);
+  const idx = months.indexOf(window.SMX.calMonth);
+  const byDay = {};
+  rows.forEach((r) => { const k = window.SMX.ymd(window.SMX.raceDay(r)); (byDay[k] = byDay[k] || []).push(r); });
+
+  const head = document.createElement('div'); head.className = 'smx-mhead';
+  const nav = (dir, label) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'smx-mnav'; b.textContent = dir < 0 ? '‹' : '›';
+    b.setAttribute('aria-label', label);
+    const to = months[idx + dir];
+    if (!to) b.disabled = true;
+    else b.addEventListener('click', () => {
+      window.SMX.calMonth = to;
+      const [ty, tm] = to.split('-').map(Number);
+      const inMonth = rows.filter((r) => { const d = window.SMX.raceDay(r); return d.getFullYear() === ty && d.getMonth() + 1 === tm; });
+      const pick = inMonth.find((r) => up.includes(r) && window.SMX.calShown(r)) || inMonth.find(window.SMX.calShown) || inMonth[0];
+      if (pick) window.SMX.calPick = String(pick.round);
+      window.SMX.openHist = null; window.SMX.openRound = null;
+      window.SMX.redrawRaces();
+    });
+    return b;
+  };
+  const title = document.createElement('b'); title.className = 'smx-mtitle';
+  title.textContent = new Intl.DateTimeFormat('en-AU', { month: 'long', year: 'numeric' }).format(new Date(Y, M - 1, 1));
+  const cnt = rows.filter((r) => { const d = window.SMX.raceDay(r); return d.getFullYear() === Y && d.getMonth() + 1 === M && window.SMX.calShown(r); }).length;
+  const sub = document.createElement('span'); sub.className = 'smx-mcount'; sub.textContent = cnt === 1 ? '1 round' : cnt + ' rounds';
+  const tw = document.createElement('div'); tw.className = 'smx-mtitlewrap'; tw.append(title, sub);
+  head.append(nav(-1, 'Previous month'), tw, nav(1, 'Next month'));
+
+  const grid = document.createElement('div'); grid.className = 'smx-mgrid'; grid.setAttribute('role', 'grid');
+  ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach((d) => { const h = document.createElement('div'); h.className = 'smx-mdow'; h.textContent = d; grid.append(h); });
+  const first = new Date(Y, M - 1, 1);
+  const lead = (first.getDay() + 6) % 7;
+  const days = new Date(Y, M, 0).getDate();
+  const today = window.SMX.ymd(new Date());
+  for (let i = 0; i < lead; i++) { const c = document.createElement('div'); c.className = 'smx-mday is-blank'; grid.append(c); }
+  for (let d = 1; d <= days; d++) {
+    const k = window.SMX.ymd(new Date(Y, M - 1, d));
+    const races = (byDay[k] || []);
+    const c = document.createElement('div'); c.className = 'smx-mday';
+    if (k === today) c.classList.add('is-today');
+    const num = document.createElement('span'); num.className = 'smx-mnum'; num.textContent = String(d); c.append(num);
+    races.forEach((r) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'smx-mrace';
+      b.style.setProperty('--race', (r.conference && { West: '#2FBF71', East: '#4FB8E6', Showdown: '#F5B800' }[r.conference]) || { Motocross: '#FF8A3D', 'SMX Playoffs': '#C084FC' }[r.series] || '#F5B800');
+      if (!window.SMX.calShown(r)) b.classList.add('is-off');
+      if (!up.includes(r)) b.classList.add('is-past');
+      if (next && r.round === next.round) b.classList.add('is-next');
+      if (String(r.round) === String(window.SMX.calPick)) { b.classList.add('is-picked'); b.setAttribute('aria-pressed', 'true'); } else b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', `Round ${r.round}, ${r.venue}, ${window.SMX.mine(r)}`);
+      const rd = document.createElement('span'); rd.className = 'smx-mrd'; rd.textContent = 'Rd ' + r.round;
+      const vn = document.createElement('span'); vn.className = 'smx-mvenue'; vn.textContent = r.venue.replace(/^SMX /, '').replace('World Championship Final', 'Final');
+      b.append(rd, vn);
+      b.addEventListener('click', () => { window.SMX.calPick = String(r.round); window.SMX.openHist = null; window.SMX.openRound = null; window.SMX.redrawRaces(); });
+      c.classList.add('has-race'); c.append(b);
+    });
+    grid.append(c);
+  }
+  const tail = (7 - ((lead + days) % 7)) % 7;
+  for (let i = 0; i < tail; i++) { const c = document.createElement('div'); c.className = 'smx-mday is-blank'; grid.append(c); }
+  el.append(head, grid);
+});
+
 dash.draw('cal-rows', (tbody) => {
   const s = dash.data('schedule');
   tbody.replaceChildren();
-  if (s.status !== 'ok') {
-    const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7;
-    td.textContent = s.status === 'error' ? "Couldn't load the calendar." : 'Loading…';
-    if (s.status === 'error') td.className = 'smx-err';
-    tr.append(td); tbody.append(tr); return;
-  }
+  if (s.status !== 'ok') { smxRaceMsg(tbody, s); return; }
+  window.SMX.calDefaults(s.data);
   const up = window.SMX.upcoming(s.data);
-  const next = up[0];
-  const f = window.SMX.series;
-  s.data.filter((r) => !f || (f.startsWith('conf:') ? r.conference === f.slice(5) : r.series === f)).forEach((r) => {
-    const tr = document.createElement('tr'); tr.dataset.key = String(r.round);
-    if (next && r.round === next.round) tr.className = 'is-next';
-    else if (!up.includes(r)) tr.className = 'past';
-    if (r.conference) tr.classList.add('conf-' + String(r.conference).toLowerCase());
-    const mk = (t, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = t; return td; };
-    const v = document.createElement('td');
-    const vb = document.createElement('b'); vb.textContent = r.venue; v.append(vb);
-    if (next && r.round === next.round) { const bd = document.createElement('span'); bd.className = 'smx-badge'; bd.textContent = 'Next'; v.append(bd); }
-    const vs = document.createElement('div'); vs.style.color = 'var(--smx-muted)'; vs.style.fontSize = 'var(--cds-font-size-caption)';
-    vs.textContent = [r.stadium && r.stadium !== 'TBA' ? r.stadium : '', r.location].filter(Boolean).join(' · '); v.append(vs);
-    const hist = window.SMX.histFor(r.venue);
-    const histOpen = hist && window.SMX.openHist === String(r.round);
-    if (hist) {
-      // previous winners, always on show under the venue
-      const pick = (val) => {
-        let t = String(val || '');
-        const m = t.match(/A([12]):\s*([^·]+)/g);
-        if (m) { const want = /Anaheim 2/.test(r.venue) ? 'A2' : 'A1'; const hit = m.find((x) => x.startsWith(want)); if (hit) t = hit.replace(/^A[12]:\s*/, ''); }
-        return t.replace(/\s*\([^)]*\)/g, '').trim();
-      };
-      const pw = document.createElement('div'); pw.className = 'smx-pw';
-      const isNew = !hist.last_year || hist.last_year === '—';
-      const ph = document.createElement('span'); ph.className = 'smx-pw-h';
-      ph.textContent = isNew ? 'Previous winners' : `Previous winners · ${hist.last_year}`;
-      pw.append(ph);
-      if (isNew) {
-        const nr = document.createElement('span'); nr.className = 'smx-pw-f'; nr.textContent = 'New venue: first race here in 2027';
-        pw.append(nr);
-      } else {
-        [['450', hist.last_450], ['250', hist.last_250]].forEach(([cls, who]) => {
-          const row = document.createElement('span'); row.className = 'smx-pw-r';
-          const tag = document.createElement('i'); tag.className = 'c' + cls; tag.textContent = cls;
-          const nm = document.createElement('span'); nm.textContent = pick(who) || '—';
-          row.append(tag, nm); pw.append(row);
-        });
-        if (/^\d{4}$/.test(String(hist.first_raced).trim())) {
-          const fr = document.createElement('span'); fr.className = 'smx-pw-f'; fr.textContent = `Racing here since ${String(hist.first_raced).trim()}`;
-          pw.append(fr);
-        }
-      }
-      v.append(pw);
-      const hb = document.createElement('button'); hb.type = 'button'; hb.className = 'smx-histbtn';
-      hb.setAttribute('aria-expanded', histOpen ? 'true' : 'false');
-      hb.setAttribute('aria-label', `${histOpen ? 'Hide' : 'Show'} the ${r.venue} track history`);
-      hb.textContent = histOpen ? 'Hide history ▴' : 'Track history ▾';
-      hb.addEventListener('click', () => { window.SMX.openHist = histOpen ? null : String(r.round); dash.draw('cal-rows'); });
-      v.append(hb);
-    }
-    const se = document.createElement('td'); const dot = document.createElement('i'); dot.className = 'smx-dot'; dot.style.background = window.SMX.col[r.series];
-    se.append(dot, document.createTextNode(window.SMX.short[r.series]));
-    const cf = document.createElement('td');
-    if (r.conference) cf.append(window.SMX.conf(r)); else { cf.textContent = '—'; cf.className = 'muted'; }
-    if (r.triple_crown === 'yes') { const tc = document.createElement('span'); tc.className = 'smx-tc'; tc.textContent = 'Triple Crown'; cf.append(tc); }
-    const mc = document.createElement('td');
-    const mp = window.SMX.mapFor(r.round);
-    if (mp) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'smx-thumb';
-      b.setAttribute('aria-label', `Show the ${r.venue} track map`);
-      const im = new Image(); im.src = mp.map; im.alt = ''; im.loading = 'lazy'; b.append(im);
-      b.setAttribute('aria-expanded', window.SMX.openRound === String(r.round) ? 'true' : 'false');
-      b.addEventListener('click', () => window.SMX.showMap(r.round));
-      mc.append(b);
-    } else { mc.textContent = r.series === 'Supercross' ? 'Not released' : '—'; mc.className = 'muted'; }
-    tr.append(mk(r.round, 'n'), v, mk(window.SMX.local(r)), mk(window.SMX.mine(r), r.start_utc ? 'hl' : ''), se, cf, mc);
-    tbody.append(tr);
-    if (histOpen) {
-      const hr = document.createElement('tr'); hr.className = 'smx-maprow smx-histrow';
-      const td = document.createElement('td'); td.colSpan = 7;
-      const box = document.createElement('div'); box.className = 'smx-hist';
-      const head = document.createElement('div'); head.className = 'smx-hist-head';
-      const ht = document.createElement('b'); ht.textContent = `${r.venue} history`;
-      const fy = document.createElement('span'); fy.className = 'smx-hist-first'; fy.textContent = 'First raced: ' + hist.first_raced;
-      head.append(ht, fy);
-      const p = document.createElement('p'); p.textContent = hist.history;
-      const grid = document.createElement('div'); grid.className = 'smx-hist-grid';
-      const cell = (k, val, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const kk = document.createElement('span'); kk.textContent = k; const vv = document.createElement('b'); vv.textContent = val; d.append(kk, vv); return d; };
-      const yr = hist.last_year && hist.last_year !== '—' ? ` (${hist.last_year})` : '';
-      grid.append(cell('Last 450 winner' + yr, hist.last_450), cell('Last 250 winner' + yr, hist.last_250), cell('Most 450 wins here', hist.most_wins, 'wide'));
-      box.append(head, p, grid); td.append(box); hr.append(td); tbody.append(hr);
-    }
-    if (mp && window.SMX.openRound === String(r.round)) {
-      const mr = document.createElement('tr'); mr.className = 'smx-maprow';
-      const td = document.createElement('td'); td.colSpan = 7;
-      const fb = document.createElement('button'); fb.type = 'button'; fb.className = 'smx-mapfull';
-      fb.setAttribute('aria-label', `Close the ${r.venue} track map`);
-      const big = new Image(); big.src = mp.map; big.alt = `2027 ${r.venue} track map`;
-      const cap = document.createElement('span'); cap.textContent = `Rd ${r.round} · ${r.venue} track map · tap to close`;
-      fb.append(big, cap);
-      fb.addEventListener('click', () => window.SMX.showMap(r.round));
-      td.append(fb); mr.append(td); tbody.append(mr);
-    }
-  });
+  const r = s.data.find((x) => String(x.round) === String(window.SMX.calPick));
+  if (!r) { smxRaceMsg(tbody, s, 'Pick a race day on the calendar.'); return; }
+  window.SMX.raceRows(r, tbody, up[0], up, 'cal');
 });
 
 const smxRow = (el) => { const s = dash.data(el.dataset.source); const p = (el.dataset.where || '').split('=')[1]; return s.status === 'ok' ? s.data.find((x) => String(x.pos) === p) : null; };
@@ -682,7 +780,7 @@ window.SMX.histFor = (venue) => {
   if (h.status !== 'ok' || !h.data) return null;
   return h.data.find((x) => String(x.venue) === String(venue)) || null;
 };
-dash.draw('th-ready', () => { dash.draw('cal-rows'); });
+dash.draw('th-ready', () => { dash.draw('cal-rows'); dash.draw('up-rows'); });
 
 window.SMX.openRound = null;
 window.SMX.mapFor = (round) => {
@@ -692,9 +790,9 @@ window.SMX.mapFor = (round) => {
   return row && /^\/_blob\/[A-Za-z0-9]+$/.test(String(row.map)) ? row : null;
 };
 window.SMX.nextBig = false;
-window.SMX.showMap = (round) => {
-  window.SMX.openRound = window.SMX.openRound === String(round) ? null : String(round);
-  dash.draw('cal-rows');
+window.SMX.showMap = (key) => {
+  window.SMX.openRound = window.SMX.openRound === String(key) ? null : String(key);
+  window.SMX.redrawRaces();
 };
 
 dash.draw('next-map', (el) => {
@@ -1305,11 +1403,11 @@ document.querySelectorAll('#smx-reset').forEach((btn) => btn.addEventListener('c
   click('.smx-pick[data-pick="series"][data-val="smx"]');
   click('.smx-pick[data-pick="cls"][data-val="450"]');
   click('.smx-confpick[data-conf="west"]');
-  if (window.SMX) { window.SMX.openHist = null; window.SMX.openRound = null; window.SMX.nextBig = false; window.SMX.rider = null; }
+  if (window.SMX) { window.SMX.openHist = null; window.SMX.openRound = null; window.SMX.nextBig = false; window.SMX.rider = null; window.SMX.calMonth = null; window.SMX.calPick = null; }
   document.querySelectorAll('.smx dialog[open]').forEach((d) => d.close());
   document.querySelectorAll('.smx-ig-panel').forEach((p) => { p.hidden = true; });
   try { dash.resetParams(); } catch (e) { /* no filters stored */ }
-  dash.draw('cal-rows'); dash.draw('next-map');
+  window.SMX.redrawRaces(); dash.draw('next-map');
   click('#nav-season');
   window.scrollTo({ top: 0 });
 }));
