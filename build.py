@@ -106,6 +106,7 @@ def main():
     page = re.sub(r'(src|href)="([\w.-]+\.(?:js|css))"', stamp, page)
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page)
     open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><title>SMXInsider.au</title><a href="/">SMXInsider.au</a>\n')
+    open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nAllow: /\n')
     open(os.path.join(OUT, 'CNAME'), 'w').write('smxinsider.au\n')
     open(os.path.join(OUT, '.nojekyll'), 'w').write('')
     print('built', len(os.listdir(OUT)), 'files')
