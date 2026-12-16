@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Builds the SMXInsider.au website from the dashboard's files and data.
+
+  app/       the dashboard's page files (index.html, style.css)
+  data/      the dataset files and datasets.json (id -> file, format, kind, updated)
+  blob/      images and fonts the dashboard links as /_blob/<id> (track maps, the Kanit font)
+  shell/     this website's own files: site.css, dash-shim.js, d3
+Writes everything into docs/ for GitHub Pages (custom domain smxinsider.au).
+"""
+import hashlib, json, os, re, shutil
+ROOT = os.path.dirname(os.path.abspath(__file__))
+APP, DATA, BLOB, SHELL, OUT = (os.path.join(ROOT, d) for d in ('app', 'data', 'blob', 'shell', 'docs'))
+
+SITE_TEXT = [
+    ('Summaries are written for this dashboard;', 'Summaries are written for SMXInsider.au;'),
+]
+
+def main():
+    if os.path.isdir(OUT):
+        for n in os.listdir(OUT):
+            p = os.path.join(OUT, n)
+            shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+    else:
+        os.makedirs(OUT)
+    for n in os.listdir(APP):
+        if n == 'index.html':
+            continue
+        src = os.path.join(APP, n)
+        if n.endswith('.js'):
+            js = open(src, encoding='utf-8').read()
+            js = re.sub(r'/(\(\?<[=!][^/\n]*?)/(?=\))', lambda m: 'new RegExp(' + json.dumps(m.group(1)) + ')', js)
+            open(os.path.join(OUT, n), 'w', encoding='utf-8').write('(function () {\n' + js + '\n})();\n')
+        else:
+            shutil.copy(src, os.path.join(OUT, n))
+    for n in ('site.css', 'dash-shim.js', 'd3.min.js', 'd3-LICENSE.txt'):
+        shutil.copy(os.path.join(SHELL, n), os.path.join(OUT, n))
+    shutil.copytree(DATA, os.path.join(OUT, 'data'))
+    if os.path.isdir(BLOB):
+        shutil.copytree(BLOB, os.path.join(OUT, '_blob'))
+    body = open(os.path.join(APP, 'index.html'), encoding='utf-8').read()
+    body = re.sub(r'<meta name="dash-[^"]*"[^>]*>\s*', '', body)
+    body = re.sub(r'<link rel="stylesheet" href="style.css">\s*', '', body)
+    for a, b in SITE_TEXT:
+        body = body.replace(a, b)
+
+    def scoped(m):
+        js = m.group(1)
+        # older iPhones (iOS before 16.4) can't read a regex lookbehind: build it at run time instead
+        js = re.sub(r'/(\(\?<[=!](?:\\.|\[[^\]]*\]|[^/\\\n\[])*?)/([gimsuy]*)(?=[.,);\s])',
+                    lambda r: 'new RegExp(' + json.dumps(r.group(1)) + (', ' + json.dumps(r.group(2)) if r.group(2) else '') + ')', js)
+        return '<script>(function () {' + js + '})();</script>'
+    body = re.sub(r'<script>(.*?)</script>', scoped, body, flags=re.S)
+
+    # the shield from the page header becomes the site's icon
+    m = re.search(r'<div class="smx-mark"[^>]*>(<svg.*?</svg>)</div>', body, re.S)
+    if m:
+        svg = m.group(1).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
+        open(os.path.join(OUT, 'icon.svg'), 'w', encoding='utf-8').write(svg)
+    page = f'''<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SMXInsider.au · SuperMotocross 2027 schedule, ladders, teams &amp; news</title>
+<meta name="description" content="SMXInsider.au: the 2027 Supercross, Pro Motocross and SMX Playoffs schedule in Australian time, track maps, ladders, 2027 teams, signings and news.">
+<meta name="theme-color" content="#0A1A2F">
+<meta property="og:title" content="SMXInsider.au">
+<meta property="og:description" content="SuperMotocross 2027 for Australian fans: schedule in your time, track maps, teams, signings and news.">
+<meta property="og:url" content="https://smxinsider.au/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&amp;display=swap">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="style.css">
+<script src="d3.min.js"></script>
+<script src="dash-shim.js" data-base="data/"></script>
+</head>
+<body>
+<div id="dash-root">
+{body}
+</div>
+<footer class="site-foot">SMXInsider.au is an independent fan site and isn't affiliated with SuperMotocross, Feld Motor Sports, MX Sports or the teams. Follow <a href="https://www.instagram.com/smxinsider.au/">@smxinsider.au</a>.</footer>
+</body>
+</html>
+'''
+    def stamp(m):
+        attr, name = m.group(1), m.group(2)
+        p = os.path.join(OUT, name)
+        if not os.path.isfile(p):
+            return m.group(0)
+        h = hashlib.sha256(open(p, 'rb').read()).hexdigest()[:10]
+        return f'{attr}="{name}?v={h}"'
+    page = re.sub(r'(src|href)="([\w.-]+\.(?:js|css))"', stamp, page)
+    open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page)
+    open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><title>SMXInsider.au</title><a href="/">SMXInsider.au</a>\n')
+    open(os.path.join(OUT, 'CNAME'), 'w').write('smxinsider.au\n')
+    open(os.path.join(OUT, '.nojekyll'), 'w').write('')
+    print('built', len(os.listdir(OUT)), 'files')
+
+if __name__ == '__main__':
+    main()

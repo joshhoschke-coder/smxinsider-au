@@ -1,0 +1,32 @@
+round,date,series,venue,stadium,location,start_utc,tz,tz_label,conference,triple_crown,time_status
+1,2027-01-09,Supercross,Anaheim 1,Angel Stadium,"Anaheim, CA",2027-01-10T00:00:00Z,America/Los_Angeles,PT,West,,confirmed
+2,2027-01-16,Supercross,San Diego,Snapdragon Stadium,"San Diego, CA",2027-01-17T00:00:00Z,America/Los_Angeles,PT,West,,confirmed
+3,2027-01-23,Supercross,Anaheim 2,Angel Stadium,"Anaheim, CA",2027-01-24T00:00:00Z,America/Los_Angeles,PT,West,yes,confirmed
+4,2027-01-30,Supercross,San Antonio,Alamodome,"San Antonio, TX",2027-01-31T00:00:00Z,America/Chicago,CT,West,,confirmed
+5,2027-02-06,Supercross,Tampa,Raymond James Stadium,"Tampa, FL",2027-02-07T00:00:00Z,America/New_York,ET,East,,confirmed
+6,2027-02-13,Supercross,Glendale,State Farm Stadium,"Glendale, AZ",2027-02-14T00:00:00Z,America/Phoenix,MT,Showdown,,confirmed
+7,2027-02-20,Supercross,Detroit,Ford Field,"Detroit, MI",2027-02-21T00:00:00Z,America/Detroit,ET,East,,confirmed
+8,2027-02-27,Supercross,Arlington,AT&T Stadium,"Arlington, TX",2027-02-28T00:00:00Z,America/Chicago,CT,West,yes,confirmed
+9,2027-03-06,Supercross,Daytona,Daytona International Speedway,"Daytona Beach, FL",2027-03-07T00:00:00Z,America/New_York,ET,East,,confirmed
+10,2027-03-13,Supercross,Indianapolis,Lucas Oil Stadium,"Indianapolis, IN",2027-03-14T00:00:00Z,America/Indiana/Indianapolis,ET,East,,confirmed
+11,2027-03-20,Supercross,Seattle,Lumen Field,"Seattle, WA",2027-03-20T23:00:00Z,America/Los_Angeles,PT,West,,confirmed
+12,2027-04-03,Supercross,Foxborough,Gillette Stadium,"Foxborough, MA",2027-04-03T23:00:00Z,America/New_York,ET,East,yes,confirmed
+13,2027-04-10,Supercross,Baltimore,M&T Bank Stadium,"Baltimore, MD",2027-04-10T19:00:00Z,America/New_York,ET,East,,confirmed
+14,2027-04-17,Supercross,East Rutherford,MetLife Stadium,"East Rutherford, NJ",2027-04-17T23:00:00Z,America/New_York,ET,East,,confirmed
+15,2027-04-24,Supercross,Pittsburgh,Acrisure Stadium,"Pittsburgh, PA",2027-04-24T23:00:00Z,America/New_York,ET,Showdown,,confirmed
+16,2027-05-08,Supercross,Denver,Empower Field at Mile High,"Denver, CO",2027-05-08T23:00:00Z,America/Denver,MT,West,,confirmed
+17,2027-05-15,Supercross,Salt Lake City,Rice-Eccles Stadium,"Salt Lake City, UT",2027-05-15T23:00:00Z,America/Denver,MT,Showdown,,confirmed
+18,2027-05-29,Motocross,Fox Raceway,,"Pala, CA",2027-05-29T20:00:00Z,America/Los_Angeles,PT,,,expected
+19,2027-06-05,Motocross,Hangtown,,"Rancho Cordova, CA",2027-06-05T20:00:00Z,America/Los_Angeles,PT,,,expected
+20,2027-06-12,Motocross,Thunder Valley,,"Lakewood, CO",2027-06-12T19:00:00Z,America/Denver,MT,,,expected
+21,2027-06-19,Motocross,High Point,,"Mt. Morris, PA",2027-06-19T17:00:00Z,America/New_York,ET,,,expected
+22,2027-07-03,Motocross,RedBud,,"Buchanan, MI",2027-07-03T17:00:00Z,America/New_York,ET,,,expected
+23,2027-07-10,Motocross,The Wick 338,,"Southwick, MA",2027-07-10T17:00:00Z,America/New_York,ET,,,expected
+24,2027-07-17,Motocross,Spring Creek,,"Millville, MN",2027-07-17T17:00:00Z,America/Chicago,CT,,,expected
+25,2027-07-24,Motocross,Washougal,,"Washougal, WA",2027-07-24T20:00:00Z,America/Los_Angeles,PT,,,expected
+26,2027-08-14,Motocross,Unadilla,,"New Berlin, NY",2027-08-14T17:00:00Z,America/New_York,ET,,,expected
+27,2027-08-21,Motocross,Budds Creek,,"Mechanicsville, MD",2027-08-21T17:00:00Z,America/New_York,ET,,,expected
+28,2027-08-28,Motocross,Ironman,,"Crawfordsville, IN",2027-08-28T17:00:00Z,America/New_York,ET,,,expected
+29,2027-09-11,SMX Playoffs,SMX Playoff 1,TBA,Venue TBA,,,,,,
+30,2027-09-18,SMX Playoffs,SMX Playoff 2,TBA,Venue TBA,,,,,,
+31,2027-09-25,SMX Playoffs,SMX World Championship Final,TBA,Venue TBA,,,,,,

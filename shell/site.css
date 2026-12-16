@@ -1,0 +1,27 @@
+/* SMXInsider.au public site: the design tokens the dashboard's styles use */
+:root {
+  color-scheme: dark;
+  --font-anthropic-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 18px; --cds-font-size-title: 26px;
+  --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 24px;
+  --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 16px; --cds-pad-xl: 24px;
+  --cds-radius: 12px;
+  --color-fg: #F4F6F8; --color-fg-muted: #A9B8CC; --color-bg: #0A1A2F; --color-panel: #10243F; --color-border-line: #24406A;
+  --color-ok: #4ADE80; --color-warn: #F5B800; --color-bad: #F87171;
+  --cds-surface-popover: #163052; --cds-border: #24406A; --cds-shadow-popover: 0 8px 24px rgba(0,0,0,.4); --cds-text-secondary: #A9B8CC;
+  --cds-chart-muted: #5B6B7E; --cds-chart-grid: rgba(255,255,255,.08); --cds-chart-axis: rgba(255,255,255,.25); --cds-chart-reference: #A9B8CC; --cds-chart-status-critical: #F87171;
+}
+html, body { margin: 0; background: #0A1A2F; color: #F4F6F8; font-family: var(--font-anthropic-sans); font-size: 15px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+#dash-root { min-height: 100vh; }
+.dash-select { appearance: none; -webkit-appearance: none; font: inherit; font-size: 14px; color: #F4F6F8; background-color: #163052; border: 1px solid #24406A; border-radius: 999px; min-height: 38px; padding: 7px 34px 7px 14px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, #F5B800 50%), linear-gradient(135deg, #F5B800 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+.dash-select:focus-visible { outline: 2px solid #F5B800; outline-offset: 2px; }
+.dash-skeleton { color: transparent !important; }
+.site-foot { max-width: 1440px; margin: 0 auto; padding: 18px clamp(14px,3vw,32px) 110px; color: #A9B8CC; font-size: 12.5px; }
+.site-foot a { color: #F5B800; }
+/* Instagram story tools stay on the Claude dashboard only */
+.smx-ig-btn, .smx-ig-panel { display: none !important; }
+/* the Reset button stays on the Claude dashboard only */
+#smx-reset { display: none !important; }
