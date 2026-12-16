@@ -39,7 +39,7 @@ def main():
             open(os.path.join(OUT, n), 'w', encoding='utf-8').write(unblob(open(src, encoding='utf-8').read()))
         else:
             shutil.copy(src, os.path.join(OUT, n))
-    for n in ('site.css', 'dash-shim.js', 'd3.min.js', 'd3-LICENSE.txt'):
+    for n in ('site.css', 'insider-banner.css', 'dash-shim.js', 'd3.min.js', 'd3-LICENSE.txt'):
         shutil.copy(os.path.join(SHELL, n), os.path.join(OUT, n))
     shutil.copytree(DATA, os.path.join(OUT, 'data'))
     for n in os.listdir(os.path.join(OUT, 'data')):
@@ -64,6 +64,16 @@ def main():
         return '<script>(function () {' + js + '})();</script>'
     body = re.sub(r'<script>(.*?)</script>', scoped, body, flags=re.S)
 
+    # the Insider.au network banner, linking the three Insider websites
+    banner = open(os.path.join(SHELL, 'insider-banner.html'), encoding='utf-8').read()
+    # the banner and footer go inside the page column, just above the menu,
+    # so the phone menu stays pinned at the bottom of the screen over them
+    foot = '<footer class="site-foot">SMXInsider.au is an independent fan site and isn\'t affiliated with SuperMotocross, Feld Motor Sports, MX Sports or the teams. Follow <a href="https://www.instagram.com/smxinsider.au/">@smxinsider.au</a>.</footer>'
+    k = body.find('<nav class="smx-bottomnav"')
+    if k < 0:
+        body = body + banner + foot
+    else:
+        body = body[:k] + banner + foot + '\n' + body[k:]
     page = f'''<!doctype html>
 <html lang="en-AU">
 <head>
@@ -82,6 +92,7 @@ def main():
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&amp;display=swap">
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="insider-banner.css">
 <link rel="stylesheet" href="style.css">
 <script src="d3.min.js"></script>
 <script src="dash-shim.js" data-base="data/"></script>
@@ -90,7 +101,6 @@ def main():
 <div id="dash-root">
 {body}
 </div>
-<footer class="site-foot">SMXInsider.au is an independent fan site and isn't affiliated with SuperMotocross, Feld Motor Sports, MX Sports or the teams. Follow <a href="https://www.instagram.com/smxinsider.au/">@smxinsider.au</a>.</footer>
 </body>
 </html>
 '''
