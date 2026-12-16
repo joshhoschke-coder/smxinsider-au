@@ -644,3 +644,12 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
   .smx-nav:hover { color: var(--smx-fg); background-color: rgba(255,255,255,0.05); }
   .smx-nav[aria-selected="true"]:hover { color: var(--smx-accent); background-color: var(--smx-accent-soft); }
 }
+
+/* race calendar: previous winners under each venue */
+.smx-pw { display: grid; gap: 3px; margin-top: 8px; padding: 8px 10px; max-width: 320px; border-radius: 10px; background: var(--smx-panel-2); border: 1px solid var(--smx-line); font-size: 12.5px; line-height: 1.3; }
+.smx-pw-h { font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--smx-accent); }
+.smx-pw-r { display: flex; align-items: baseline; gap: 8px; color: var(--smx-fg); font-weight: 700; }
+.smx-pw-r i { flex: none; min-width: 30px; font-style: normal; font-size: 10.5px; font-weight: 900; letter-spacing: 0.04em; }
+.smx-pw-r i.c450 { color: var(--smx-hay); }
+.smx-pw-r i.c250 { color: var(--smx-mx); }
+.smx-pw-f { color: var(--smx-muted); font-size: 11.5px; }

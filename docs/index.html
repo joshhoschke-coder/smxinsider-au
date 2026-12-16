@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&amp;display=swap">
 <link rel="stylesheet" href="site.css?v=92b4a18602">
 <link rel="stylesheet" href="insider-banner.css?v=1255989a91">
-<link rel="stylesheet" href="style.css?v=bc0ed04675">
+<link rel="stylesheet" href="style.css?v=e4276f7d09">
 <script src="d3.min.js?v=f2094bbf61"></script>
 <script src="dash-shim.js?v=1b6f336c54" data-base="data/"></script>
 </head>
@@ -602,6 +602,34 @@ dash.draw('cal-rows', (tbody) => {
     const hist = window.SMX.histFor(r.venue);
     const histOpen = hist && window.SMX.openHist === String(r.round);
     if (hist) {
+      // previous winners, always on show under the venue
+      const pick = (val) => {
+        let t = String(val || '');
+        const m = t.match(/A([12]):\s*([^·]+)/g);
+        if (m) { const want = /Anaheim 2/.test(r.venue) ? 'A2' : 'A1'; const hit = m.find((x) => x.startsWith(want)); if (hit) t = hit.replace(/^A[12]:\s*/, ''); }
+        return t.replace(/\s*\([^)]*\)/g, '').trim();
+      };
+      const pw = document.createElement('div'); pw.className = 'smx-pw';
+      const isNew = !hist.last_year || hist.last_year === '—';
+      const ph = document.createElement('span'); ph.className = 'smx-pw-h';
+      ph.textContent = isNew ? 'Previous winners' : `Previous winners · ${hist.last_year}`;
+      pw.append(ph);
+      if (isNew) {
+        const nr = document.createElement('span'); nr.className = 'smx-pw-f'; nr.textContent = 'New venue: first race here in 2027';
+        pw.append(nr);
+      } else {
+        [['450', hist.last_450], ['250', hist.last_250]].forEach(([cls, who]) => {
+          const row = document.createElement('span'); row.className = 'smx-pw-r';
+          const tag = document.createElement('i'); tag.className = 'c' + cls; tag.textContent = cls;
+          const nm = document.createElement('span'); nm.textContent = pick(who) || '—';
+          row.append(tag, nm); pw.append(row);
+        });
+        if (/^\d{4}$/.test(String(hist.first_raced).trim())) {
+          const fr = document.createElement('span'); fr.className = 'smx-pw-f'; fr.textContent = `Racing here since ${String(hist.first_raced).trim()}`;
+          pw.append(fr);
+        }
+      }
+      v.append(pw);
       const hb = document.createElement('button'); hb.type = 'button'; hb.className = 'smx-histbtn';
       hb.setAttribute('aria-expanded', histOpen ? 'true' : 'false');
       hb.setAttribute('aria-label', `${histOpen ? 'Hide' : 'Show'} the ${r.venue} track history`);
