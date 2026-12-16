@@ -112,6 +112,10 @@ def main():
         h = hashlib.sha256(open(p, 'rb').read()).hexdigest()[:10]
         return f'{attr}="{name}?v={h}"'
     page = re.sub(r'(src|href)="([\w.-]+\.(?:js|css))"', stamp, page)
+    # visitor counts: Cloudflare Web Analytics
+    tag = open(os.path.join(ROOT, 'shell', 'analytics.html'), encoding='utf-8').read().strip()
+    k = page.rfind('</body>')
+    page = page[:k] + tag + '\n' + page[k:]
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page)
     open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><title>SMXInsider.au</title><a href="/">SMXInsider.au</a>\n')
     open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nAllow: /\n')
