@@ -607,3 +607,40 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
   #format:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   #ladder .smx-box { max-width: 900px; }
 }
+
+/* ===== Menu: same as League Insider AU ===== */
+/* phones and tablets: a bar fixed to the bottom of the screen */
+@media (max-width: 1023px) {
+  .smx { padding-bottom: 0; }
+  .smx-bottomnav {
+    order: 99; position: sticky; top: auto; bottom: 0; z-index: 20;
+    width: auto; max-width: none; margin: auto calc(-1 * clamp(14px, 3vw, 32px)) 0;
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(10,26,47,0.96); backdrop-filter: blur(8px);
+    border: none; border-top: 1px solid var(--smx-line); border-radius: 0; box-shadow: none;
+  }
+  .smx-nav { flex-direction: column; justify-content: center; gap: 4px; padding: 6px 4px; border-radius: 14px; font-size: 12px; letter-spacing: 0.04em; }
+  .smx-nav svg { width: 24px; height: 24px; }
+  .smx-nav span { white-space: nowrap; }
+}
+@media (max-width: 600px) {
+  .smx-bottomnav { margin: auto -12px 0; padding: 5px 2px calc(5px + env(safe-area-inset-bottom)); }
+  .smx-nav { min-width: 0; padding: 5px 1px; gap: 3px; font-size: 10.5px; line-height: 1.1; letter-spacing: 0; border-radius: 10px; }
+  .smx-nav svg { width: 22px; height: 22px; }
+}
+@media (max-width: 380px) { .smx-nav { font-size: 9.5px; } .smx-nav svg { width: 21px; height: 21px; } }
+/* computers: a rounded bar under the title, the full page width, that stays in view */
+@media (min-width: 1024px) {
+  .smx-bottomnav {
+    order: -1; position: sticky; top: 12px; bottom: auto; z-index: 20;
+    width: 100%; max-width: 1180px; margin: 0 auto;
+    display: flex; flex-wrap: nowrap; gap: 6px; padding: 6px;
+    background: rgba(16,36,63,0.96); backdrop-filter: blur(8px);
+    border: 1px solid var(--smx-line); border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  .smx-nav { flex: 1 1 0; flex-direction: row; justify-content: center; min-width: 0; gap: 8px; padding: 10px 8px; border-radius: 999px; font-size: 14px; letter-spacing: 0.02em; white-space: nowrap; }
+  .smx-nav svg { width: 18px; height: 18px; }
+  .smx-nav:hover { color: var(--smx-fg); background-color: rgba(255,255,255,0.05); }
+  .smx-nav[aria-selected="true"]:hover { color: var(--smx-accent); background-color: var(--smx-accent-soft); }
+}
