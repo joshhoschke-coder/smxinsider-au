@@ -64,11 +64,6 @@ def main():
         return '<script>(function () {' + js + '})();</script>'
     body = re.sub(r'<script>(.*?)</script>', scoped, body, flags=re.S)
 
-    # the shield from the page header becomes the site's icon
-    m = re.search(r'<div class="smx-mark"[^>]*>(<svg.*?</svg>)</div>', body, re.S)
-    if m:
-        svg = m.group(1).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ', 1)
-        open(os.path.join(OUT, 'icon.svg'), 'w', encoding='utf-8').write(svg)
     page = f'''<!doctype html>
 <html lang="en-AU">
 <head>
@@ -80,7 +75,10 @@ def main():
 <meta property="og:title" content="SMXInsider.au">
 <meta property="og:description" content="SuperMotocross 2027 for Australian fans: schedule in your time, track maps, teams, signings and news.">
 <meta property="og:url" content="https://smxinsider.au/">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&amp;display=swap">
 <link rel="stylesheet" href="site.css">
@@ -107,6 +105,9 @@ def main():
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page)
     open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><title>SMXInsider.au</title><a href="/">SMXInsider.au</a>\n')
     open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nAllow: /\n')
+    # the full shield logo, as the tab icon, search icon and phone home-screen icon
+    for n in os.listdir(os.path.join(ROOT, 'shell', 'icons')):
+        shutil.copy(os.path.join(ROOT, 'shell', 'icons', n), os.path.join(OUT, n))
     open(os.path.join(OUT, 'CNAME'), 'w').write('smxinsider.au\n')
     open(os.path.join(OUT, '.nojekyll'), 'w').write('')
     print('built', len(os.listdir(OUT)), 'files')
