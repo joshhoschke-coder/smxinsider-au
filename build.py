@@ -15,6 +15,11 @@ SITE_TEXT = [
     ('Summaries are written for this dashboard;', 'Summaries are written for SMXInsider.au;'),
 ]
 
+def unblob(t):
+    # the dashboard's /_blob/<id> files are served from /blob/<id> here (a folder name
+    # starting with _ is skipped by GitHub Pages unless .nojekyll survives the upload)
+    return t.replace('\\/_blob\\/', '\\/blob\\/').replace('/_blob/', '/blob/')
+
 def main():
     if os.path.isdir(OUT):
         for n in os.listdir(OUT):
@@ -30,18 +35,26 @@ def main():
             js = open(src, encoding='utf-8').read()
             js = re.sub(r'/(\(\?<[=!][^/\n]*?)/(?=\))', lambda m: 'new RegExp(' + json.dumps(m.group(1)) + ')', js)
             open(os.path.join(OUT, n), 'w', encoding='utf-8').write('(function () {\n' + js + '\n})();\n')
+        elif n.endswith('.css'):
+            open(os.path.join(OUT, n), 'w', encoding='utf-8').write(unblob(open(src, encoding='utf-8').read()))
         else:
             shutil.copy(src, os.path.join(OUT, n))
     for n in ('site.css', 'dash-shim.js', 'd3.min.js', 'd3-LICENSE.txt'):
         shutil.copy(os.path.join(SHELL, n), os.path.join(OUT, n))
     shutil.copytree(DATA, os.path.join(OUT, 'data'))
+    for n in os.listdir(os.path.join(OUT, 'data')):
+        if n.endswith('.csv'):
+            p = os.path.join(OUT, 'data', n)
+            text = open(p, encoding='utf-8').read()
+            open(p, 'w', encoding='utf-8').write(unblob(text))
     if os.path.isdir(BLOB):
-        shutil.copytree(BLOB, os.path.join(OUT, '_blob'))
+        shutil.copytree(BLOB, os.path.join(OUT, 'blob'))
     body = open(os.path.join(APP, 'index.html'), encoding='utf-8').read()
     body = re.sub(r'<meta name="dash-[^"]*"[^>]*>\s*', '', body)
     body = re.sub(r'<link rel="stylesheet" href="style.css">\s*', '', body)
     for a, b in SITE_TEXT:
         body = body.replace(a, b)
+    body = unblob(body)
 
     def scoped(m):
         js = m.group(1)

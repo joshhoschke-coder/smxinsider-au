@@ -1,5 +1,5 @@
-@font-face { font-family: 'Kanit'; font-style: italic; font-weight: 800; font-display: swap; src: url(/_blob/d04cf0efd9120e18cfa6b7da6c86a80b) format('woff2'); }
-@font-face { font-family: 'Kanit'; font-style: italic; font-weight: 900; font-display: swap; src: url(/_blob/1864b1562e5e0b03371313471c60569e) format('woff2'); }
+@font-face { font-family: 'Kanit'; font-style: italic; font-weight: 800; font-display: swap; src: url(/blob/d04cf0efd9120e18cfa6b7da6c86a80b) format('woff2'); }
+@font-face { font-family: 'Kanit'; font-style: italic; font-weight: 900; font-display: swap; src: url(/blob/1864b1562e5e0b03371313471c60569e) format('woff2'); }
 #dash-root { --dash-gutter: 0; }
 .smx {
   --smx-bg: #2B1D14; --smx-panel: #3A2819; --smx-panel-2: #4A3322; --smx-line: #5A3B26;
