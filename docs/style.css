@@ -653,3 +653,31 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 .smx-pw-r i.c450 { color: var(--smx-hay); }
 .smx-pw-r i.c250 { color: var(--smx-mx); }
 .smx-pw-f { color: var(--smx-muted); font-size: 11.5px; }
+
+/* race calendar on phones: compact cards, your time only */
+@media (max-width: 760px) {
+  #calendar tbody tr:not(.smx-maprow) { grid-template-columns: auto auto 1fr auto; column-gap: 8px; row-gap: 5px; padding: 10px 8px 10px 12px; }
+  #calendar td:nth-child(1) { grid-row: 1 / span 3; font-size: 18px; min-width: 1.4em; }
+  #calendar td:nth-child(2) { grid-row: 1; grid-column: 2 / span 2; }
+  #calendar td:nth-child(2) > b { font-size: 15px; }
+  #calendar td:nth-child(3) { display: none !important; }
+  #calendar td:nth-child(4) { grid-row: 2; grid-column: 2 / span 2; font-size: 13px; }
+  #calendar td:nth-child(4)::before { content: none; }
+  #calendar td:nth-child(5) { grid-row: 3; grid-column: 2; font-size: 11.5px; white-space: nowrap; }
+  #calendar td:nth-child(6) { grid-row: 3; grid-column: 3; font-size: 11px; gap: 4px; }
+  #calendar td:nth-child(6).muted { display: none; }
+  #calendar td:nth-child(7) { grid-row: 1 / span 3; grid-column: 4; }
+  #calendar .smx-thumb img { width: 34px; height: 46px; }
+  #calendar .smx-conf, #calendar .smx-tc { font-size: 9.5px; padding: 2px 7px; }
+  #calendar .smx-badge { font-size: 9.5px; padding: 1px 6px; }
+  /* previous winners: one tight box, the two winners side by side */
+  .smx-pw { grid-template-columns: 1fr 1fr; column-gap: 10px; row-gap: 2px; margin-top: 6px; padding: 6px 8px; max-width: none; font-size: 12px; }
+  .smx-pw-h, .smx-pw-f { grid-column: 1 / -1; }
+  .smx-pw-h { font-size: 9.5px; }
+  .smx-pw-r { gap: 5px; min-width: 0; }
+  .smx-pw-r span { min-width: 0; overflow-wrap: anywhere; }
+  .smx-pw-r i { min-width: 0; font-size: 9.5px; }
+  .smx-pw-f { font-size: 10.5px; }
+  #calendar > .sub, #calendar .smx-box > .sub { display: none; }
+  #calendar td:nth-child(2) .smx-histbtn { min-height: 26px; padding: 3px 10px; font-size: 11px; margin-top: 6px; }
+}
