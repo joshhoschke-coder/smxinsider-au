@@ -779,13 +779,17 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 }
 .smx .smx-tbanner-h::before { display: none; }
 @media (max-width: 600px) { .smx .smx-tbanner .smx-tbanner-b { min-width: 50px; height: 30px; font-size: 12px; } .smx-tbanner { gap: 12px; } }
-/* rider selector beside the team selector */
+/* Teams / Riders switch */
 .smx-tpick { display: flex; flex-direction: column; gap: 10px; }
-.smx-tlbl { display: block; margin: 0 2px 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--smx-accent); }
-.smx-rsel-wrap { display: block; }
-@media (min-width: 600px) and (max-width: 999px) { .smx-tpick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } }
+.smx-tmode { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--smx-panel); border: 1px solid var(--smx-line); }
+.smx-tmodebtn { font: inherit; min-height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--smx-muted); font-size: 14px; font-weight: 800; cursor: pointer; }
+.smx-tmodebtn[aria-pressed="true"] { background: var(--smx-accent); color: var(--smx-ink); }
+.smx-tmodebtn:focus-visible { outline: 2px solid var(--smx-accent); outline-offset: 2px; }
+.smx-mfr-none { background: var(--smx-panel-2); color: var(--smx-muted); }
+.smx-rprof { margin: 8px 0 0; }
+.smx-rprof-note { margin-top: 12px; }
+[hidden] { display: none !important; }
 @media (min-width: 1000px) {
-  .smx-tpick { gap: 8px; }
-  .smx-rsel-wrap { padding: 2px 4px 10px; border-bottom: 1px solid var(--smx-line); margin-bottom: 4px; }
-  .smx-rsel-wrap .smx-tsel { min-height: 44px; font-size: 14px; }
+  .smx-tpick { gap: 6px; }
+  .smx-tmode { margin: 0 4px 6px; background: var(--smx-bg); }
 }
