@@ -967,3 +967,8 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 #home .smx-pw, #home .smx-histbtn, #home .smx-histrow { display: none !important; }
 #home .smx-upnext { box-sizing: border-box; display: flex; flex-direction: column; }
 #home .smx-upnext .smx-golink { margin-top: auto; padding-top: 14px; }
+/* Triple Crown: three small crowns beside the 250 tag */
+.smx .smx-tc.smx-tc-crowns { display: inline-flex; align-items: center; margin-left: 6px; padding: 0 !important; border: 0 !important; background: none !important; font-size: 13px !important; line-height: 1; letter-spacing: -0.12em; white-space: nowrap; box-shadow: none !important; }
+.smx-tc-key { font-size: 12px; letter-spacing: -0.12em; margin-right: 6px; }
+#home .smx-nextmap { display: none !important; }
+#home .smx-upnext th:nth-child(7), #home .smx-upnext td:nth-child(7) { display: none !important; }

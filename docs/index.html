@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&amp;display=swap">
 <link rel="stylesheet" href="site.css?v=92b4a18602">
 <link rel="stylesheet" href="insider-banner.css?v=1255989a91">
-<link rel="stylesheet" href="style.css?v=6f0bead1a5">
+<link rel="stylesheet" href="style.css?v=9c6de17758">
 <script src="d3.min.js?v=f2094bbf61"></script>
 <script src="dash-shim.js?v=1b6f336c54" data-base="data/"></script>
 </head>
@@ -105,7 +105,7 @@
     <section class="smx-box smx-rlist" id="calendar">
       <h2>Race calendar</h2>
       <p class="sub">Every 2027 round, Supercross on one side and Motocross with the SMX playoffs on the other, with each start in Sydney time and your time. Motocross times marked "expected" follow the 2026 race-day slots until the 2027 times are announced; playoff times are still TBA. In Supercross the 250s race as separate West and East divisions (seven rounds each), meeting at three East/West Showdowns.</p>
-      <div class="smx-legend smx-conf-legend"><span><i class="is-west"></i>250 West week</span><span><i class="is-east"></i>250 East week</span><span><i class="is-showdown"></i>East/West Showdown</span><span><i class="is-mx"></i>Motocross</span><span><i class="is-po"></i>Playoffs</span></div>
+      <div class="smx-legend smx-conf-legend"><span><i class="is-west"></i>250 West week</span><span><i class="is-east"></i>250 East week</span><span><i class="is-showdown"></i>East/West Showdown</span><span><i class="is-mx"></i>Motocross</span><span><i class="is-po"></i>Playoffs</span><span><b class="smx-tc-key" aria-hidden="true">👑👑👑</b>Triple Crown</span></div>
       <div class="smx-cal2">
         <div class="smx-cal2-col">
           <h3 class="smx-cal2-h is-sx">Supercross <span data-draw="cal-count" data-which="sx" data-source="schedule"></span></h3>
@@ -703,7 +703,7 @@ window.SMX.raceRows = (r, tbody, next, up, scope) => {
   const se = document.createElement('td'); se.className = 'smx-noseries'; se.setAttribute('aria-hidden', 'true');
   const cf = document.createElement('td');
   if (r.conference) cf.append(window.SMX.conf(r)); else { cf.textContent = '—'; cf.className = 'muted'; }
-  if (r.triple_crown === 'yes') { const tc = document.createElement('span'); tc.className = 'smx-tc'; tc.textContent = 'Triple Crown'; cf.append(tc); }
+  if (r.triple_crown === 'yes') { const tc = document.createElement('span'); tc.className = 'smx-tc smx-tc-crowns'; tc.textContent = '👑👑👑'; tc.title = 'Triple Crown'; tc.setAttribute('role', 'img'); tc.setAttribute('aria-label', 'Triple Crown'); cf.append(tc); }
   const mc = document.createElement('td');
   const mp = window.SMX.mapFor(r.round);
   if (mp) {
