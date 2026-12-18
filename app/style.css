@@ -535,7 +535,7 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
   .smx-nav svg { width: 18px; height: 18px; }
 }
 @media (max-width: 760px) {
-  .smx-bottomnav { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 6px 4px; }
+  .smx-bottomnav { grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 6px 4px; }
   .smx-nav { padding: 6px 0; font-size: 10.5px; letter-spacing: 0.02em; }
   .smx-nav span { white-space: nowrap; }
   .smx-bar { gap: 10px; }
@@ -615,7 +615,7 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
   .smx-bottomnav {
     order: 99; position: sticky; top: auto; bottom: 0; z-index: 20;
     width: auto; max-width: none; margin: auto calc(-1 * clamp(14px, 3vw, 32px)) 0;
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0;
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0;
     padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
     background: rgba(10,26,47,0.96); backdrop-filter: blur(8px);
     border: none; border-top: 1px solid var(--smx-line); border-radius: 0; box-shadow: none;
@@ -698,7 +698,7 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 .smx-mtitlewrap { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
 .smx-mtitle { font-family: 'Kanit', var(--font-anthropic-sans); font-style: italic; font-weight: 900; font-size: 24px; line-height: 1; text-transform: uppercase; color: var(--smx-hay); }
 .smx-mcount { font-size: 12px; font-weight: 700; color: var(--smx-muted); }
-.smx-mgrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.smx-mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
 .smx-mdow { padding: 2px 0 4px; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--smx-muted); }
 .smx-mday { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 96px; padding: 6px; border-radius: 10px; background: var(--smx-panel-2); border: 1px solid var(--smx-line); }
 .smx-mday.is-blank { background: transparent; border-color: transparent; }
@@ -972,3 +972,39 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 .smx-tc-key { font-size: 12px; letter-spacing: -0.12em; margin-right: 6px; }
 #home .smx-nextmap { display: none !important; }
 #home .smx-upnext th:nth-child(7), #home .smx-upnext td:nth-child(7) { display: none !important; }
+
+/* ===== Last season (2026) ===== */
+.smx-last-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.smx-last-who { font-size: 15px; font-weight: 800; margin: 2px 0; }
+.smx-last { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 12px; }
+@media (min-width: 1000px) { .smx-last { grid-template-columns: 1fr 1fr; align-items: start; } }
+.smx-lr { --lr: #F5B800; background: var(--smx-panel); border: 1px solid var(--smx-line); border-radius: 18px; overflow: hidden; box-shadow: inset 0 4px 0 var(--lr); }
+.smx-lr-head { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; padding: 16px 16px 10px; }
+.smx-lr-rd { grid-row: 1 / span 2; font-family: var(--font-anthropic-sans); font-style: italic; font-weight: 900; font-size: 30px; color: var(--lr); min-width: 1.5em; text-align: center; }
+.smx-lr-tt { min-width: 0; display: flex; flex-direction: column; }
+.smx-lr-v { font-size: 18px; font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 1.15; }
+.smx-lr-sub { font-size: 12.5px; color: var(--smx-muted); }
+.smx-lr-tags { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.smx-lr-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--lr) 20%, transparent); color: var(--lr); }
+.smx-lr-tag.is-div { background: rgba(255,255,255,0.08); color: var(--smx-fg); }
+.smx-lr-tc { font-size: 13px; letter-spacing: -0.12em; }
+.smx-lr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--smx-line); border-top: 1px solid var(--smx-line); }
+.smx-lr-cls { background: var(--smx-panel); padding: 12px 14px 14px; min-width: 0; }
+.smx-lr-h { margin: 0 0 8px; font-size: 12px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; color: var(--smx-accent); }
+.smx-lr-dl { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.smx-lr-dl > div { display: flex; flex-direction: column; gap: 1px; }
+.smx-lr-dl dt { font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #2FBF71; }
+.smx-lr-dl dd { margin: 0; font-size: 14px; font-weight: 700; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.smx-lr-dl dd.muted { color: var(--smx-muted); font-weight: 500; }
+.smx-lr-x { font-size: 12px; font-weight: 600; color: var(--smx-muted); }
+.smx-lr-podh { margin: 12px 0 6px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #2FBF71; }
+.smx-lr-pod { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.smx-lr-pod li { display: grid; grid-template-columns: 1.4em 1fr auto; gap: 8px; align-items: baseline; padding: 6px 8px; border-radius: 10px; background: rgba(0,0,0,0.18); }
+.smx-lr-pod li:first-child { background: rgba(245,184,0,0.12); }
+.smx-lr-pos { font-family: var(--font-anthropic-sans); font-style: italic; font-weight: 900; color: var(--smx-accent); }
+.smx-lr-n { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 14px; font-weight: 700; }
+.smx-lr-pts { font-size: 13px; font-weight: 800; color: #2FBF71; white-space: nowrap; }
+.smx-lr-note { margin: 0; padding: 10px 16px 14px; font-size: 13px; line-height: 1.45; color: var(--smx-muted); border-top: 1px solid var(--smx-line); }
+.smx-last-foot { margin-top: 14px; }
+@media (max-width: 760px) { .smx-last-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .smx-lr-grid { grid-template-columns: 1fr; } }
