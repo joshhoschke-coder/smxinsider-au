@@ -965,3 +965,4 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 
 /* series column removed from race lists */
 .smx .smx-noseries { display: none !important; }
+@media (min-width: 1000px) { .smx-home-top { align-items: stretch; } #home .smx-upnext { display: flex; flex-direction: column; } #home .smx-upnext .smx-golink { margin-top: auto; padding-top: 16px; } }

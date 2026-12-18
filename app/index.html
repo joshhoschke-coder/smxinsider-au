@@ -42,9 +42,9 @@
       </section>
 
       <section class="smx-box smx-upnext smx-rlist">
-      <h2>Next 5 rounds</h2>
+      <h2>Next 3 rounds</h2>
       <div class="smx-wrap">
-        <table data-source="schedule" aria-label="The five rounds after the next one">
+        <table data-source="schedule" aria-label="The three rounds after the next one">
           <thead><tr><th class="n">Rd</th><th>Venue</th><th>Sydney time</th><th>Your time</th><th class="smx-noseries" aria-hidden="true"></th><th>250 class</th><th>Track map</th></tr></thead>
           <tbody data-draw="up-rows"></tbody>
         </table>
@@ -69,21 +69,6 @@
         </div>
       </div>
     </section>
-
-    <div class="smx-home-2">
-      <section class="smx-box">
-        <h2>Latest news</h2>
-        <p class="sub">The three newest SMX stories.</p>
-        <ul class="smx-news" data-draw="home-news" data-source="news"></ul>
-        <button type="button" class="smx-golink" data-go="news">All news →</button>
-      </section>
-      <section class="smx-box">
-        <h2>Latest signings</h2>
-        <p class="sub">The three newest moves for 2027.</p>
-        <ul class="smx-moves" data-draw="home-moves" data-source="signings"></ul>
-        <button type="button" class="smx-golink" data-go="news">Signings tracker →</button>
-      </section>
-    </div>
 
     <section class="smx-box">
       <h2>2026 champions</h2>
@@ -735,7 +720,7 @@ dash.draw('up-rows', (tbody) => {
   tbody.replaceChildren();
   if (s.status !== 'ok') { smxRaceMsg(tbody, s); return; }
   const up = window.SMX.upcoming(s.data);
-  const list = up.slice(1, 6);
+  const list = up.slice(1, 4);
   if (!list.length) { smxRaceMsg(tbody, s, 'No more rounds this season.'); return; }
   list.forEach((r) => window.SMX.raceRows(r, tbody, up[0], up, 'up'));
 });
