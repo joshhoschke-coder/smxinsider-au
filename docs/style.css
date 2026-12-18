@@ -174,8 +174,8 @@
   .smx-rlist td:nth-child(7) { grid-row: 1 / span 4; grid-column: 3; align-self: start; font-size: 11px; text-align: right; }
   .smx-rlist td:nth-child(3) { grid-row: 2; grid-column: 2; font-size: 13px; }
   .smx-rlist td:nth-child(4) { grid-row: 3; grid-column: 2; font-size: 13px; }
-  .smx-rlist td:nth-child(3)::before, .smx-rlist td:nth-child(4)::before { display: inline-block; width: 3.6em; color: var(--smx-muted); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
-  .smx-rlist td:nth-child(3)::before { content: "Local"; }
+  .smx-rlist td:nth-child(3)::before, .smx-rlist td:nth-child(4)::before { display: inline-block; width: 5em; color: var(--smx-muted); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+  .smx-rlist td:nth-child(3)::before { content: "Sydney"; }
   .smx-rlist td:nth-child(4)::before { content: "You"; }
   .smx-rlist td:nth-child(5) { grid-row: 4; grid-column: 2; font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .smx-rlist td:nth-child(6) { grid-row: 5; grid-column: 2 / span 2; font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -920,8 +920,8 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
   .smx-cal2 td:nth-child(7) { grid-row: 1 / span 4; grid-column: 3; align-self: start; font-size: 11px; text-align: right; }
   .smx-cal2 td:nth-child(3) { grid-row: 2; grid-column: 2; font-size: 13px; }
   .smx-cal2 td:nth-child(4) { grid-row: 3; grid-column: 2; font-size: 13px; }
-  .smx-cal2 td:nth-child(3)::before, .smx-cal2 td:nth-child(4)::before { display: inline-block; width: 3.6em; color: var(--smx-muted); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
-  .smx-cal2 td:nth-child(3)::before { content: "Local"; }
+  .smx-cal2 td:nth-child(3)::before, .smx-cal2 td:nth-child(4)::before { display: inline-block; width: 5em; color: var(--smx-muted); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+  .smx-cal2 td:nth-child(3)::before { content: "Sydney"; }
   .smx-cal2 td:nth-child(4)::before { content: "You"; }
   .smx-cal2 td:nth-child(5) { grid-row: 4; grid-column: 2; font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .smx-cal2 td:nth-child(6) { grid-row: 5; grid-column: 2 / span 2; font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -930,7 +930,6 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
   .smx-cal2 .smx-thumb img { width: 40px; height: 54px; }
   .smx-cal2 tr.smx-maprow { display: block; }
   .smx-cal2 tr.smx-maprow td { display: block; padding: 10px; }
-  .smx-cal2 tbody tr:not(.smx-maprow) td:nth-child(5) { display: flex !important; }
 }
 
 /* ===== News & signings: one tab, side by side, easier to read ===== */
@@ -963,3 +962,6 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 }
 @media (prefers-reduced-motion: reduce) { .smx-fold svg { transition: none; } }
 .smx-ns .smx-news > li, .smx-ns .smx-moves > li, #home .smx-moves > li, #home .smx-news > li { width: 100%; box-sizing: border-box; align-self: stretch; }
+
+/* series column removed from race lists */
+.smx .smx-noseries { display: none !important; }
