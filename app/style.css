@@ -1008,3 +1008,9 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 .smx-last-foot { margin-top: 14px; }
 @media (max-width: 760px) { .smx-last-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .smx-lr-grid { grid-template-columns: 1fr; } }
+.smx-lr-acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--smx-line); }
+.smx-lr-panel { padding: 0 16px 16px; }
+.smx-ig-caplab { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--smx-accent); }
+.smx-ig-cap { width: 100%; box-sizing: border-box; font: inherit; font-size: 13.5px; line-height: 1.5; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--smx-line); background: rgba(0,0,0,0.25); color: var(--smx-fg); resize: vertical; }
+.smx-ig-cap:focus-visible { outline: 2px solid var(--smx-accent); outline-offset: 2px; }
+.smx-lr-panel .smx-ig-img { width: min(100%, 340px); }

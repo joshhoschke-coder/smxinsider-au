@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&amp;display=swap">
 <link rel="stylesheet" href="site.css?v=92b4a18602">
 <link rel="stylesheet" href="insider-banner.css?v=1255989a91">
-<link rel="stylesheet" href="style.css?v=72d465a65d">
+<link rel="stylesheet" href="style.css?v=94bbcfc356">
 <script src="d3.min.js?v=f2094bbf61"></script>
 <script src="dash-shim.js?v=1b6f336c54" data-base="data/"></script>
 </head>
@@ -1697,9 +1697,219 @@ dash.draw('last-list', (el) => {
     });
     card.append(head, grid);
     if (r.note) card.append(mk('p', 'smx-lr-note', r.note));
+    const acts = mk('div', 'smx-lr-acts');
+    const panel = mk('div', 'smx-ig-panel smx-lr-panel'); panel.hidden = true;
+    [['post', 'Post + caption'], ['story', 'Story']].forEach(([fmtK, lab]) => {
+      const b = mk('button', 'smx-ig-btn', lab); b.type = 'button';
+      b.setAttribute('aria-label', `Make an Instagram ${fmtK} graphic for round ${r.rd}, ${r.venue}`);
+      b.addEventListener('click', () => { panel.hidden = false; window.igRound(fmtK, r, panel); });
+      acts.append(b);
+    });
+    card.append(acts, panel);
     el.append(card);
   });
 });
+
+
+/* Instagram post (1080 x 1350) and story (1080 x 1920) for a 2026 round, in the Insider post look */
+(function () {
+  const NAVY = '#0A1A2F', PANEL = '#10243F', LINE = '#24406A', FG = '#F4F6F8', MUTED = '#A9B8CC', GOLD = '#F5B800', GREEN = '#12804A', GREEN2 = '#2FBF71';
+  const SHIELD = 'M66 4 L124 22 V78 C124 114 98 138 66 152 C34 138 8 114 8 78 V22 Z';
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const day = (d) => { const [y, m, dd] = d.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, dd)); return DAYS[t.getUTCDay()] + ' ' + dd + ' ' + MONTHS[m - 1] + ' ' + y; };
+  const DIV = { West: '250 WEST', East: '250 EAST', Showdown: '250 E/W SHOWDOWN' };
+  const rr = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+  const fit = (ctx, text, max, size, weight, fam, min) => { let s = size; do { ctx.font = `italic ${weight} ${s}px ${fam}`; if (ctx.measureText(text).width <= max) break; s -= 2; } while (s > (min || 20)); return s; };
+  const spaced = (ctx, text, x, y, sp) => { let cx = x; for (const ch of text) { ctx.fillText(ch, cx, y); cx += ctx.measureText(ch).width + sp; } return cx; };
+  function background(ctx, W, H) {
+    const g = ctx.createLinearGradient(W * 0.2, 0, W * 0.8, H);
+    g.addColorStop(0, NAVY); g.addColorStop(0.52, '#102238'); g.addColorStop(1, '#2E3A1E');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.globalAlpha = 0.07; ctx.translate(W - 300, 150); ctx.transform(1, Math.tan(-12 * Math.PI / 180), 0, 1, 0, 0);
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) if ((i + j) % 2 === 0) { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(i * 52, j * 52, 52, 52); }
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = 0.06; ctx.translate(W - 670, H * 0.24); ctx.scale(5.8, 5.8); ctx.fillStyle = '#FFFFFF'; ctx.fill(new Path2D(SHIELD)); ctx.restore();
+    const poly = (pts, c) => { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(W - 220 + x, y) : ctx.moveTo(W - 220 + x, y))); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
+    poly([[120, 0], [150, 0], [220, 70], [220, 100]], GOLD); poly([[165, 0], [190, 0], [220, 30], [220, 55]], GREEN); poly([[75, 0], [100, 0], [220, 120], [220, 145]], '#5B6B7E');
+    ctx.fillStyle = GREEN; ctx.fillRect(0, 0, W / 2, 12); ctx.fillStyle = GOLD; ctx.fillRect(W / 2, 0, W / 2, 12);
+    ctx.fillStyle = GOLD; ctx.fillRect(0, H - 12, W / 2, 12); ctx.fillStyle = GREEN; ctx.fillRect(W / 2, H - 12, W / 2, 12);
+  }
+  function classPanel(ctx, fam, x, y, w, h, title, c, r, k) {
+    const z = (n) => Math.round(n * k);
+    if (h) { rr(ctx, x, y, w, h, 24); ctx.fillStyle = PANEL; ctx.fill(); ctx.strokeStyle = LINE; ctx.lineWidth = 2; ctx.stroke(); }
+    const pad = z(24); let cy = y + pad + z(16);
+    ctx.fillStyle = GOLD; ctx.font = `900 ${z(18)}px ${fam}`; spaced(ctx, title, x + pad, cy, 3);
+    cy += z(22);
+    const win = c.podium[0];
+    ctx.fillStyle = GREEN2; ctx.font = `800 ${z(13)}px ${fam}`; spaced(ctx, r.series === 'Supercross' && !r.tc ? 'WINNER' : 'OVERALL WINNER', x + pad, cy + z(10), 2.5);
+    cy += z(14);
+    const ws = fit(ctx, win[0].toUpperCase(), w - pad * 2, z(44), 900, fam, 24);
+    ctx.font = `italic 900 ${ws}px ${fam}`; ctx.fillStyle = '#FFFFFF'; ctx.fillText(win[0].toUpperCase(), x + pad, cy + ws);
+    cy += ws + z(6);
+    ctx.font = `700 ${z(18)}px ${fam}`; ctx.fillStyle = MUTED;
+    const wl = [win[2] ? 'Motos ' + win[2] : '', win[1] != null ? win[1] + ' pts' : ''].filter(Boolean).join('  ·  ');
+    if (wl) { ctx.fillText(wl, x + pad, cy + z(18)); cy += z(28); }
+    cy += z(6);
+    const nsAll = Math.min(...c.podium.slice(1).map((p) => {
+      const pts = p[1] != null ? p[1] + ' pts' : '';
+      ctx.font = `800 ${z(14)}px ${fam}`; const pw = pts ? ctx.measureText(pts).width : 0;
+      return fit(ctx, p[0] + (p[2] ? ' ' + p[2] : ''), w - pad * 2 - z(54) - pw, z(18), 700, fam, 12);
+    }));
+    c.podium.slice(1).forEach((p, i) => {
+      const rh = z(42);
+      rr(ctx, x + pad, cy, w - pad * 2, rh - z(6), 12); ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fill();
+      const mid = cy + (rh - z(6)) / 2;
+      ctx.fillStyle = GOLD; ctx.font = `italic 900 ${z(20)}px ${fam}`; ctx.fillText(String(i + 2), x + pad + z(12), mid + z(7));
+      const pts = p[1] != null ? p[1] + ' pts' : '';
+      ctx.font = `800 ${z(14)}px ${fam}`; const pw = pts ? ctx.measureText(pts).width : 0;
+      const extra = p[2] ? ' ' + p[2] : '';
+      const ns = nsAll; void pw;
+      ctx.font = `700 ${ns}px ${fam}`; ctx.fillStyle = '#FFFFFF'; ctx.fillText(p[0], x + pad + z(40), mid + ns * 0.35);
+      if (extra) { const nw = ctx.measureText(p[0]).width; ctx.fillStyle = MUTED; ctx.fillText(extra, x + pad + z(40) + nw, mid + ns * 0.35); }
+      if (pts) { ctx.font = `800 ${z(14)}px ${fam}`; ctx.fillStyle = GREEN2; ctx.textAlign = 'right'; ctx.fillText(pts, x + w - pad - z(10), mid + z(5)); ctx.textAlign = 'left'; }
+      cy += rh;
+    });
+    cy += z(8);
+    const rows = [];
+    if (c.qual) rows.push(['FASTEST QUALIFIER', c.qual[0] + (c.qual[1] ? '  ' + c.qual[1] : '')]);
+    if (r.series !== 'SMX Playoffs' && c.lcq) rows.push(['LCQ WINNER', c.lcq]);
+    const races = c.races.map((q) => q[1]).filter(Boolean);
+    if (races.length > 1) {
+      const same = races.every((n) => n === races[0]);
+      rows.push([r.series === 'Supercross' ? 'RACE WINS' : 'MOTO WINS', same ? races[0] + (races.length === 3 ? ' swept all three' : ' swept both') : races.join(', ')]);
+    }
+    rows.forEach(([kk, v]) => {
+      ctx.fillStyle = GREEN2; ctx.font = `800 ${z(12)}px ${fam}`; spaced(ctx, kk, x + pad, cy + z(12), 2);
+      cy += z(16);
+      const vs = fit(ctx, v, w - pad * 2, z(18), 700, fam, 12);
+      ctx.font = `700 ${vs}px ${fam}`; ctx.fillStyle = FG; ctx.fillText(v, x + pad, cy + vs);
+      cy += vs + z(12);
+    });
+    return cy - y + pad - z(8);
+  }
+  async function render(fmt, r) {
+    const W = 1080, H = fmt === 'story' ? 1920 : 1350;
+    const fam = getComputedStyle(document.getElementById('smx')).fontFamily || 'system-ui, sans-serif';
+    try { await document.fonts.ready; } catch (e) { /* ok */ }
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    background(ctx, W, H);
+    const X = 64; const story = fmt === 'story';
+    let y = story ? 150 : 84;
+    ctx.fillStyle = GOLD; ctx.font = `800 24px ${fam}`; spaced(ctx, 'SMXINSIDER.AU', X, y, 7);
+    y += 40;
+    const kick = '2026 REWIND · ROUND ' + r.rd + ' · ' + (r.series === 'SMX Playoffs' ? 'PLAYOFFS' : r.series.toUpperCase()) + (r.tc ? ' · TRIPLE CROWN' : '');
+    ctx.fillStyle = GREEN2; ctx.font = `800 24px ${fam}`; spaced(ctx, kick, X, y, 5);
+    const vname = r.venue.toUpperCase();
+    const vs = fit(ctx, vname, W - X * 2 - 40, story ? 132 : 112, 900, fam, 56);
+    y += 18 + vs;
+    ctx.font = `italic 900 ${vs}px ${fam}`; ctx.fillStyle = '#FFFFFF'; ctx.fillText(vname, X, y);
+    y += story ? 50 : 42;
+    ctx.font = `600 ${story ? 30 : 26}px ${fam}`; ctx.fillStyle = '#E6ECF2';
+    const sub = day(r.date) + ' · ' + r.place;
+    const ss = fit(ctx, sub, W - X * 2, story ? 30 : 26, 600, fam, 18); ctx.font = `600 ${ss}px ${fam}`; ctx.fillText(sub, X, y);
+    y += story ? 48 : 34;
+    const t250 = r.series === 'Supercross' && r.div ? (DIV[r.div] || '250 CLASS') : '250 CLASS';
+    const scratch = document.createElement('canvas').getContext('2d');
+    const top = y, bottom = H - (story ? 260 : 150);
+    if (story) {
+      const w = W - X * 2; const gap = 28;
+      let k = 2.0, h1 = 0, h2 = 0;
+      for (; k > 1; k -= 0.05) { h1 = classPanel(scratch, fam, X, 0, w, 0, '450 CLASS', r.c450, r, k); h2 = classPanel(scratch, fam, X, 0, w, 0, t250, r.c250, r, k); if (h1 + h2 + gap <= bottom - top) break; }
+      const total = h1 + h2 + gap; let yy = top + Math.max(0, (bottom - top - total) / 2);
+      classPanel(ctx, fam, X, yy, w, h1, '450 CLASS', r.c450, r, k); yy += h1 + gap;
+      classPanel(ctx, fam, X, yy, w, h2, t250, r.c250, r, k);
+    } else {
+      const pw = (W - X * 2 - 24) / 2;
+      let k = 1.75, h = 0;
+      for (; k > 1; k -= 0.05) { h = Math.max(classPanel(scratch, fam, X, 0, pw, 0, '450 CLASS', r.c450, r, k), classPanel(scratch, fam, X, 0, pw, 0, t250, r.c250, r, k)); if (h <= bottom - top) break; }
+      const yy = top + Math.max(0, (bottom - top - h) / 2);
+      classPanel(ctx, fam, X, yy, pw, h, '450 CLASS', r.c450, r, k);
+      classPanel(ctx, fam, X + pw + 24, yy, pw, h, t250, r.c250, r, k);
+    }
+    const fy = H - (story ? 150 : 56);
+    ctx.font = `500 20px ${fam}`; ctx.fillStyle = MUTED; ctx.fillText('Sources: Racer X, ProMotocross.com, SMX', X, fy - 46);
+    ctx.font = `800 ${story ? 40 : 36}px ${fam}`; ctx.fillStyle = '#FFFFFF'; ctx.fillText('Who wins here in 2027?', X, fy);
+    ctx.font = `600 26px ${fam}`; ctx.textAlign = 'right'; ctx.fillText('@smxinsider.au', W - X, fy); ctx.textAlign = 'left';
+    return cv;
+  }
+  const tag = (n) => '#' + String(n).replace(/[^A-Za-z0-9]/g, '');
+  window.SMX.roundCaption = (r) => {
+    const cls = (label, c) => {
+      const [w, p2, p3] = c.podium;
+      const pts = (p) => (p[1] != null ? ` (${p[1]} pts)` : '');
+      const motos = (p) => (p[2] ? ` ${p[2]}` : '');
+      const races = c.races.map((q) => q[1]).filter(Boolean);
+      let line;
+      if (r.series === 'Supercross' && !r.tc) line = `${w[0]} won the main${pts(w)} ahead of ${p2[0]} and ${p3[0]}.`;
+      else if (r.tc) {
+        const same = races.every((n) => n === races[0]);
+        line = `${w[0]} took the Triple Crown overall${pts(w)} ahead of ${p2[0]} and ${p3[0]}. ` + (same ? `${races[0]} swept all three races.` : `Race wins: ${races.join(', ')}.`);
+      } else {
+        const same = races.length === 2 && races[0] === races[1];
+        line = `${w[0]} went${motos(w)} for the overall${pts(w)}, ahead of ${p2[0]}${motos(p2)} and ${p3[0]}${motos(p3)}. ` + (same ? `${races[0]} won both motos.` : `Moto wins: ${races.join(' and ')}.`);
+      }
+      const extra = [];
+      if (c.qual) extra.push(`Fastest qualifier: ${c.qual[0]}${c.qual[1] ? ' (' + c.qual[1] + ')' : ''}`);
+      if (r.series !== 'SMX Playoffs' && c.lcq) extra.push(`LCQ: ${c.lcq}`);
+      return `🔹 ${label}: ${line}` + (extra.length ? ' ' + extra.join(' · ') + '.' : '');
+    };
+    const l250 = r.series === 'Supercross' && r.div ? ({ West: '250 West', East: '250 East', Showdown: '250 East/West Showdown' }[r.div]) : '250';
+    const what = r.series === 'SMX Playoffs' ? `${r.venue.replace(/^.*· /, '')} (${r.div.toLowerCase()})` : `Round ${r.rd} at ${r.venue}`;
+    const lines = [
+      `2026 Rewind: ${r.series === 'SMX Playoffs' ? r.venue : 'Round ' + r.rd + ', ' + r.venue} 🏁`,
+      `${r.tc ? 'Triple Crown night' : r.series === 'Motocross' ? 'Pro Motocross' : r.series === 'Supercross' ? 'Supercross' : 'SMX Playoffs'} at ${r.place.split(' · ')[0]}, ${day(r.date).replace(/^\w+ /, '')}.`,
+      '',
+      cls('450', r.c450),
+      cls(l250, r.c250)
+    ];
+    if (r.note) lines.push('', r.note);
+    lines.push('', 'Every 2026 round is on smxinsider.au. Who wins here in 2027? 👇', '');
+    const series = r.series === 'Supercross' ? '#Supercross' : r.series === 'Motocross' ? '#ProMotocross' : '#SMXPlayoffs';
+    lines.push(['#SMX', '#SuperMotocross', series, tag(r.c450.podium[0][0]), '#SMXInsider'].join(' '));
+    void what;
+    return lines.join('\n');
+  };
+  window.igRound = async function (fmt, r, panel) {
+    const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    panel.replaceChildren(mk('p', 'smx-ig-note', 'Making the graphic…'));
+    let cv;
+    try { cv = await render(fmt, r); } catch (e) { panel.replaceChildren(mk('p', 'smx-ig-note', 'Could not make the graphic.')); return; }
+    const img = mk('img', 'smx-ig-img'); img.src = cv.toDataURL('image/png');
+    img.alt = `Instagram ${fmt} graphic for round ${r.rd}, ${r.venue}`;
+    const row = mk('div', 'smx-ig-actions');
+    const save = mk('button', 'smx-ig-save', 'Save image'); save.type = 'button';
+    const close = mk('button', 'smx-ig-close', 'Close'); close.type = 'button';
+    row.append(save, close);
+    const note = mk('p', 'smx-ig-note', fmt === 'story' ? '1080 × 1920 Instagram story.' : '1080 × 1350 Instagram post.');
+    const parts = [img, row, note];
+    if (fmt === 'post') {
+      const lab = mk('label', 'smx-ig-caplab', 'Caption');
+      const ta = mk('textarea', 'smx-ig-cap'); ta.value = window.SMX.roundCaption(r); ta.rows = 12; ta.id = 'cap-' + r.rd; lab.htmlFor = ta.id;
+      const copy = mk('button', 'smx-ig-save smx-ig-copy', 'Copy caption'); copy.type = 'button';
+      copy.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(ta.value); copy.textContent = 'Copied'; } catch (e) { ta.select(); copy.textContent = 'Select all and copy'; }
+        setTimeout(() => { copy.textContent = 'Copy caption'; }, 2000);
+      });
+      parts.push(lab, ta, copy);
+    }
+    panel.replaceChildren(...parts);
+    close.addEventListener('click', () => { panel.replaceChildren(); panel.hidden = true; });
+    let dl = null;
+    try { dl = await claude.use('downloads'); } catch (e) { dl = null; }
+    if (!dl) { save.hidden = true; note.textContent += ' Press and hold (or right-click) the image to save it.'; return; }
+    save.addEventListener('click', () => {
+      save.disabled = true;
+      cv.toBlob(async (blob) => {
+        const name = `smxinsider-2026-rd${r.rd}-${fmt}.png`;
+        try { await dl.save({ filename: name, data: blob }); note.textContent = 'Saved ' + name + '.'; }
+        catch (e) { note.textContent = e && e.code === 'declined' ? 'Not saved.' : 'Could not save here: press and hold (or right-click) the image to save it.'; }
+        save.disabled = false;
+      }, 'image/png');
+    });
+  };
+})();
 
 /* Home page */
 document.querySelectorAll('.smx-golink').forEach((b) => b.addEventListener('click', () => {
