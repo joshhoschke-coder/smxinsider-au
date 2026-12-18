@@ -727,3 +727,9 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
   .smx-mtitle { font-size: 20px; }
   .smx-mnav { width: 38px; height: 38px; font-size: 22px; }
 }
+
+/* rider names everywhere open the rider profile */
+.smx-team-rider .smx-rname, .smx-move-top b .smx-rname { font-weight: inherit; }
+.smx-pw-r .smx-rname, .smx-hist .smx-rname, .smx-move-n .smx-rname { font-weight: inherit; }
+.smx-story-riders { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 16px 0; font-size: 13px; color: var(--smx-muted); }
+.smx-story-riders .smx-rname { color: var(--smx-fg); font-weight: 700; min-height: 32px; }

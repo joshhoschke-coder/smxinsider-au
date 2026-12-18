@@ -311,6 +311,7 @@
       <div><dt>Born</dt><dd data-draw="rc-field" data-key="born_year" data-source="rider_profiles" data-field="born_year">—</dd></div>
       <div><dt>From</dt><dd data-draw="rc-field" data-key="hometown" data-source="rider_profiles" data-field="hometown">—</dd></div>
       <div><dt>2026 team</dt><dd data-draw="rc-field" data-key="team_2026" data-source="rider_profiles" data-field="team_2026">—</dd></div>
+      <div><dt>2027 team</dt><dd data-draw="rc-team27" data-source="teams" data-field="team">—</dd></div>
       <div class="wide"><dt>Previous teams</dt><dd data-draw="rc-field" data-key="previous_teams" data-source="rider_profiles" data-field="previous_teams">—</dd></div>
       <div class="wide"><dt>2026 results</dt><dd data-draw="rc-field" data-key="results_2026" data-source="rider_profiles" data-field="results_2026">—</dd></div>
     </dl>
@@ -566,7 +567,7 @@ window.SMX.raceRows = (r, tbody, next, up, scope) => {
       [['450', hist.last_450], ['250', hist.last_250]].forEach(([cls, who]) => {
         const row = document.createElement('span'); row.className = 'smx-pw-r';
         const tag = document.createElement('i'); tag.className = 'c' + cls; tag.textContent = cls;
-        const nm = document.createElement('span'); nm.textContent = pick(who) || '—';
+        const nm = document.createElement('span'); nm.append(window.SMX.riderText(pick(who) || '—'));
         row.append(tag, nm); pw.append(row);
       });
       if (/^\d{4}$/.test(String(hist.first_raced).trim())) {
@@ -607,9 +608,9 @@ window.SMX.raceRows = (r, tbody, next, up, scope) => {
     const ht = document.createElement('b'); ht.textContent = `${r.venue} history`;
     const fy = document.createElement('span'); fy.className = 'smx-hist-first'; fy.textContent = 'First raced: ' + hist.first_raced;
     head.append(ht, fy);
-    const p = document.createElement('p'); p.textContent = hist.history;
+    const p = document.createElement('p'); p.append(window.SMX.riderText(hist.history));
     const grid = document.createElement('div'); grid.className = 'smx-hist-grid';
-    const cell = (k, val, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const kk = document.createElement('span'); kk.textContent = k; const vv = document.createElement('b'); vv.textContent = val; d.append(kk, vv); return d; };
+    const cell = (k, val, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const kk = document.createElement('span'); kk.textContent = k; const vv = document.createElement('b'); vv.append(window.SMX.riderText(val)); d.append(kk, vv); return d; };
     const yr = hist.last_year && hist.last_year !== '—' ? ` (${hist.last_year})` : '';
     grid.append(cell('Last 450 winner' + yr, hist.last_450), cell('Last 250 winner' + yr, hist.last_250), cell('Most 450 wins here', hist.most_wins, 'wide'));
     box.append(head, p, grid); td.append(box); hr.append(td); tbody.append(hr);
@@ -852,9 +853,47 @@ window.SMX.nameBtn = (name) => {
   b.addEventListener('click', () => window.SMX.openRider(name));
   return b;
 };
+/* every rider we know about: profiles, 2027 teams, signings and the ladders */
+window.SMX.roster = () => {
+  const names = new Map();
+  const add = (n) => { n = String(n || '').trim(); if (n.length > 3 && n.includes(' ')) { const k = window.SMX.normName(n); if (!names.has(k)) names.set(k, n); } };
+  const ok = (id) => { const d = dash.data(id); return d.status === 'ok' && Array.isArray(d.data) ? d.data : []; };
+  ok('riders').forEach((r) => { add(r.rider); String(r.aliases || '').split('|').forEach(add); });
+  ok('teams').forEach((r) => add(r.rider));
+  ok('signings').forEach((r) => add(r.rider));
+  ['s450', 's250', 'sx450', 'sx250e', 'sx250w', 'mx450', 'mx250'].forEach((id) => ok(id).forEach((r) => add(r.rider)));
+  const list = Array.from(names.values()).sort((a, b) => b.length - a.length);
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return { list, re: list.length ? new RegExp('(' + list.map(esc).join('|') + ')', 'g') : null };
+};
+/* text with every rider name in it turned into a button that opens their profile */
+window.SMX.riderText = (text) => {
+  const frag = document.createDocumentFragment();
+  const t = String(text == null ? '' : text);
+  const { re } = window.SMX.roster();
+  if (!re) { frag.append(t); return frag; }
+  let last = 0; let m;
+  re.lastIndex = 0;
+  while ((m = re.exec(t))) {
+    if (m.index > last) frag.append(t.slice(last, m.index));
+    frag.append(window.SMX.nameBtn(m[0]));
+    last = m.index + m[0].length;
+  }
+  if (last < t.length) frag.append(t.slice(last));
+  return frag;
+};
+/* the riders a piece of text mentions, in the order they first appear */
+window.SMX.ridersIn = (text) => {
+  const { re } = window.SMX.roster();
+  if (!re) return [];
+  const seen = new Set(); const out = [];
+  (String(text || '').match(re) || []).forEach((n) => { const k = window.SMX.normName(n); if (!seen.has(k)) { seen.add(k); out.push(n); } });
+  return out;
+};
 window.SMX.openRider = (name) => {
   window.SMX.rider = name;
-  dash.draw('rc-name'); dash.draw('rc-field');
+  document.querySelectorAll('#rider-card .smx-dl > div, #rider-card .smx-dlg-note').forEach((x) => { x.hidden = false; });
+  dash.draw('rc-name'); dash.draw('rc-field'); dash.draw('rc-team27');
   const d = document.getElementById('rider-card');
   if (d && !d.open) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
 };
@@ -865,6 +904,18 @@ const smxProfile = () => {
   return p.data.find((x) => String(x.keys).split('|').includes(n)) || null;
 };
 const smxWhere = (r) => 'rider=' + encodeURIComponent(r.rider);
+/* 2026 finishes for a rider with no profile, straight from the ladders */
+window.SMX.results2026 = (name) => {
+  const n = window.SMX.normName(name);
+  const ord = (x) => { const v = +x, sf = ['th', 'st', 'nd', 'rd'], m = v % 100; return v + (sf[(m - 20) % 10] || sf[m] || sf[0]); };
+  const out = [];
+  [['450SMX', 's450'], ['250SMX', 's250'], ['450SX', 'sx450'], ['250SX East', 'sx250e'], ['250SX West', 'sx250w'], ['450 Pro Motocross', 'mx450'], ['250 Pro Motocross', 'mx250']].forEach(([label, id]) => {
+    const d = dash.data(id);
+    const hit = d.status === 'ok' ? d.data.find((x) => window.SMX.normName(x.rider) === n) : null;
+    if (hit) out.push(`${ord(hit.pos)} ${label} (${hit.points} pts)`);
+  });
+  return out.length ? out.join(' · ') : null;
+};
 
 dash.draw('rc-name', (el) => {
   const r = smxProfile();
@@ -883,11 +934,32 @@ dash.draw('rc-field', (el) => {
   if (p.status === 'loading') { el.textContent = 'Loading…'; return; }
   const r = smxProfile();
   const k = el.dataset.key;
-  const v = r ? r[k] : null;
+  let v = r ? r[k] : null;
   if (r) el.dataset.where = smxWhere(r); else delete el.dataset.where;
-  if (k === 'note') { el.hidden = !v; el.textContent = v ? String(v) : ''; return; }
+  if (!r && k === 'results_2026') v = window.SMX.results2026(window.SMX.rider);
+  if (k === 'note') {
+    const txt = v ? String(v) : (r || p.status !== 'ok' ? '' : 'Full profile coming soon.');
+    el.hidden = !txt; el.textContent = txt; return;
+  }
+  const row = el.closest('div');
+  if (row) row.hidden = !r && v == null;
   el.classList.toggle('muted', v == null);
   el.textContent = v == null ? 'Not confirmed' : String(v);
+});
+
+dash.draw('rc-team27', (el) => {
+  const t = dash.data('teams');
+  if (!window.SMX.rider) { el.textContent = '—'; return; }
+  if (t.status === 'loading') { el.textContent = 'Loading…'; return; }
+  const prof = smxProfile();
+  const keys = prof ? String(prof.keys).split('|') : [window.SMX.normName(window.SMX.rider)];
+  const hit = t.status === 'ok' ? t.data.find((r) => r.rider && keys.includes(window.SMX.normName(r.rider))) : null;
+  el.classList.toggle('muted', !hit);
+  if (!prof && hit) {
+    const d = el.closest('dialog'); const c = window.SMX.mfr[hit.manufacturer];
+    if (d && c) { d.style.setProperty('--team-bg', c[1]); d.style.setProperty('--team-fg', c[2]); }
+  }
+  el.textContent = hit ? hit.team + (hit.cls && hit.cls !== 'TBA' ? ` · ${hit.cls}` : '') + (hit.note ? ` (${hit.note})` : '') : 'Not announced yet';
 });
 
 document.querySelectorAll('.smx-dlg-close').forEach((b) => {
@@ -994,7 +1066,7 @@ dash.draw('teams-grid', (el) => {
         const ul = document.createElement('ul'); ul.className = 'smx-team-riders';
         list.forEach((r) => {
           const li = document.createElement('li');
-          const n = document.createElement('span'); n.className = 'smx-team-rider'; n.textContent = r.rider; li.append(n);
+          const n = document.createElement('span'); n.className = 'smx-team-rider'; n.append(window.SMX.nameBtn(r.rider)); li.append(n);
           if (r.note) { const note = document.createElement('span'); note.className = 'smx-team-note'; note.textContent = r.note; li.append(note); }
           ul.append(li);
         });
@@ -1054,7 +1126,8 @@ dash.draw('sg-list', (ul) => {
     d.append(document.createTextNode(fmt(window.SMX.dayOf(r.date))));
     const body = mk('div', 'smx-move-b');
     const top = mk('div', 'smx-move-top');
-    top.append(mk('b', null, r.rider), mk('span', 'smx-mv ' + (cls[r.move] || 'is-moved'), r.move));
+    const who = mk('b'); who.append(window.SMX.nameBtn(r.rider));
+    top.append(who, mk('span', 'smx-mv ' + (cls[r.move] || 'is-moved'), r.move));
     if (r.cls) top.append(mk('span', 'smx-mv is-cls', r.cls));
     if (r.reported === 'yes') top.append(mk('span', 'smx-mv is-reported', 'Reported'));
     const line = mk('div', 'smx-move-l');
@@ -1068,7 +1141,7 @@ dash.draw('sg-list', (ul) => {
     else where = r.from_team + ' → ' + r.to_team;
     line.append(mk('span', null, where));
     body.append(top, line);
-    if (r.note) body.append(mk('div', 'smx-move-n', r.note));
+    if (r.note) { const nn = mk('div', 'smx-move-n'); nn.append(window.SMX.riderText(r.note)); body.append(nn); }
     if (/^https:\/\//.test(String(r.url || ''))) { const a = mk('a', 'smx-move-src', 'Source ↗'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; body.append(a); }
     li.append(d, body); ul.append(li);
   });
@@ -1106,6 +1179,13 @@ dash.draw('news-list', (el) => {
     const p = document.createElement('span'); p.className = 'smx-story-p'; p.textContent = r.summary;
     const more = document.createElement('span'); more.className = 'smx-story-more'; more.textContent = safe ? `Read on ${r.source} →` : '';
     card.append(meta, h, p, more); li.append(card);
+    const named = window.SMX.ridersIn(r.headline + ' ' + r.summary);
+    if (named.length) {
+      const rw = document.createElement('div'); rw.className = 'smx-story-riders';
+      const lab = document.createElement('span'); lab.textContent = named.length === 1 ? 'Rider:' : 'Riders:';
+      rw.append(lab); named.forEach((n) => rw.append(window.SMX.nameBtn(n)));
+      li.append(rw);
+    }
     const acts = document.createElement('div'); acts.className = 'smx-story-acts';
     const ig = document.createElement('button'); ig.type = 'button'; ig.className = 'smx-ig-btn'; ig.textContent = 'Story graphic';
     ig.setAttribute('aria-label', `Make an Instagram story graphic for: ${r.headline}`);
