@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&amp;display=swap">
 <link rel="stylesheet" href="site.css?v=92b4a18602">
 <link rel="stylesheet" href="insider-banner.css?v=1255989a91">
-<link rel="stylesheet" href="style.css?v=e57187b996">
+<link rel="stylesheet" href="style.css?v=920d014e34">
 <script src="d3.min.js?v=f2094bbf61"></script>
 <script src="dash-shim.js?v=1b6f336c54" data-base="data/"></script>
 </head>
@@ -370,21 +370,32 @@
   </div>
 
   <dialog class="smx-dlg" id="rider-card" aria-labelledby="rider-card-name">
+    <div class="smx-dlg-deco" aria-hidden="true">
+      <div class="smx-dlg-bar"><i></i><i></i></div>
+      <div class="smx-dlg-check"></div>
+      <svg class="smx-dlg-shield" viewBox="0 0 132 156"><path d="M66 4 L124 22 V78 C124 114 98 138 66 152 C34 138 8 114 8 78 V22 Z"/></svg>
+      <svg class="smx-dlg-corner" viewBox="0 0 220 220"><path class="c1" d="M120 0 H150 L220 70 V100 Z"/><path class="c2" d="M165 0 H190 L220 30 V55 Z"/><path class="c3" d="M75 0 H100 L220 120 V145 Z"/></svg>
+    </div>
     <div class="smx-dlg-head">
-      <h3 id="rider-card-name" data-draw="rc-name" data-source="rider_profiles" data-field="rider">—</h3>
+      <div class="smx-dlg-ttl">
+        <div class="smx-dlg-brand">SMXINSIDER<span>.AU</span></div>
+        <div class="smx-dlg-kick" data-draw="rc-kick" data-source="teams">Rider profile</div>
+        <h3 id="rider-card-name" data-draw="rc-name" data-source="rider_profiles" data-field="rider">—</h3>
+      </div>
       <button type="button" class="smx-dlg-close" aria-label="Close rider profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
+    <div class="smx-dlg-team" data-draw="rc-team27" data-source="teams" data-field="team">—</div>
     <dl class="smx-dl">
       <div><dt>Age in 2027</dt><dd data-draw="rc-field" data-key="age_2027" data-source="rider_profiles" data-field="age_2027">—</dd></div>
       <div><dt>Born</dt><dd data-draw="rc-field" data-key="born_year" data-source="rider_profiles" data-field="born_year">—</dd></div>
       <div><dt>From</dt><dd data-draw="rc-field" data-key="hometown" data-source="rider_profiles" data-field="hometown">—</dd></div>
       <div><dt>2026 team</dt><dd data-draw="rc-field" data-key="team_2026" data-source="rider_profiles" data-field="team_2026">—</dd></div>
-      <div><dt>2027 team</dt><dd data-draw="rc-team27" data-source="teams" data-field="team">—</dd></div>
       <div class="wide"><dt>Previous teams</dt><dd data-draw="rc-field" data-key="previous_teams" data-source="rider_profiles" data-field="previous_teams">—</dd></div>
       <div class="wide"><dt>2026 results</dt><dd data-draw="rc-field" data-key="results_2026" data-source="rider_profiles" data-field="results_2026">—</dd></div>
     </dl>
     <p class="smx-dlg-note" data-draw="rc-field" data-key="note" data-source="rider_profiles" data-field="note">—</p>
     <p class="sub">"From" is the hometown on the official 2026 SMX entry lists, which isn't always where a rider was born. Birth year, previous teams and titles were compiled by Claude and are left as "Not confirmed" where unsure.</p>
+    <div class="smx-dlg-foot"><span>Sources: SMX entry lists, Racer X</span><b>@smxinsider.au</b></div>
   </dialog>
 
   <section class="ins" aria-label="The Insider.au network">
@@ -975,7 +986,7 @@ window.SMX.ridersIn = (text) => {
 window.SMX.openRider = (name) => {
   window.SMX.rider = name;
   document.querySelectorAll('#rider-card .smx-dl > div, #rider-card .smx-dlg-note').forEach((x) => { x.hidden = false; });
-  dash.draw('rc-name'); dash.draw('rc-field'); dash.draw('rc-team27');
+  dash.draw('rc-name'); dash.draw('rc-field'); dash.draw('rc-team27'); dash.draw('rc-kick');
   const d = document.getElementById('rider-card');
   if (d && !d.open) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
 };
@@ -999,16 +1010,26 @@ window.SMX.results2026 = (name) => {
   return out.length ? out.join(' · ') : null;
 };
 
+/* the colour of a rider's current team: his 2027 team if announced, else his 2026 bike */
+window.SMX.riderMfr = (name, prof) => {
+  const t = dash.data('teams');
+  const keys = prof ? String(prof.keys).split('|') : [window.SMX.normName(name)];
+  const hit = t.status === 'ok' ? t.data.find((r) => r.rider && keys.includes(window.SMX.normName(r.rider))) : null;
+  if (hit && window.SMX.mfr[hit.manufacturer]) return hit.manufacturer;
+  return prof && prof.manufacturer ? prof.manufacturer : null;
+};
+window.SMX.paintRiderCard = () => {
+  const d = document.getElementById('rider-card'); if (!d || !window.SMX.rider) return;
+  const m = window.SMX.riderMfr(window.SMX.rider, smxProfile());
+  const c = m ? window.SMX.mfr[m] : null;
+  d.style.setProperty('--team-bg', c ? c[1] : '#12804A');
+  d.style.setProperty('--team-fg', c ? c[2] : '#FFFFFF');
+};
 dash.draw('rc-name', (el) => {
   const r = smxProfile();
   el.textContent = r ? r.rider : (window.SMX.rider || '—');
   if (r) el.dataset.where = smxWhere(r); else delete el.dataset.where;
-  const d = el.closest('dialog');
-  if (d) {
-    const t = r && r.manufacturer ? window.SMX.mfr[r.manufacturer] : null;
-    d.style.setProperty('--team-bg', t ? t[1] : '#12804A');
-    d.style.setProperty('--team-fg', t ? t[2] : '#FFFFFF');
-  }
+  window.SMX.paintRiderCard();
 });
 dash.draw('rc-field', (el) => {
   const p = dash.data('rider_profiles');
@@ -1029,19 +1050,32 @@ dash.draw('rc-field', (el) => {
   el.textContent = v == null ? 'Not confirmed' : String(v);
 });
 
-dash.draw('rc-team27', (el) => {
+window.SMX.rcTeamHit = () => {
   const t = dash.data('teams');
-  if (!window.SMX.rider) { el.textContent = '—'; return; }
-  if (t.status === 'loading') { el.textContent = 'Loading…'; return; }
+  if (t.status !== 'ok' || !window.SMX.rider) return null;
   const prof = smxProfile();
   const keys = prof ? String(prof.keys).split('|') : [window.SMX.normName(window.SMX.rider)];
-  const hit = t.status === 'ok' ? t.data.find((r) => r.rider && keys.includes(window.SMX.normName(r.rider))) : null;
-  el.classList.toggle('muted', !hit);
-  if (!prof && hit) {
-    const d = el.closest('dialog'); const c = window.SMX.mfr[hit.manufacturer];
-    if (d && c) { d.style.setProperty('--team-bg', c[1]); d.style.setProperty('--team-fg', c[2]); }
-  }
-  el.textContent = hit ? hit.team + (hit.cls && hit.cls !== 'TBA' ? ` · ${hit.cls}` : '') + (hit.note ? ` (${hit.note})` : '') : 'Not announced yet';
+  return t.data.find((r) => r.rider && keys.includes(window.SMX.normName(r.rider))) || null;
+};
+dash.draw('rc-team27', (el) => {
+  const t = dash.data('teams');
+  el.replaceChildren();
+  if (!window.SMX.rider) { el.textContent = '—'; return; }
+  if (t.status === 'loading') { el.textContent = 'Loading…'; return; }
+  const hit = window.SMX.rcTeamHit();
+  el.classList.toggle('is-none', !hit);
+  const k = document.createElement('span'); k.className = 'smx-dlg-team-k'; k.textContent = '2027 team';
+  const n = document.createElement('b'); n.textContent = hit ? hit.team : 'Not announced yet';
+  const txt = document.createElement('span'); txt.className = 'smx-dlg-team-t'; txt.append(k, n);
+  if (hit && hit.note) { const nn = document.createElement('span'); nn.className = 'smx-dlg-team-n'; nn.textContent = hit.note; txt.append(nn); }
+  if (hit && window.SMX.mfr[hit.manufacturer]) el.append(window.SMX.badge(hit.manufacturer));
+  el.append(txt);
+  if (hit && hit.cls && hit.cls !== 'TBA') { const c = document.createElement('span'); c.className = 'smx-dlg-team-c'; c.textContent = hit.cls; el.append(c); }
+  window.SMX.paintRiderCard();
+});
+dash.draw('rc-kick', (el) => {
+  const hit = window.SMX.rcTeamHit();
+  el.textContent = hit && hit.cls && hit.cls !== 'TBA' ? 'Rider profile · ' + hit.cls + ' class' : 'Rider profile';
 });
 
 document.querySelectorAll('.smx-dlg-close').forEach((b) => {
@@ -1259,7 +1293,7 @@ dash.draw('rider-banner', (el) => {
   el.replaceChildren();
   const r = window.SMX.curRider(); if (!r) { el.textContent = '—'; return; }
   const prof = window.SMX.riderProfile(r.name);
-  const mfr = r.mfr || (prof && prof.manufacturer) || '';
+  const mfr = window.SMX.riderMfr(r.name, prof) || r.mfr || '';
   const col = window.SMX.mfr[mfr];
   if (col) { el.style.setProperty('--team-bg', col[1]); el.style.setProperty('--team-fg', col[2]); } else { el.style.removeProperty('--team-bg'); el.style.removeProperty('--team-fg'); }
   const k = document.createElement('div'); k.className = 'smx-tbanner-k';
