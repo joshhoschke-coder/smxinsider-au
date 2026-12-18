@@ -733,3 +733,49 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 .smx-pw-r .smx-rname, .smx-hist .smx-rname, .smx-move-n .smx-rname { font-weight: inherit; }
 .smx-story-riders { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 16px 0; font-size: 13px; color: var(--smx-muted); }
 .smx-story-riders .smx-rname { color: var(--smx-fg); font-weight: 700; min-height: 32px; }
+
+/* Teams: pick one team (like League and Cricket) */
+.smx-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.smx-tlayout { display: grid; grid-template-columns: 1fr; gap: var(--cds-gap-md); }
+.smx-tmain { display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
+.smx-tpick { min-width: 0; }
+.smx-tlist { display: none; }
+.smx-tsel-wrap { display: block; }
+.smx-tsel { width: 100%; min-height: 48px; padding: 10px 40px 10px 14px; border-radius: 14px; border: 1px solid var(--smx-accent); background: var(--smx-panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F5B800' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 18px; color: var(--smx-fg); font: inherit; font-size: 16px; font-weight: 700; appearance: none; -webkit-appearance: none; }
+.smx-tsel:focus-visible { outline: 2px solid var(--smx-accent); outline-offset: 2px; }
+.smx-tlist-h { margin: 10px 4px 4px; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--smx-accent); }
+.smx-tlist-h:first-child { margin-top: 0; }
+.smx-tbtn { --team-bg: var(--smx-line); width: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 7px 10px; border-radius: 12px; border: 1px solid transparent; background: transparent; color: var(--smx-fg); font: inherit; font-size: 13.5px; font-weight: 700; text-align: left; cursor: pointer; box-shadow: inset 3px 0 0 var(--team-bg); }
+.smx-tbtn:hover { background: var(--smx-panel-2); }
+.smx-tbtn[aria-pressed="true"] { background: var(--smx-panel-2); border-color: var(--smx-accent); }
+.smx-tbtn:focus-visible { outline: 2px solid var(--smx-accent); outline-offset: 1px; }
+.smx-tbtn-n { flex: 1; min-width: 0; line-height: 1.25; }
+.smx-tbtn-mine { color: var(--smx-accent); font-size: 14px; }
+.smx-tbanner { --team-bg: var(--smx-panel-2); --team-fg: var(--smx-fg); display: flex; align-items: center; gap: 16px; padding: clamp(16px, 3vw, 26px); border-radius: 18px; background: linear-gradient(120deg, rgba(255,255,255,0.14), rgba(0,0,0,0.18)), var(--team-bg); color: var(--team-fg); box-shadow: 0 10px 24px rgba(0,0,0,0.3); scroll-margin-top: 90px; }
+.smx .smx-tbanner .smx-tbanner-b { min-width: 64px; height: 36px; font-size: 15px; border-radius: 8px; flex: none; }
+.smx-tbanner-k { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; }
+.smx .smx-tbanner-h { display: block; margin: 4px 0 6px; font-family: var(--font-anthropic-sans); font-style: italic; font-weight: 900; text-transform: uppercase; font-size: clamp(22px, 4vw, 34px); line-height: 1.05; color: inherit; }
+.smx-tbanner-s { font-size: 14px; font-weight: 600; opacity: 0.9; }
+.smx-fav-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.smx-fav { font: inherit; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--smx-accent); background: transparent; color: var(--smx-accent); font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.smx-fav svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.smx-fav:hover { background: var(--smx-accent-soft); }
+.smx-fav[aria-pressed="true"] { background: var(--smx-accent); color: var(--smx-ink); }
+.smx-fav[aria-pressed="true"] svg { fill: currentColor; }
+.smx-fav:focus-visible { outline: 2px solid var(--smx-accent); outline-offset: 3px; }
+.smx-fav-note { font-size: 12.5px; color: var(--smx-muted); }
+.smx-troster { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; }
+.smx-troster li { padding: 8px 0; border-bottom: 1px solid var(--smx-line); }
+.smx-troster li:last-child { border-bottom: none; }
+.smx-troster-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.smx-troster-r { margin-top: 2px; font-size: 13px; color: var(--smx-muted); }
+#teams .smx-team-k { margin: 12px 0 2px; }
+#teams .smx-box h2 { margin-top: 0; }
+@media (min-width: 1000px) {
+  .smx-tlayout { grid-template-columns: 290px minmax(0, 1fr); align-items: start; }
+  .smx-tpick { position: sticky; top: 92px; max-height: calc(100vh - 112px); overflow-y: auto; background: var(--smx-panel); border: 1px solid var(--smx-line); border-radius: 18px; padding: 12px 8px; }
+  .smx-tsel-wrap { display: none; }
+  .smx-tlist { display: flex; flex-direction: column; gap: 2px; }
+}
+.smx .smx-tbanner-h::before { display: none; }
+@media (max-width: 600px) { .smx .smx-tbanner .smx-tbanner-b { min-width: 50px; height: 30px; font-size: 12px; } .smx-tbanner { gap: 12px; } }

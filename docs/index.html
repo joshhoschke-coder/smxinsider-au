@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&amp;display=swap">
 <link rel="stylesheet" href="site.css?v=92b4a18602">
 <link rel="stylesheet" href="insider-banner.css?v=1255989a91">
-<link rel="stylesheet" href="style.css?v=044bd5ee4d">
+<link rel="stylesheet" href="style.css?v=04d0e479a4">
 <script src="d3.min.js?v=f2094bbf61"></script>
 <script src="dash-shim.js?v=1b6f336c54" data-base="data/"></script>
 </head>
@@ -105,18 +105,35 @@
 
   <div class="smx-pane" id="teams" role="tabpanel" aria-labelledby="nav-teams" hidden>
     <div><span class="smx-kicker">2027 teams</span></div>
-    <p class="lede">Every team that has announced riders for 2027 so far, with confirmed signings only. Rumoured riders are left out, and more signings are still to come.</p>
-    <div class="smx-controls" role="group" aria-label="Filter teams by class">
-      <button class="smx-chipbtn smx-teamchip" type="button" data-cls="" aria-pressed="true">All</button>
-      <button class="smx-chipbtn smx-teamchip" type="button" data-cls="450" aria-pressed="false">450</button>
-      <button class="smx-chipbtn smx-teamchip" type="button" data-cls="250" aria-pressed="false">250</button>
+    <p class="lede">Pick a team to see its 2027 riders, signings and latest news. Confirmed signings only, and more are still to come.</p>
+    <div class="smx-tlayout">
+      <nav class="smx-tpick" aria-label="Pick a team">
+        <label class="smx-tsel-wrap"><span class="smx-vh">Team</span><select class="smx-tsel" id="team-sel" data-draw="team-sel" data-source="teams"></select></label>
+        <div class="smx-tlist" data-draw="team-pick" data-source="teams"></div>
+      </nav>
+      <div class="smx-tmain">
+        <div class="smx-tbanner" data-draw="team-banner" data-source="teams">—</div>
+        <div class="smx-fav-row">
+          <button type="button" class="smx-fav" id="team-fav" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"></path></svg><span id="team-fav-lbl">Make this my team</span></button>
+          <span class="smx-fav-note" id="team-fav-note">The Teams page opens on your team each time you visit, on this device.</span>
+        </div>
+        <section class="smx-box">
+          <h2>2027 riders</h2>
+          <p class="sub">Tap a rider for his profile. Under each name is how he finished in 2026.</p>
+          <div data-draw="team-riders" data-source="teams"></div>
+        </section>
+        <section class="smx-box">
+          <h2>Signings</h2>
+          <p class="sub">Every confirmed move to, from or within this team for 2027, newest first.</p>
+          <ul class="smx-moves" data-draw="team-moves" data-source="signings"></ul>
+        </section>
+        <section class="smx-box">
+          <h2>Latest news</h2>
+          <p class="sub">Stories that name this team or one of its riders.</p>
+          <ul class="smx-news" data-draw="team-news" data-source="news"></ul>
+        </section>
+      </div>
     </div>
-    <div class="smx-teams" id="team-cards" data-draw="teams-grid" data-source="teams"></div>
-    <section class="smx-box" id="teams-pending">
-      <h2>Still to announce</h2>
-      <p class="sub">Teams expected on the 2027 grid that haven't confirmed riders yet.</p>
-      <ul class="smx-pending" data-draw="teams-pending" data-source="teams"></ul>
-    </section>
   </div>
 
   <div class="smx-pane" id="ladder" role="tabpanel" aria-labelledby="nav-ladder" hidden>
@@ -1061,70 +1078,173 @@ dash.draw('last-updated', (el) => {
   el.textContent = t && !isNaN(t) ? t.toLocaleString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
 });
 
-/* 2027 teams tab */
-window.SMX.teamCls = '';
-document.querySelectorAll('.smx-teamchip').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    window.SMX.teamCls = btn.dataset.cls || '';
-    document.querySelectorAll('.smx-teamchip').forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-    dash.draw('teams-grid');
-  });
+/* 2027 teams tab: pick one team, see its riders, signings and news */
+window.SMX.teamAlias = {
+  'Red Bull KTM Factory Racing': ['Red Bull KTM'],
+  'Monster Energy Pro Circuit Kawasaki': ['Pro Circuit'],
+  '5.11 Triumph Factory Racing': ['Triumph'],
+  'Troy Lee Designs Red Bull Ducati Factory Racing': ['Ducati'],
+  'Monster Energy Yamaha Star Racing': ['Star Racing', 'Star Yamaha'],
+  'Honda HRC Progressive': ['HRC'],
+  'Monster Energy Kawasaki': ['Monster Energy Kawasaki'],
+  'Liqui Moly Beta Racing': ['Beta'],
+  'Team Tedder Husqvarna': ['Tedder'],
+  'Suzuki / Pipes Motorsports Group': ['Pipes Motorsports', 'Suzuki'],
+  'Quad Lock Honda': ['Quad Lock'],
+  'RWR ClubMX Yamaha': ['ClubMX'],
+  'Partzilla ROKiT PRMX Yamaha': ['PRMX'],
+  'Dirt Legal DBDRacing WMR KTM': ['DBDRacing', 'WMR'],
+  'AEO Powersports Husqvarna': ['AEO Powersports'],
+  'Toyota Redlands BarX Husqvarna': ['BarX'],
+  'Phoenix Racing Honda': ['Phoenix Racing'],
+  'International Supercross Race Team (ISRT)': ['ISRT'],
+  'Rock River Yamaha': ['Rock River']
+};
+window.SMX.teamRe = (team) => {
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const keys = [team].concat(window.SMX.teamAlias[team] || []);
+  return new RegExp('(^|[^A-Za-z0-9])(' + keys.map(esc).join('|') + ')(?![A-Za-z0-9])', 'i');
+};
+window.SMX.teamList = () => {
+  const s = dash.data('teams');
+  if (s.status !== 'ok') return [];
+  const order = []; const by = new Map();
+  s.data.forEach((r) => { if (!by.has(r.team)) { by.set(r.team, { team: r.team, mfr: r.manufacturer, tier: r.tier, riders: [] }); order.push(r.team); } if (r.rider) by.get(r.team).riders.push(r); });
+  return order.map((t) => by.get(t));
+};
+window.SMX.tierName = (t) => t === 'Factory' ? 'Factory & factory-backed' : t === 'Satellite & independent' ? 'Satellite & independent' : 'Still to announce';
+try { const v = localStorage.getItem('smx27myteam'); if (v) window.SMX.myTeam = v; } catch (e) { /* storage off */ }
+window.SMX.team = window.SMX.myTeam || null;
+window.SMX.curTeam = () => {
+  const list = window.SMX.teamList();
+  return list.find((t) => t.team === window.SMX.team) || list[0] || null;
+};
+window.SMX.pickTeam = (team) => {
+  window.SMX.team = team;
+  ['team-sel', 'team-pick', 'team-banner', 'team-riders', 'team-moves', 'team-news'].forEach((k) => dash.draw(k));
+  window.SMX.drawFav();
+};
+window.SMX.drawFav = () => {
+  const b = document.getElementById('team-fav'); if (!b) return;
+  const cur = window.SMX.curTeam(); const mine = window.SMX.myTeam;
+  const on = !!cur && mine === cur.team;
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  document.getElementById('team-fav-lbl').textContent = on ? 'My team' : 'Make this my team';
+  document.getElementById('team-fav-note').textContent = on ? 'The Teams page opens on ' + cur.team + ' each time you visit, on this device. Tap again to clear.'
+    : mine ? 'Your team is ' + mine + '. Tap to switch.' : 'The Teams page opens on your team each time you visit, on this device.';
+};
+document.getElementById('team-fav').addEventListener('click', () => {
+  const cur = window.SMX.curTeam(); if (!cur) return;
+  window.SMX.myTeam = window.SMX.myTeam === cur.team ? null : cur.team;
+  try { if (window.SMX.myTeam) localStorage.setItem('smx27myteam', window.SMX.myTeam); else localStorage.removeItem('smx27myteam'); } catch (e) { /* storage off */ }
+  window.SMX.drawFav(); dash.draw('team-pick'); dash.draw('team-sel');
 });
-dash.draw('teams-grid', (el) => {
+document.getElementById('team-sel').addEventListener('change', (e) => window.SMX.pickTeam(e.target.value));
+dash.draw('team-sel', (el) => {
+  const list = window.SMX.teamList(); const cur = window.SMX.curTeam();
+  el.replaceChildren();
+  ['Factory', 'Satellite & independent', 'pending'].forEach((tier) => {
+    const ts = list.filter((t) => tier === 'pending' ? !t.riders.length : t.riders.length && t.tier === tier);
+    if (!ts.length) return;
+    const g = document.createElement('optgroup'); g.label = window.SMX.tierName(tier);
+    ts.forEach((t) => { const o = document.createElement('option'); o.value = t.team; o.textContent = t.team + (t.team === window.SMX.myTeam ? ' ★' : ''); g.append(o); });
+    el.append(g);
+  });
+  if (cur) el.value = cur.team;
+});
+dash.draw('team-pick', (el) => {
   const s = dash.data('teams');
   el.replaceChildren();
-  if (s.status === 'error') { const p = document.createElement('p'); p.className = 'smx-err'; p.textContent = "Couldn't load the team lineups."; el.append(p); return; }
-  if (s.status !== 'ok') { el.textContent = '—'; return; }
-  const want = window.SMX.teamCls;
-  const signed = s.data.filter((r) => r.rider);
-  const order = [];
-  const byTeam = new Map();
-  signed.forEach((r) => { if (!byTeam.has(r.team)) { byTeam.set(r.team, []); order.push(r.team); } byTeam.get(r.team).push(r); });
-  const tiers = ['Factory', 'Satellite & independent'];
-  tiers.forEach((tier) => {
-    const teams = order.filter((t) => byTeam.get(t)[0].tier === tier && (!want || byTeam.get(t).some((r) => r.cls === want)));
-    if (!teams.length) return;
-    const h = document.createElement('h3'); h.className = 'smx-teams-h'; h.textContent = tier === 'Factory' ? 'Factory & factory-backed' : 'Satellite & independent'; el.append(h);
-    const grid = document.createElement('div'); grid.className = 'smx-teams-grid';
-    teams.forEach((t) => {
-      const rows = byTeam.get(t);
-      const mfr = rows[0].manufacturer;
-      const colors = window.SMX.mfr[mfr];
-      const card = document.createElement('section'); card.className = 'smx-team';
-      if (colors) { card.style.setProperty('--team-bg', colors[1]); card.style.setProperty('--team-fg', colors[2]); }
-      const head = document.createElement('div'); head.className = 'smx-team-head';
-      const nm = document.createElement('b'); nm.textContent = t;
-      head.append(window.SMX.badge(mfr), nm);
-      card.append(head);
-      ['450', '250', 'TBA'].filter((c) => !want || c === want).forEach((c) => {
-        const list = rows.filter((r) => r.cls === c);
-        if (!list.length) return;
-        const k = document.createElement('div'); k.className = 'smx-team-k'; k.textContent = c === 'TBA' ? 'Class to be announced' : c + ' class';
-        const ul = document.createElement('ul'); ul.className = 'smx-team-riders';
-        list.forEach((r) => {
-          const li = document.createElement('li');
-          const n = document.createElement('span'); n.className = 'smx-team-rider'; n.append(window.SMX.nameBtn(r.rider)); li.append(n);
-          if (r.note) { const note = document.createElement('span'); note.className = 'smx-team-note'; note.textContent = r.note; li.append(note); }
-          ul.append(li);
-        });
-        card.append(k, ul);
+  if (s.status === 'error') { const p = document.createElement('p'); p.className = 'smx-err'; p.textContent = "Couldn't load the teams."; el.append(p); return; }
+  if (s.status !== 'ok') { el.textContent = 'Loading…'; return; }
+  const list = window.SMX.teamList(); const cur = window.SMX.curTeam();
+  ['Factory', 'Satellite & independent', 'pending'].forEach((tier) => {
+    const ts = list.filter((t) => tier === 'pending' ? !t.riders.length : t.riders.length && t.tier === tier);
+    if (!ts.length) return;
+    const h = document.createElement('h3'); h.className = 'smx-tlist-h'; h.textContent = window.SMX.tierName(tier); el.append(h);
+    ts.forEach((t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'smx-tbtn';
+      b.setAttribute('aria-pressed', cur && cur.team === t.team ? 'true' : 'false');
+      const c = window.SMX.mfr[t.mfr]; if (c) b.style.setProperty('--team-bg', c[1]);
+      const nm = document.createElement('span'); nm.className = 'smx-tbtn-n'; nm.textContent = t.team;
+      b.append(window.SMX.badge(t.mfr), nm);
+      if (t.team === window.SMX.myTeam) { const st = document.createElement('span'); st.className = 'smx-tbtn-mine'; st.textContent = '★'; st.title = 'My team'; b.append(st); }
+      b.addEventListener('click', () => {
+        window.SMX.pickTeam(t.team);
+        if (matchMedia('(max-width: 999px)').matches) document.querySelector('#teams .smx-tbanner').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       });
-      grid.append(card);
+      el.append(b);
     });
-    el.append(grid);
   });
 });
-dash.draw('teams-pending', (el) => {
+dash.draw('team-banner', (el) => {
   const s = dash.data('teams');
   el.replaceChildren();
-  if (s.status !== 'ok') { const li = document.createElement('li'); li.textContent = s.status === 'error' ? "Couldn't load." : 'Loading…'; el.append(li); return; }
-  s.data.filter((r) => !r.rider).forEach((r) => {
-    const li = document.createElement('li');
-    const n = document.createElement('b'); n.textContent = r.team;
-    li.append(window.SMX.badge(r.manufacturer), n);
-    el.append(li);
+  if (s.status !== 'ok') { el.textContent = s.status === 'error' ? "Couldn't load the teams." : '—'; return; }
+  const t = window.SMX.curTeam(); if (!t) { el.textContent = '—'; return; }
+  const c = window.SMX.mfr[t.mfr];
+  if (c) { el.style.setProperty('--team-bg', c[1]); el.style.setProperty('--team-fg', c[2]); }
+  const n450 = t.riders.filter((r) => r.cls === '450').length, n250 = t.riders.filter((r) => r.cls === '250').length;
+  const k = document.createElement('div'); k.className = 'smx-tbanner-k';
+  k.textContent = (t.riders.length ? (t.tier === 'Factory' ? 'Factory team' : 'Satellite / independent') : 'Still to announce') + ' · ' + t.mfr;
+  const h = document.createElement('h2'); h.className = 'smx-tbanner-h'; h.textContent = t.team;
+  const sub = document.createElement('div'); sub.className = 'smx-tbanner-s';
+  sub.textContent = t.riders.length ? [t.riders.length + (t.riders.length === 1 ? ' rider' : ' riders'), n450 ? n450 + ' on a 450' : '', n250 ? n250 + ' on a 250' : ''].filter(Boolean).join(' · ') : 'No riders announced for 2027 yet';
+  const txt = document.createElement('div'); txt.append(k, h, sub);
+  const bd = window.SMX.badge(t.mfr); bd.classList.add('smx-tbanner-b');
+  el.append(bd, txt);
+});
+dash.draw('team-riders', (el) => {
+  const s = dash.data('teams');
+  el.replaceChildren();
+  if (s.status !== 'ok') { el.textContent = s.status === 'error' ? "Couldn't load the riders." : 'Loading…'; return; }
+  const t = window.SMX.curTeam(); if (!t) return;
+  if (!t.riders.length) { const p = document.createElement('p'); p.className = 'smx-news-empty'; p.textContent = 'This team hasn\u2019t announced any riders for 2027 yet.'; el.append(p); return; }
+  ['450', '250', 'TBA'].forEach((c) => {
+    const list = t.riders.filter((r) => r.cls === c); if (!list.length) return;
+    const k = document.createElement('div'); k.className = 'smx-team-k'; k.textContent = c === 'TBA' ? 'Class to be announced' : c + ' class';
+    const ul = document.createElement('ul'); ul.className = 'smx-troster';
+    list.forEach((r) => {
+      const li = document.createElement('li');
+      const top = document.createElement('div'); top.className = 'smx-troster-top';
+      const n = document.createElement('span'); n.className = 'smx-team-rider'; n.append(window.SMX.nameBtn(r.rider)); top.append(n);
+      if (r.note) { const note = document.createElement('span'); note.className = 'smx-team-note'; note.textContent = r.note; top.append(note); }
+      const res = window.SMX.results2026(r.rider);
+      const r26 = document.createElement('div'); r26.className = 'smx-troster-r'; r26.textContent = res ? '2026: ' + res : '2026: no US championship finish';
+      li.append(top, r26); ul.append(li);
+    });
+    el.append(k, ul);
   });
 });
+dash.draw('team-moves', (ul) => {
+  const s = dash.data('signings');
+  ul.replaceChildren();
+  const empty = (txt, cls) => { const li = document.createElement('li'); li.className = cls || 'smx-news-empty'; li.textContent = txt; ul.append(li); };
+  if (s.status !== 'ok') { empty(s.status === 'error' ? "Couldn't load the signings." : 'Loading…', s.status === 'error' ? 'smx-err' : null); return; }
+  const t = window.SMX.curTeam(); if (!t) return;
+  const re = window.SMX.teamRe(t.team);
+  const hit = (x) => !!x && !/world championship/i.test(x) && (x === t.team || re.test(x));
+  const rows = s.data.filter((r) => hit(r.to_team) || hit(r.from_team))
+    .slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(a.id).localeCompare(String(b.id)));
+  if (!rows.length) { empty('No confirmed moves for this team yet.'); return; }
+  rows.forEach((r) => ul.append(window.SMX.moveLi(r)));
+});
+dash.draw('team-news', (ul) => {
+  const s = dash.data('news');
+  ul.replaceChildren();
+  const empty = (txt, cls) => { const li = document.createElement('li'); li.className = cls || 'smx-news-empty'; li.textContent = txt; ul.append(li); };
+  if (s.status !== 'ok') { empty(s.status === 'error' ? "Couldn't load the news." : 'Loading…', s.status === 'error' ? 'smx-err' : null); return; }
+  const t = window.SMX.curTeam(); if (!t) return;
+  const re = window.SMX.teamRe(t.team);
+  const names = new Set(t.riders.map((r) => window.SMX.normName(r.rider)));
+  const rows = s.data.filter((r) => {
+    const txt = r.headline + ' ' + r.summary;
+    return re.test(txt) || window.SMX.ridersIn(txt).some((n) => names.has(window.SMX.normName(n)));
+  }).slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 8);
+  if (!rows.length) { empty('No stories about this team yet.'); return; }
+  rows.forEach((r) => ul.append(window.SMX.storyLi(r, false)));
+});
+window.SMX.drawFav();
 
 /* Signings tracker */
 window.SMX.sgCls = '';
@@ -1154,35 +1274,38 @@ dash.draw('sg-list', (ul) => {
   const rows = s.data.filter((r) => !want || String(r.cls) === want)
     .slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(a.id).localeCompare(String(b.id)));
   if (!rows.length) { ul.append(mk('li', 'smx-news-empty', 'No moves in this class yet.')); return; }
+  rows.forEach((r) => ul.append(window.SMX.moveLi(r)));
+});
+window.SMX.moveLi = (r) => {
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const fmt = d3.timeFormat('%-d %b');
   const cls = { 'Signed': 'is-moved', 'Re-signed': 'is-signed', 'Moves up': 'is-signed', 'Left': 'is-left' };
-  rows.forEach((r) => {
-    const li = mk('li', 'smx-move'); li.dataset.key = r.id;
-    const d = mk('div', 'smx-move-d');
-    if (r.date_exact === 'no') d.append(mk('span', 'smx-move-seen', 'Seen'));
-    d.append(document.createTextNode(fmt(window.SMX.dayOf(r.date))));
-    const body = mk('div', 'smx-move-b');
-    const top = mk('div', 'smx-move-top');
-    const who = mk('b'); who.append(window.SMX.nameBtn(r.rider));
-    top.append(who, mk('span', 'smx-mv ' + (cls[r.move] || 'is-moved'), r.move));
-    if (r.cls) top.append(mk('span', 'smx-mv is-cls', r.cls));
-    if (r.reported === 'yes') top.append(mk('span', 'smx-mv is-reported', 'Reported'));
-    const line = mk('div', 'smx-move-l');
-    const brand = window.SMX.teamMfr(r.to_team || r.from_team);
-    if (brand) line.append(window.SMX.badge(brand));
-    let where;
-    if (r.move === 'Left') where = 'Leaves ' + r.from_team;
-    else if (r.move === 'Re-signed') where = 'Stays at ' + r.to_team;
-    else if (r.move === 'Moves up') where = r.to_team + ' · moves up to 450';
-    else if (!r.from_team) where = 'Joins ' + r.to_team;
-    else where = r.from_team + ' → ' + r.to_team;
-    line.append(mk('span', null, where));
-    body.append(top, line);
-    if (r.note) { const nn = mk('div', 'smx-move-n'); nn.append(window.SMX.riderText(r.note)); body.append(nn); }
-    if (/^https:\/\//.test(String(r.url || ''))) { const a = mk('a', 'smx-move-src', 'Source ↗'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; body.append(a); }
-    li.append(d, body); ul.append(li);
-  });
-});
+  const li = mk('li', 'smx-move'); li.dataset.key = r.id;
+  const d = mk('div', 'smx-move-d');
+  if (r.date_exact === 'no') d.append(mk('span', 'smx-move-seen', 'Seen'));
+  d.append(document.createTextNode(fmt(window.SMX.dayOf(r.date))));
+  const body = mk('div', 'smx-move-b');
+  const top = mk('div', 'smx-move-top');
+  const who = mk('b'); who.append(window.SMX.nameBtn(r.rider));
+  top.append(who, mk('span', 'smx-mv ' + (cls[r.move] || 'is-moved'), r.move));
+  if (r.cls) top.append(mk('span', 'smx-mv is-cls', r.cls));
+  if (r.reported === 'yes') top.append(mk('span', 'smx-mv is-reported', 'Reported'));
+  const line = mk('div', 'smx-move-l');
+  const brand = window.SMX.teamMfr(r.to_team || r.from_team);
+  if (brand) line.append(window.SMX.badge(brand));
+  let where;
+  if (r.move === 'Left') where = 'Leaves ' + r.from_team;
+  else if (r.move === 'Re-signed') where = 'Stays at ' + r.to_team;
+  else if (r.move === 'Moves up') where = r.to_team + ' · moves up to 450';
+  else if (!r.from_team) where = 'Joins ' + r.to_team;
+  else where = r.from_team + ' → ' + r.to_team;
+  line.append(mk('span', null, where));
+  body.append(top, line);
+  if (r.note) { const nn = mk('div', 'smx-move-n'); nn.append(window.SMX.riderText(r.note)); body.append(nn); }
+  if (/^https:\/\//.test(String(r.url || ''))) { const a = mk('a', 'smx-move-src', 'Source ↗'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; body.append(a); }
+  li.append(d, body); return li;
+};
+
 
 /* News tab */
 window.SMX.newsCat = '';
@@ -1202,41 +1325,45 @@ dash.draw('news-list', (el) => {
   const rows = s.data.filter((r) => !window.SMX.newsCat || r.category === window.SMX.newsCat)
     .slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   if (!rows.length) { const li = document.createElement('li'); li.className = 'smx-news-empty'; li.textContent = 'No stories in this category yet.'; el.append(li); return; }
-  rows.forEach((r) => {
-    const li = document.createElement('li'); li.dataset.key = r.id;
-    const safe = /^https?:\/\//.test(String(r.url || ''));
-    const card = document.createElement(safe ? 'a' : 'div'); card.className = 'smx-story';
-    if (safe) { card.href = r.url; card.target = '_blank'; card.rel = 'noopener'; }
-    const meta = document.createElement('div'); meta.className = 'smx-story-meta';
-    const cat = document.createElement('span'); cat.className = 'smx-story-cat is-' + String(r.category).split(' ')[0].toLowerCase(); cat.textContent = r.category;
-    const when = document.createElement('span'); when.textContent = fmt(window.SMX.dayOf(r.date));
-    const src = document.createElement('span'); src.className = 'smx-story-src'; src.textContent = r.source;
-    meta.append(cat, when, src);
-    const h = document.createElement('b'); h.className = 'smx-story-h'; h.textContent = r.headline;
-    const p = document.createElement('span'); p.className = 'smx-story-p'; p.textContent = r.summary;
-    const more = document.createElement('span'); more.className = 'smx-story-more'; more.textContent = safe ? `Read on ${r.source} →` : '';
-    card.append(meta, h, p, more); li.append(card);
-    const named = window.SMX.ridersIn(r.headline + ' ' + r.summary);
-    if (named.length) {
-      const rw = document.createElement('div'); rw.className = 'smx-story-riders';
-      const lab = document.createElement('span'); lab.textContent = named.length === 1 ? 'Rider:' : 'Riders:';
-      rw.append(lab); named.forEach((n) => rw.append(window.SMX.nameBtn(n)));
-      li.append(rw);
-    }
-    const acts = document.createElement('div'); acts.className = 'smx-story-acts';
-    const ig = document.createElement('button'); ig.type = 'button'; ig.className = 'smx-ig-btn'; ig.textContent = 'Story graphic';
-    ig.setAttribute('aria-label', `Make an Instagram story graphic for: ${r.headline}`);
-    const panel = document.createElement('div'); panel.className = 'smx-ig-panel'; panel.hidden = true;
-    ig.addEventListener('click', () => {
-      panel.hidden = false;
-      const catCol = { 'Signings': '#F5B800', 'Racing': '#FFFFFF', 'Schedule & tickets': '#2FBF71' };
-      const fam = getComputedStyle(document.getElementById('smx')).fontFamily || 'system-ui, sans-serif';
-      window.igStory({ first: 'SMX', second: 'Insider', pill: '.au', tagline: 'SUPERMOTOCROSS 2027 · SCHEDULE · LADDERS · NEWS', kicker: 'SMX NEWS', handle: '@smxinsider.au', glyph: 'podium', font: fam, fileBase: 'smxinsider-story' },
-        { id: r.id, headline: r.headline, summary: r.summary, date: r.date, source: r.source, author: r.author, chips: r.category ? [{ label: r.category, color: catCol[r.category] || '#F5B800' }] : [] }, panel);
-    });
-    acts.append(ig); li.append(acts, panel); el.append(li);
-  });
+  rows.forEach((r) => el.append(window.SMX.storyLi(r, true)));
 });
+window.SMX.storyLi = (r, withIg) => {
+  const fmt = d3.timeFormat('%a %-d %b %Y');
+  const li = document.createElement('li'); li.dataset.key = r.id;
+  const safe = /^https?:\/\//.test(String(r.url || ''));
+  const card = document.createElement(safe ? 'a' : 'div'); card.className = 'smx-story';
+  if (safe) { card.href = r.url; card.target = '_blank'; card.rel = 'noopener'; }
+  const meta = document.createElement('div'); meta.className = 'smx-story-meta';
+  const cat = document.createElement('span'); cat.className = 'smx-story-cat is-' + String(r.category).split(' ')[0].toLowerCase(); cat.textContent = r.category;
+  const when = document.createElement('span'); when.textContent = fmt(window.SMX.dayOf(r.date));
+  const src = document.createElement('span'); src.className = 'smx-story-src'; src.textContent = r.source;
+  meta.append(cat, when, src);
+  const h = document.createElement('b'); h.className = 'smx-story-h'; h.textContent = r.headline;
+  const p = document.createElement('span'); p.className = 'smx-story-p'; p.textContent = r.summary;
+  const more = document.createElement('span'); more.className = 'smx-story-more'; more.textContent = safe ? `Read on ${r.source} →` : '';
+  card.append(meta, h, p, more); li.append(card);
+  const named = window.SMX.ridersIn(r.headline + ' ' + r.summary);
+  if (named.length) {
+    const rw = document.createElement('div'); rw.className = 'smx-story-riders';
+    const lab = document.createElement('span'); lab.textContent = named.length === 1 ? 'Rider:' : 'Riders:';
+    rw.append(lab); named.forEach((n) => rw.append(window.SMX.nameBtn(n)));
+    li.append(rw);
+  }
+  if (!withIg) return li;
+  const acts = document.createElement('div'); acts.className = 'smx-story-acts';
+  const ig = document.createElement('button'); ig.type = 'button'; ig.className = 'smx-ig-btn'; ig.textContent = 'Story graphic';
+  ig.setAttribute('aria-label', `Make an Instagram story graphic for: ${r.headline}`);
+  const panel = document.createElement('div'); panel.className = 'smx-ig-panel'; panel.hidden = true;
+  ig.addEventListener('click', () => {
+    panel.hidden = false;
+    const catCol = { 'Signings': '#F5B800', 'Racing': '#FFFFFF', 'Schedule & tickets': '#2FBF71' };
+    const fam = getComputedStyle(document.getElementById('smx')).fontFamily || 'system-ui, sans-serif';
+    window.igStory({ first: 'SMX', second: 'Insider', pill: '.au', tagline: 'SUPERMOTOCROSS 2027 · SCHEDULE · LADDERS · NEWS', kicker: 'SMX NEWS', handle: '@smxinsider.au', glyph: 'podium', font: fam, fileBase: 'smxinsider-story' },
+      { id: r.id, headline: r.headline, summary: r.summary, date: r.date, source: r.source, author: r.author, chips: r.category ? [{ label: r.category, color: catCol[r.category] || '#F5B800' }] : [] }, panel);
+  });
+  acts.append(ig); li.append(acts, panel); return li;
+};
+
 
 /* Instagram story graphic (1080 x 1920) for a news story */
 (function () {
@@ -1514,7 +1641,6 @@ dash.draw('gcal-list', (el) => {
 document.querySelectorAll('#smx-reset').forEach((btn) => btn.addEventListener('click', () => {
   const click = (sel) => document.querySelectorAll(sel).forEach((b) => b.click());
   click('#calendar .smx-chipbtn[data-series=""]');
-  click('.smx-teamchip[data-cls=""]');
   click('.smx-newschip[data-cat=""]');
   click('.smx-sgchip[data-cls=""]');
   click('.smx-pick[data-pick="series"][data-val="smx"]');
