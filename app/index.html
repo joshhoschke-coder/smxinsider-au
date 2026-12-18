@@ -82,10 +82,11 @@
 
   <div class="smx-pane" id="teams" role="tabpanel" aria-labelledby="nav-teams" hidden>
     <div><span class="smx-kicker">2027 teams</span></div>
-    <p class="lede">Pick a team to see its 2027 riders, signings and latest news. Confirmed signings only, and more are still to come.</p>
+    <p class="lede">Pick a team to see its 2027 riders, signings and latest news, or find any rider to open his profile. Confirmed signings only, and more are still to come.</p>
     <div class="smx-tlayout">
       <nav class="smx-tpick" aria-label="Pick a team">
-        <label class="smx-tsel-wrap"><span class="smx-vh">Team</span><select class="smx-tsel" id="team-sel" data-draw="team-sel" data-source="teams"></select></label>
+        <label class="smx-rsel-wrap"><span class="smx-tlbl">Find a rider</span><select class="smx-tsel" id="rider-sel" data-draw="rider-sel" data-source="teams"></select></label>
+        <label class="smx-tsel-wrap"><span class="smx-tlbl">Team</span><select class="smx-tsel" id="team-sel" data-draw="team-sel" data-source="teams"></select></label>
         <div class="smx-tlist" data-draw="team-pick" data-source="teams"></div>
       </nav>
       <div class="smx-tmain">
@@ -1101,6 +1102,36 @@ document.getElementById('team-fav').addEventListener('click', () => {
   window.SMX.myTeam = window.SMX.myTeam === cur.team ? null : cur.team;
   try { if (window.SMX.myTeam) localStorage.setItem('smx27myteam', window.SMX.myTeam); else localStorage.removeItem('smx27myteam'); } catch (e) { /* storage off */ }
   window.SMX.drawFav(); dash.draw('team-pick'); dash.draw('team-sel');
+});
+/* rider selector: every rider on a 2027 team or a 2026 ladder; picking one opens his profile (and his 2027 team) */
+window.SMX.riderPickList = () => {
+  const ok = (id) => { const d = dash.data(id); return d.status === 'ok' && Array.isArray(d.data) ? d.data : []; };
+  const seen = new Map();
+  ok('teams').forEach((r) => { if (r.rider) seen.set(window.SMX.normName(r.rider), { name: r.rider, team: r.team, cls: r.cls }); });
+  ok('riders').forEach((r) => { const k = window.SMX.normName(r.rider); if (r.rider && !seen.has(k)) seen.set(k, { name: r.rider, team: '', cls: '' }); });
+  ['s450', 's250', 'sx450', 'sx250e', 'sx250w', 'mx450', 'mx250'].forEach((id) => ok(id).forEach((r) => { const k = window.SMX.normName(r.rider); if (r.rider && !seen.has(k)) seen.set(k, { name: r.rider, team: '', cls: '' }); }));
+  const byLast = (a, b) => { const la = a.name.split(' ').slice(-1)[0], lb = b.name.split(' ').slice(-1)[0]; return la.localeCompare(lb) || a.name.localeCompare(b.name); };
+  return Array.from(seen.values()).sort(byLast);
+};
+dash.draw('rider-sel', (el) => {
+  ['riders', 's450', 's250', 'sx450', 'sx250e', 'sx250w', 'mx450', 'mx250'].forEach((id) => dash.data(id));
+  const all = window.SMX.riderPickList();
+  el.replaceChildren();
+  const ph = document.createElement('option'); ph.value = ''; ph.textContent = all.length ? 'Pick a rider (' + all.length + ')' : 'Loading riders…'; el.append(ph);
+  [['450', '450 riders for 2027'], ['250', '250 riders for 2027'], ['TBA', 'Class to be announced'], ['', 'Other riders from 2026']].forEach(([c, lab]) => {
+    const list = all.filter((r) => c ? r.team && r.cls === c : !r.team); if (!list.length) return;
+    const g = document.createElement('optgroup'); g.label = lab;
+    list.forEach((r) => { const o = document.createElement('option'); o.value = r.name; o.textContent = r.team ? r.name + ' · ' + r.team : r.name; g.append(o); });
+    el.append(g);
+  });
+  el.value = '';
+});
+document.getElementById('rider-sel').addEventListener('change', (e) => {
+  const name = e.target.value; if (!name) return;
+  const hit = window.SMX.riderPickList().find((r) => r.name === name);
+  if (hit && hit.team) window.SMX.pickTeam(hit.team);
+  e.target.value = '';
+  window.SMX.openRider(name);
 });
 document.getElementById('team-sel').addEventListener('change', (e) => window.SMX.pickTeam(e.target.value));
 dash.draw('team-sel', (el) => {
