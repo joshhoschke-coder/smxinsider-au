@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&amp;display=swap">
 <link rel="stylesheet" href="site.css?v=92b4a18602">
 <link rel="stylesheet" href="insider-banner.css?v=1255989a91">
-<link rel="stylesheet" href="style.css?v=4b2e7ae51c">
+<link rel="stylesheet" href="style.css?v=a846f7fbf0">
 <script src="d3.min.js?v=f2094bbf61"></script>
 <script src="dash-shim.js?v=1b6f336c54" data-base="data/"></script>
 </head>
@@ -104,7 +104,7 @@
         <h2>Latest signings</h2>
         <p class="sub">The three newest moves for 2027.</p>
         <ul class="smx-moves" data-draw="home-moves" data-source="signings"></ul>
-        <button type="button" class="smx-golink" data-go="signings">Signings tracker →</button>
+        <button type="button" class="smx-golink" data-go="news">Signings tracker →</button>
       </section>
     </div>
 
@@ -119,28 +119,19 @@
   <div class="smx-pane" id="season" role="tabpanel" aria-labelledby="nav-season" hidden>
     <section class="smx-box smx-rlist" id="calendar">
       <h2>Race calendar</h2>
-      <p class="sub">Each round's start in the venue's local time, side by side with your time. Motocross times marked "expected" follow the 2026 race-day slots until the 2027 times are announced; playoff times are still TBA. In Supercross the 250s race as separate West and East divisions (seven rounds each), meeting at three East/West Showdowns.</p>
-      <div class="smx-controls" role="group" aria-label="Filter by series">
-        <button class="smx-chipbtn" type="button" data-series="" aria-pressed="true">All</button>
-        <button class="smx-chipbtn" type="button" data-series="Supercross" aria-pressed="false">Supercross</button>
-        <button class="smx-chipbtn" type="button" data-series="Motocross" aria-pressed="false">Motocross</button>
-        <button class="smx-chipbtn" type="button" data-series="SMX Playoffs" aria-pressed="false">Playoffs</button>
-      </div>
+      <p class="sub">Every 2027 round, Supercross on one side and Motocross with the SMX playoffs on the other, with each start in the venue's local time and your time. Motocross times marked "expected" follow the 2026 race-day slots until the 2027 times are announced; playoff times are still TBA. In Supercross the 250s race as separate West and East divisions (seven rounds each), meeting at three East/West Showdowns.</p>
       <div class="smx-legend smx-conf-legend"><span><i class="is-west"></i>250 West week</span><span><i class="is-east"></i>250 East week</span><span><i class="is-showdown"></i>East/West Showdown</span><span><i class="is-mx"></i>Motocross</span><span><i class="is-po"></i>Playoffs</span></div>
-      <div class="smx-month" data-draw="cal-month" data-source="schedule" aria-label="2027 race calendar by month"></div>
-      <div class="smx-wrap smx-calpick">
-        <table data-source="schedule" data-row-key="round" aria-label="The race picked on the calendar">
-          <thead><tr>
-            <th data-field="round" class="n">Rd</th>
-            <th data-field="venue">Venue</th>
-            <th data-field="start_utc">Local time</th>
-            <th>Your time</th>
-            <th data-field="series">Series</th>
-            <th data-field="conference">250 class</th>
-            <th>Track map</th>
-          </tr></thead>
-          <tbody data-draw="cal-rows"></tbody>
-        </table>
+      <div class="smx-cal2">
+        <div class="smx-cal2-col">
+          <h3 class="smx-cal2-h is-sx">Supercross <span data-draw="cal-count" data-which="sx" data-source="schedule"></span></h3>
+          <div class="smx-wrap"><table data-source="schedule" aria-label="Supercross rounds"><thead><tr><th class="n">Rd</th><th>Venue</th><th>Local time</th><th>Your time</th><th>Series</th><th>250 class</th><th>Track map</th></tr></thead><tbody data-draw="cal-rows" data-which="sx"></tbody></table></div>
+        </div>
+        <div class="smx-cal2-col">
+          <h3 class="smx-cal2-h is-mx">Motocross &amp; SMX playoffs <span data-draw="cal-count" data-which="mx" data-source="schedule"></span></h3>
+          <div class="smx-wrap"><table data-source="schedule" aria-label="Motocross and SMX playoff rounds"><thead><tr><th class="n">Rd</th><th>Venue</th><th>Local time</th><th>Your time</th><th>Series</th><th>250 class</th><th>Track map</th></tr></thead><tbody data-draw="cal-rows" data-which="mx"></tbody></table></div>
+        </div>
+      </div>
+      <div>
         <span hidden data-draw="th-ready" data-source="track_history"></span>
       </div>
     </section>
@@ -349,37 +340,36 @@
   </div>
 
   <div class="smx-pane" id="news" role="tabpanel" aria-labelledby="nav-news" hidden>
-    <section class="smx-box" id="news-list">
-      <h2>Latest SMX news</h2>
-      <p class="sub">Signings, results and schedule news heading into 2027, newest first. Tap a story to read the full article at its source.</p>
-      <div class="smx-controls" role="group" aria-label="Filter news">
-        <button class="smx-chipbtn smx-newschip" type="button" data-cat="" aria-pressed="true">All</button>
-        <button class="smx-chipbtn smx-newschip" type="button" data-cat="Signings" aria-pressed="false">Signings</button>
-        <button class="smx-chipbtn smx-newschip" type="button" data-cat="Racing" aria-pressed="false">Racing</button>
-        <button class="smx-chipbtn smx-newschip" type="button" data-cat="Schedule &amp; tickets" aria-pressed="false">Schedule &amp; tickets</button>
-      </div>
-      <ul class="smx-news" data-draw="news-list" data-source="news"></ul>
-      <p class="sub smx-news-foot">Summaries are written for SMXInsider.au; the full stories belong to their publishers.</p>
-    </section>
-  </div>
-
-  <div class="smx-pane" id="signings" role="tabpanel" aria-labelledby="nav-signings" hidden>
-    <div><span class="smx-kicker">Silly season</span></div>
+    <div><span class="smx-kicker">News &amp; signings</span></div>
     <section class="smx-tiles">
       <div class="smx-tile"><div class="lbl">Moves tracked</div><b class="big" data-draw="sg-stat" data-stat="total" data-source="signings">—</b><div class="note">Since October 2026</div></div>
       <div class="smx-tile is-sx"><div class="lbl">New teams</div><b class="big" data-draw="sg-stat" data-stat="moved" data-source="signings">—</b><div class="note">Riders switching teams</div></div>
       <div class="smx-tile is-mx"><div class="lbl">Stayed put</div><b class="big" data-draw="sg-stat" data-stat="stayed" data-source="signings">—</b><div class="note">Re-signed or moved up</div></div>
     </section>
-    <section class="smx-box" id="signings-tracker">
-      <h2>Signings tracker</h2>
-      <p class="sub">Every 2027 signing, re-signing and departure reported since October, newest first. "Reported" moves aren't confirmed by the team yet, and "Seen" dates are when a news roundup reported the move.</p>
-      <div class="smx-controls" role="group" aria-label="Filter signings by class">
-        <button class="smx-chipbtn smx-sgchip" type="button" data-cls="" aria-pressed="true">All</button>
-        <button class="smx-chipbtn smx-sgchip" type="button" data-cls="450" aria-pressed="false">450</button>
-        <button class="smx-chipbtn smx-sgchip" type="button" data-cls="250" aria-pressed="false">250</button>
-      </div>
-      <ul class="smx-moves" data-draw="sg-list" data-source="signings"></ul>
-    </section>
+    <div class="smx-ns">
+      <section class="smx-box" id="news-list">
+        <h2>Latest news</h2>
+        <p class="sub">Newest first. Tap a story to read the full article at its source.</p>
+        <div class="smx-controls" role="group" aria-label="Filter news">
+          <button class="smx-chipbtn smx-newschip" type="button" data-cat="" aria-pressed="true">All</button>
+          <button class="smx-chipbtn smx-newschip" type="button" data-cat="Signings" aria-pressed="false">Signings</button>
+          <button class="smx-chipbtn smx-newschip" type="button" data-cat="Racing" aria-pressed="false">Racing</button>
+          <button class="smx-chipbtn smx-newschip" type="button" data-cat="Schedule &amp; tickets" aria-pressed="false">Schedule &amp; tickets</button>
+        </div>
+        <ul class="smx-news" data-draw="news-list" data-source="news"></ul>
+        <p class="sub smx-news-foot">Summaries are written for SMXInsider.au; the full stories belong to their publishers.</p>
+      </section>
+      <section class="smx-box" id="signings-tracker">
+        <h2>Signings tracker</h2>
+        <p class="sub">Every 2027 move since October, newest first. "Reported" isn't confirmed by the team yet; "Seen" is when a news roundup reported it.</p>
+        <div class="smx-controls" role="group" aria-label="Filter signings by class">
+          <button class="smx-chipbtn smx-sgchip" type="button" data-cls="" aria-pressed="true">All</button>
+          <button class="smx-chipbtn smx-sgchip" type="button" data-cls="450" aria-pressed="false">450</button>
+          <button class="smx-chipbtn smx-sgchip" type="button" data-cls="250" aria-pressed="false">250</button>
+        </div>
+        <ul class="smx-moves" data-draw="sg-list" data-source="signings"></ul>
+      </section>
+    </div>
   </div>
 
   <div class="smx-pane" id="format" role="tabpanel" aria-labelledby="nav-format" hidden>
@@ -470,13 +460,9 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.5 3.5 2.6 3.5 6"/></svg>
       <span>Teams</span>
     </button>
-    <button type="button" class="smx-nav" role="tab" id="nav-signings" data-tab="signings" aria-selected="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>
-      <span>Signings</span>
-    </button>
     <button type="button" class="smx-nav" role="tab" id="nav-news" data-tab="news" aria-selected="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>
-      <span>News</span>
+      <span class="smx-nav-l">News<span class="smx-nav-x"> &amp; signings</span></span>
     </button>
     <button type="button" class="smx-nav" role="tab" id="nav-ladder" data-tab="ladder" aria-selected="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>
@@ -545,7 +531,7 @@ document.querySelectorAll('.smx-nav').forEach((btn) => {
     dash.setLink(tab);
   });
 });
-const smxHash = (location.hash || '').slice(1);
+const smxHash = ((location.hash || '').slice(1) === 'signings') ? 'news' : (location.hash || '').slice(1);
 document.querySelectorAll('.smx-nav').forEach((b) => { if (b.dataset.tab === smxHash) b.click(); });
 
 document.querySelectorAll('.smx-pick').forEach((btn) => {
@@ -769,7 +755,7 @@ window.SMX.raceRows = (r, tbody, next, up, scope) => {
     td.append(fb); mr.append(td); tbody.append(mr);
   }
 };
-window.SMX.redrawRaces = () => { dash.draw('cal-rows'); dash.draw('up-rows'); dash.draw('cal-month'); };
+window.SMX.redrawRaces = () => { dash.draw('cal-rows'); dash.draw('up-rows'); };
 const smxRaceMsg = (tbody, s, n) => {
   const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7;
   td.textContent = s.status === 'error' ? "Couldn't load the calendar." : (s.status === 'ok' ? n : 'Loading…');
@@ -876,15 +862,20 @@ dash.draw('cal-month', (el) => {
   el.append(head, grid);
 });
 
+window.SMX.calSide = (r) => r.series === 'Supercross' ? 'sx' : 'mx';
 dash.draw('cal-rows', (tbody) => {
   const s = dash.data('schedule');
   tbody.replaceChildren();
   if (s.status !== 'ok') { smxRaceMsg(tbody, s); return; }
-  window.SMX.calDefaults(s.data);
   const up = window.SMX.upcoming(s.data);
-  const r = s.data.find((x) => String(x.round) === String(window.SMX.calPick));
-  if (!r) { smxRaceMsg(tbody, s, 'Pick a race day on the calendar.'); return; }
-  window.SMX.raceRows(r, tbody, up[0], up, 'cal');
+  const want = tbody.dataset.which || 'sx';
+  s.data.filter((r) => window.SMX.calSide(r) === want).forEach((r) => window.SMX.raceRows(r, tbody, up[0], up, 'cal'));
+});
+dash.draw('cal-count', (el) => {
+  const s = dash.data('schedule');
+  if (s.status !== 'ok') { el.textContent = ''; return; }
+  const n = s.data.filter((r) => window.SMX.calSide(r) === el.dataset.which).length;
+  el.textContent = '· ' + n + ' rounds';
 });
 
 const smxRow = (el) => { const s = dash.data(el.dataset.source); const p = (el.dataset.where || '').split('=')[1]; return s.status === 'ok' ? s.data.find((x) => String(x.pos) === p) : null; };
@@ -1573,6 +1564,26 @@ window.SMX.applyMine = () => {
   const root = document.getElementById('smx');
   if (root) mo.observe(root, { childList: true, subtree: true });
   ['team-fav', 'rider-fav'].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener('click', () => requestAnimationFrame(run)); });
+})();
+
+/* Phones: every section folds open and shut from its heading */
+(() => {
+  const phone = matchMedia('(max-width: 760px)');
+  const chev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  document.querySelectorAll('.smx-pane').forEach((pane) => {
+    const boxes = Array.from(pane.querySelectorAll('section.smx-box')).filter((b) => { const h = b.querySelector(':scope > h2, :scope > details > summary > h2'); return h && b.querySelector(':scope > h2'); });
+    boxes.forEach((box, i) => {
+      const h = box.querySelector(':scope > h2');
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'smx-fold';
+      while (h.firstChild) btn.append(h.firstChild);
+      btn.insertAdjacentHTML('beforeend', chev);
+      h.append(btn);
+      const set = (open) => { box.classList.toggle('is-folded', !open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+      set(!(phone.matches && i > 0));
+      btn.addEventListener('click', () => { if (!phone.matches) return; set(box.classList.contains('is-folded')); });
+    });
+  });
+  phone.addEventListener('change', () => { if (!phone.matches) document.querySelectorAll('.smx-box.is-folded').forEach((b) => { b.classList.remove('is-folded'); const f = b.querySelector('.smx-fold'); if (f) f.setAttribute('aria-expanded', 'true'); }); });
 })();
 
 /* Home page */
