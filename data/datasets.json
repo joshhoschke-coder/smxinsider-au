@@ -24,10 +24,10 @@
    "file": "news.json",
    "kind": "event",
    "format": "json",
-   "blob": "e79014e8bd3f4a1f",
+   "blob": "47d42a4196b77765",
    "title": "SMX news headlines",
    "updated": {
-    "at": "2026-12-18T01:04:42Z"
+    "at": "2026-12-18T05:06:13Z"
    }
   },
   "riders": {
@@ -114,10 +114,10 @@
    "file": "teams.json",
    "kind": "event",
    "format": "json",
-   "blob": "e7c57ea6ec3b6aec",
+   "blob": "01b27e7a9191a760",
    "title": "2027 team lineups",
    "updated": {
-    "at": "2026-12-18T01:04:42Z"
+    "at": "2026-12-18T05:06:13Z"
    }
   },
   "track_history": {
