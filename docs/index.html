@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&amp;display=swap">
 <link rel="stylesheet" href="site.css?v=92b4a18602">
 <link rel="stylesheet" href="insider-banner.css?v=1255989a91">
-<link rel="stylesheet" href="style.css?v=920d014e34">
+<link rel="stylesheet" href="style.css?v=e3ba18a111">
 <script src="d3.min.js?v=f2094bbf61"></script>
 <script src="dash-shim.js?v=1b6f336c54" data-base="data/"></script>
 </head>
@@ -178,6 +178,7 @@
       </div>
     </div>
     <p class="lede">Final 2026 standings, the latest there are. Every ladder resets for 2027: Supercross from Anaheim 1, Motocross from Fox Raceway, and SMX across all 28 rounds and the playoffs. 250 Supercross runs as separate East and West divisions.</p>
+    <p class="smx-mine-key" data-mine-key hidden></p>
 
     <div class="smx-group" data-group="smx-450">
       <section class="smx-champs">
@@ -1456,6 +1457,43 @@ dash.draw('team-news', (ul) => {
   rows.forEach((r) => ul.append(window.SMX.storyLi(r, false)));
 });
 window.SMX.drawFav();
+
+/* highlight My rider and My team everywhere they appear: ladders, signings, news, calendars */
+window.SMX.applyMine = () => {
+  const root = document.getElementById('smx'); if (!root) return;
+  const norm = window.SMX.normName;
+  const mr = window.SMX.myRider ? norm(window.SMX.myRider) : null;
+  const tm = new Set();
+  const td = dash.data('teams');
+  if (window.SMX.myTeam && td.status === 'ok') td.data.forEach((r) => { if (r.team === window.SMX.myTeam && r.rider) tm.add(norm(r.rider)); });
+  const teamRe = window.SMX.myTeam ? window.SMX.teamRe(window.SMX.myTeam) : null;
+  root.querySelectorAll('.smx-rname').forEach((b) => {
+    const k = norm(b.textContent);
+    b.classList.toggle('is-myrider', !!mr && k === mr);
+    b.classList.toggle('is-myteam', !(mr && k === mr) && tm.has(k));
+  });
+  root.querySelectorAll('.hl-myrider, .hl-myteam').forEach((e) => e.classList.remove('hl-myrider', 'hl-myteam'));
+  root.querySelectorAll('tbody tr, li.smx-move, ul.smx-news > li, .smx-troster > li').forEach((row) => {
+    if (row.closest('#teams .smx-tpick')) return;
+    if (row.querySelector('.smx-rname.is-myrider')) row.classList.add('hl-myrider');
+    else if (row.querySelector('.smx-rname.is-myteam') || (teamRe && (row.matches('li.smx-move, ul.smx-news > li')) && teamRe.test(row.textContent))) row.classList.add('hl-myteam');
+  });
+  root.querySelectorAll('[data-mine-key]').forEach((p) => {
+    const bits = [];
+    if (window.SMX.myRider) bits.push('your rider, ' + window.SMX.myRider + ', in gold');
+    if (window.SMX.myTeam) bits.push(window.SMX.myTeam + ' riders in green');
+    p.hidden = !bits.length;
+    p.textContent = bits.length ? 'Highlighted: ' + bits.join(', and ') + '. Change them on the Teams page.' : '';
+  });
+};
+(() => {
+  let queued = false;
+  const run = () => { queued = false; window.SMX.applyMine(); };
+  const mo = new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(run); } });
+  const root = document.getElementById('smx');
+  if (root) mo.observe(root, { childList: true, subtree: true });
+  ['team-fav', 'rider-fav'].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener('click', () => requestAnimationFrame(run)); });
+})();
 
 /* Signings tracker */
 window.SMX.sgCls = '';

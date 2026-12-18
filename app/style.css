@@ -839,3 +839,17 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
   .smx-dlg-corner { width: 90px; height: 90px; }
   .smx > dialog.smx-dlg .smx-dlg-close { margin-right: 44px; }
 }
+
+/* My rider (gold) and My team (green) highlighted everywhere */
+.smx .smx-rname.is-myrider { background: #F5B800; color: #0A1A2F; border-radius: 6px; padding: 0 6px; text-decoration: none; font-weight: 800; }
+.smx .smx-rname.is-myrider::after { content: " ★"; }
+.smx .smx-rname.is-myrider:hover, .smx .smx-rname.is-myrider:focus-visible { color: #0A1A2F; background: #FFD34D; }
+.smx .smx-rname.is-myteam { color: #6EE7A8; text-decoration: underline solid #2FBF71; text-decoration-thickness: 2px; font-weight: 800; }
+.smx tr.hl-myrider > td { background: rgba(245,184,0,0.16) !important; }
+.smx tr.hl-myrider > td:first-child { box-shadow: inset 4px 0 0 #F5B800; }
+.smx tr.hl-myteam > td { background: rgba(47,191,113,0.12) !important; }
+.smx tr.hl-myteam > td:first-child { box-shadow: inset 4px 0 0 #2FBF71; }
+.smx li.hl-myrider { outline: 2px solid #F5B800; outline-offset: 2px; border-radius: 16px; }
+.smx li.hl-myteam { outline: 2px solid #2FBF71; outline-offset: 2px; border-radius: 16px; }
+.smx .smx-troster > li.hl-myrider, .smx .smx-troster > li.hl-myteam { outline: none; }
+.smx-mine-key { margin: 0; font-size: 13px; font-weight: 600; color: #A9B8CC; }
