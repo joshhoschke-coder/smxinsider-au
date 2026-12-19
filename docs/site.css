@@ -22,7 +22,7 @@ html, body { margin: 0; background: #0A1A2F; color: #F4F6F8; font-family: var(--
 .site-foot { max-width: 1440px; margin: 0 auto; padding: 18px clamp(14px,3vw,32px) 110px; color: #A9B8CC; font-size: 12.5px; }
 .site-foot a { color: #F5B800; }
 /* Instagram story tools stay on the Claude dashboard only */
-.smx-ig-btn, .smx-ig-panel { display: none !important; }
+.smx-ig-btn, .smx-ig-panel, .smx-nav-dash, #posts { display: none !important; }
 /* the Reset button stays on the Claude dashboard only */
 #smx-reset { display: none !important; }
 
