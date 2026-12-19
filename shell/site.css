@@ -25,3 +25,10 @@ html, body { margin: 0; background: #0A1A2F; color: #F4F6F8; font-family: var(--
 .smx-ig-btn, .smx-ig-panel { display: none !important; }
 /* the Reset button stays on the Claude dashboard only */
 #smx-reset { display: none !important; }
+
+/* phones and tablets: keep the menu pinned to the bottom of the screen the whole way down,
+   including past the end of the app over the Insider network footer */
+@media (max-width: 1023px) {
+  .smx-bottomnav { position: fixed !important; left: 0; right: 0; bottom: 0; margin: 0 !important; width: auto !important; box-shadow: 0 -8px 24px rgba(0,0,0,0.4) !important; }
+  body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+}
