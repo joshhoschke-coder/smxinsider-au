@@ -1,149 +1,149 @@
 {
- "datasets": {
-  "mx250": {
-   "file": "mx250.csv",
-   "format": "csv",
-   "blob": "3e44c22eda623ec0571d40136f4ea2f7",
-   "title": "250 Pro Motocross final 2026 standings",
-   "updated": {
-    "at": "2026-11-24T02:55:00Z",
-    "by": "Claude"
-   }
+  "datasets": {
+    "mx250": {
+      "file": "mx250.csv",
+      "format": "csv",
+      "blob": "3e44c22eda623ec0571d40136f4ea2f7",
+      "title": "250 Pro Motocross final 2026 standings",
+      "updated": {
+        "at": "2026-11-24T02:55:00Z",
+        "by": "Claude"
+      }
+    },
+    "mx450": {
+      "file": "mx450.csv",
+      "format": "csv",
+      "blob": "639caad510fe5a939ee26af145be8df3",
+      "title": "450 Pro Motocross final 2026 standings",
+      "updated": {
+        "at": "2026-11-24T02:55:00Z",
+        "by": "Claude"
+      }
+    },
+    "news": {
+      "file": "news.json",
+      "kind": "event",
+      "format": "json",
+      "blob": "4125f77a80dfdce1",
+      "title": "SMX news headlines",
+      "updated": {
+        "at": "2026-12-19T09:06:09Z"
+      }
+    },
+    "riders": {
+      "file": "riders.json",
+      "format": "json",
+      "blob": "a2407094033a6d7f22ec53dad39a4ca5",
+      "title": "Rider profiles",
+      "updated": {
+        "at": "2026-11-25T02:10:00Z",
+        "by": "Claude"
+      }
+    },
+    "s250": {
+      "file": "s250.csv",
+      "format": "csv",
+      "blob": "9ba74972a83a081d8f5660de023a8859",
+      "title": "250SMX final 2026 standings",
+      "updated": {
+        "at": "2026-11-24T02:10:00Z",
+        "by": "Claude"
+      }
+    },
+    "s450": {
+      "file": "s450.csv",
+      "format": "csv",
+      "blob": "67db4bb14f6cf4ad77f077bc71f9da30",
+      "title": "450SMX final 2026 standings",
+      "updated": {
+        "at": "2026-11-24T02:10:00Z",
+        "by": "Claude"
+      }
+    },
+    "schedule": {
+      "file": "schedule.csv",
+      "format": "csv",
+      "blob": "83bb586345d22733bc55752a4f4837cc",
+      "title": "2027 SMX race calendar",
+      "updated": {
+        "at": "2026-12-05T20:12:00Z",
+        "by": "Claude"
+      }
+    },
+    "signings": {
+      "file": "signings.csv",
+      "format": "csv",
+      "blob": "9496d84000e08d3a86252ca2a2b47a19",
+      "title": "2027 signings tracker",
+      "updated": {
+        "at": "2026-12-12T21:30:00Z",
+        "by": "Claude"
+      }
+    },
+    "sx250e": {
+      "file": "sx250e.csv",
+      "format": "csv",
+      "blob": "712801556ad743d781218ddf4ccbacb7",
+      "title": "250SX East final 2026 standings",
+      "updated": {
+        "at": "2026-11-24T02:55:00Z",
+        "by": "Claude"
+      }
+    },
+    "sx250w": {
+      "file": "sx250w.csv",
+      "format": "csv",
+      "blob": "12eb72d6eb87a4e20cca0989e805da1f",
+      "title": "250SX West final 2026 standings",
+      "updated": {
+        "at": "2026-11-24T02:55:00Z",
+        "by": "Claude"
+      }
+    },
+    "sx450": {
+      "file": "sx450.csv",
+      "format": "csv",
+      "blob": "df6ec1027e6321925a316d7b1ae8f705",
+      "title": "450SX final 2026 standings",
+      "updated": {
+        "at": "2026-11-24T02:55:00Z",
+        "by": "Claude"
+      }
+    },
+    "teams": {
+      "file": "teams.json",
+      "kind": "event",
+      "format": "json",
+      "blob": "4e3069ffdae91a76",
+      "title": "2027 team lineups",
+      "updated": {
+        "at": "2026-12-19T09:06:09Z"
+      }
+    },
+    "track_history": {
+      "file": "track_history.csv",
+      "format": "csv",
+      "blob": "a1828034944e3e083be3de4ea008ffdb",
+      "title": "Track history",
+      "updated": {
+        "at": "2026-12-14T20:40:00Z",
+        "by": "Claude"
+      }
+    },
+    "track_maps": {
+      "file": "track_maps.csv",
+      "format": "csv",
+      "blob": "22efcebcfa35acfa8274890d88e2238e",
+      "title": "2027 Supercross track maps",
+      "updated": {
+        "at": "2026-12-16T21:35:00Z",
+        "by": "Claude"
+      }
+    }
   },
-  "mx450": {
-   "file": "mx450.csv",
-   "format": "csv",
-   "blob": "639caad510fe5a939ee26af145be8df3",
-   "title": "450 Pro Motocross final 2026 standings",
-   "updated": {
-    "at": "2026-11-24T02:55:00Z",
-    "by": "Claude"
-   }
+  "files": {
+    "index.html": "11aab8663b38f35d",
+    "style.css": "59fcc297a0714135"
   },
-  "news": {
-   "file": "news.json",
-   "kind": "event",
-   "format": "json",
-   "blob": "4125f77a80dfdce1",
-   "title": "SMX news headlines",
-   "updated": {
-    "at": "2026-12-19T09:06:09Z"
-   }
-  },
-  "riders": {
-   "file": "riders.json",
-   "format": "json",
-   "blob": "a2407094033a6d7f22ec53dad39a4ca5",
-   "title": "Rider profiles",
-   "updated": {
-    "at": "2026-11-25T02:10:00Z",
-    "by": "Claude"
-   }
-  },
-  "s250": {
-   "file": "s250.csv",
-   "format": "csv",
-   "blob": "9ba74972a83a081d8f5660de023a8859",
-   "title": "250SMX final 2026 standings",
-   "updated": {
-    "at": "2026-11-24T02:10:00Z",
-    "by": "Claude"
-   }
-  },
-  "s450": {
-   "file": "s450.csv",
-   "format": "csv",
-   "blob": "67db4bb14f6cf4ad77f077bc71f9da30",
-   "title": "450SMX final 2026 standings",
-   "updated": {
-    "at": "2026-11-24T02:10:00Z",
-    "by": "Claude"
-   }
-  },
-  "schedule": {
-   "file": "schedule.csv",
-   "format": "csv",
-   "blob": "83bb586345d22733bc55752a4f4837cc",
-   "title": "2027 SMX race calendar",
-   "updated": {
-    "at": "2026-12-05T20:12:00Z",
-    "by": "Claude"
-   }
-  },
-  "signings": {
-   "file": "signings.csv",
-   "format": "csv",
-   "blob": "9496d84000e08d3a86252ca2a2b47a19",
-   "title": "2027 signings tracker",
-   "updated": {
-    "at": "2026-12-12T21:30:00Z",
-    "by": "Claude"
-   }
-  },
-  "sx250e": {
-   "file": "sx250e.csv",
-   "format": "csv",
-   "blob": "712801556ad743d781218ddf4ccbacb7",
-   "title": "250SX East final 2026 standings",
-   "updated": {
-    "at": "2026-11-24T02:55:00Z",
-    "by": "Claude"
-   }
-  },
-  "sx250w": {
-   "file": "sx250w.csv",
-   "format": "csv",
-   "blob": "12eb72d6eb87a4e20cca0989e805da1f",
-   "title": "250SX West final 2026 standings",
-   "updated": {
-    "at": "2026-11-24T02:55:00Z",
-    "by": "Claude"
-   }
-  },
-  "sx450": {
-   "file": "sx450.csv",
-   "format": "csv",
-   "blob": "df6ec1027e6321925a316d7b1ae8f705",
-   "title": "450SX final 2026 standings",
-   "updated": {
-    "at": "2026-11-24T02:55:00Z",
-    "by": "Claude"
-   }
-  },
-  "teams": {
-   "file": "teams.json",
-   "kind": "event",
-   "format": "json",
-   "blob": "4e3069ffdae91a76",
-   "title": "2027 team lineups",
-   "updated": {
-    "at": "2026-12-19T09:06:09Z"
-   }
-  },
-  "track_history": {
-   "file": "track_history.csv",
-   "format": "csv",
-   "blob": "a1828034944e3e083be3de4ea008ffdb",
-   "title": "Track history",
-   "updated": {
-    "at": "2026-12-14T20:40:00Z",
-    "by": "Claude"
-   }
-  },
-  "track_maps": {
-   "file": "track_maps.csv",
-   "format": "csv",
-   "blob": "22efcebcfa35acfa8274890d88e2238e",
-   "title": "2027 Supercross track maps",
-   "updated": {
-    "at": "2026-12-16T21:35:00Z",
-    "by": "Claude"
-   }
-  }
- },
- "files": {
-  "index.html": "a90713bc26efa557",
-  "style.css": "de42aab4a4cfd770"
- },
- "params": {}
+  "params": {}
 }

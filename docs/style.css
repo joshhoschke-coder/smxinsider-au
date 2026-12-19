@@ -1014,3 +1014,8 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 .smx-ig-cap { width: 100%; box-sizing: border-box; font: inherit; font-size: 13.5px; line-height: 1.5; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--smx-line); background: rgba(0,0,0,0.25); color: var(--smx-fg); resize: vertical; }
 .smx-ig-cap:focus-visible { outline: 2px solid var(--smx-accent); outline-offset: 2px; }
 .smx-lr-panel .smx-ig-img { width: min(100%, 340px); }
+
+.smx-dlg-fav { margin: -4px 0 14px; position: relative; }
+.smx-dlg-fav .smx-fav { border-color: #F5B800; color: #F5B800; }
+.smx-dlg-fav .smx-fav[aria-pressed="true"] { background: #F5B800; color: #0A1A2F; }
+.smx-dlg-fav .smx-fav-note { color: rgba(230,236,242,.75); }
