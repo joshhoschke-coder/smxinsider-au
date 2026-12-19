@@ -54,7 +54,7 @@
 
     </div>
 
-    <section class="smx-box smx-follow">
+    <section class="smx-box smx-follow smx-nofold">
       <h2>Following</h2>
       <p class="sub">Your team and your 450 and 250 riders, highlighted across the site on this device.</p>
       <div class="smx-follow-grid" data-draw="home-follow" data-source="teams"></div>
@@ -1595,7 +1595,7 @@ window.SMX.applyMine = () => {
   const phone = matchMedia('(max-width: 760px)');
   const chev = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   document.querySelectorAll('.smx-pane').forEach((pane) => {
-    const boxes = Array.from(pane.querySelectorAll('section.smx-box')).filter((b) => { const h = b.querySelector(':scope > h2, :scope > details > summary > h2'); return h && b.querySelector(':scope > h2'); });
+    const boxes = Array.from(pane.querySelectorAll('section.smx-box')).filter((b) => { const h = b.querySelector(':scope > h2, :scope > details > summary > h2'); return h && b.querySelector(':scope > h2') && !b.classList.contains('smx-nofold'); });
     boxes.forEach((box, i) => {
       const h = box.querySelector(':scope > h2');
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'smx-fold';
