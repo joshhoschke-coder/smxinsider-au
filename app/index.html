@@ -505,8 +505,9 @@ document.querySelectorAll('.smx-nav').forEach((btn) => {
     dash.setLink(tab);
   });
 });
-const smxHash = ((location.hash || '').slice(1) === 'signings') ? 'news' : (location.hash || '').slice(1);
-document.querySelectorAll('.smx-nav').forEach((b) => { if (b.dataset.tab === smxHash) b.click(); });
+/* always open on the Home page, whatever tab was open last time */
+document.getElementById('nav-home').click();
+window.scrollTo(0, 0);
 
 document.querySelectorAll('.smx-pick').forEach((btn) => {
   btn.addEventListener('click', () => {
