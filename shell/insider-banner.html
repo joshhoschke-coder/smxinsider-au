@@ -11,3 +11,59 @@
    </nav>
  </div>
 </section>
+
+<!-- "Spotted a mistake?" link and pop-up: messages go to the Insider.au feedback inbox (Cloudflare Worker) -->
+<p class="ifb-link"><button type="button" id="ifb-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>Spotted a mistake? Let me know</button></p>
+<dialog class="ifb" id="ifb" aria-labelledby="ifb-h"><form class="ifb-box" id="ifb-form" novalidate>
+ <div class="ifb-head"><h2 id="ifb-h">Spotted a mistake?</h2><button type="button" class="ifb-x" id="ifb-x" aria-label="Close">×</button></div>
+ <p class="ifb-sub">If a score, time, squad or anything else looks wrong, or something isn't working, let me know and I'll fix it.</p>
+ <label class="ifb-l" for="ifb-msg">What's wrong?</label>
+ <textarea id="ifb-msg" rows="4" maxlength="1500" required></textarea>
+ <div class="ifb-row">
+  <div><label class="ifb-l" for="ifb-page">Which page?</label><select id="ifb-page"></select></div>
+  <div><label class="ifb-l" for="ifb-from">Your email <small>(optional, for a reply)</small></label><input id="ifb-from" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com"></div>
+ </div>
+ <input type="text" id="ifb-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="ifb-hp">
+ <div class="ifb-acts"><button type="submit" class="ifb-send" id="ifb-send">Send</button><span class="ifb-note" id="ifb-note" role="status">Sent straight to the Insider.au team. Nothing else about you is collected.</span></div>
+</form></dialog>
+<style>
+.ifb-link{order:999;width:100%;margin:6px 0 2px;text-align:center}
+.site-foot{order:1000}
+.ifb-link button{display:inline-flex;align-items:center;gap:7px;background:none;border:none;padding:8px 10px;color:#A9B8CC;font:600 13.5px/1.3 Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(169,184,204,.4);cursor:pointer}
+.ifb-link button:hover{color:#F5B800}.ifb-link svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.ifb{border:none;padding:0;margin:auto;background:#10243F;color:#F4F6F8;border-radius:20px;width:min(560px,94vw);max-height:90vh;overflow:auto;border-top:6px solid #F5B800;box-shadow:0 20px 60px rgba(0,0,0,.5);font:15px/1.45 Inter,system-ui,sans-serif}
+.ifb::backdrop{background:rgba(4,10,20,.7)}
+.ifb-box{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px}
+.ifb-head{display:flex;align-items:center;gap:10px}.ifb-head h2{flex:1;margin:0;font-size:22px;font-weight:800;color:#F4F6F8}
+.ifb-x{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #24406A;background:#163052;color:#F4F6F8;font-size:22px;line-height:1;cursor:pointer}.ifb-x:hover{border-color:#F5B800}
+.ifb-sub{margin:0;color:#A9B8CC;font-size:14px}
+.ifb-l{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#F5B800}.ifb-l small{text-transform:none;letter-spacing:0;color:#A9B8CC;font-weight:600}
+.ifb textarea,.ifb input,.ifb select{display:block;width:100%;box-sizing:border-box;font:inherit;color:#F4F6F8;background:#163052;border:1px solid #24406A;border-radius:12px;padding:10px 12px;margin-top:4px}
+.ifb textarea{resize:vertical;min-height:96px}
+.ifb textarea:focus,.ifb input:focus,.ifb select:focus{outline:2px solid #F5B800;outline-offset:1px}
+.ifb-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.ifb-acts{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ifb-send{min-height:44px;padding:0 26px;border:none;border-radius:999px;background:#F5B800;color:#0A1A2F;font-weight:900;font-size:15px;cursor:pointer}.ifb-send[disabled]{opacity:.6;cursor:wait}
+.ifb-note{font-size:13px;color:#A9B8CC;flex:1;min-width:200px}.ifb-note a{color:#F5B800}.ifb-note.err{color:#F87171}.ifb-note.ok{color:#4ADE80}
+.ifb-hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}
+</style>
+<script>
+(()=>{const dlg=document.getElementById("ifb"),open=document.getElementById("ifb-open");if(!dlg||!open)return;
+ const $=id=>document.getElementById(id),msg=$("ifb-msg"),pg=$("ifb-page"),from=$("ifb-from"),note=$("ifb-note"),send=$("ifb-send"),hp=$("ifb-hp");
+ const NOTE=note.textContent,SITE=location.hostname.replace(/^www\./,"")||"insider";
+ const labels=()=>{const seen=new Set(),out=[];for(const a of document.querySelectorAll("nav a, nav button")){if(a.closest(".ins,.ifb"))continue;const t=(a.textContent||"").replace(/\s+/g," ").trim();if(t&&t.length<30&&!seen.has(t)){seen.add(t);out.push(t)}}return out};
+ const fill=()=>{const L=labels(),cur=document.querySelector('nav [aria-current="page"], nav .active, [role=tab][aria-selected="true"]');pg.innerHTML=[...L,"Somewhere else"].map(t=>`<option>${t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}</option>`).join("");
+  const c=cur&&(cur.textContent||"").replace(/\s+/g," ").trim();if(c&&L.includes(c))pg.value=c};
+ open.addEventListener("click",()=>{fill();if(!dlg.open){dlg.showModal();setTimeout(()=>msg.focus(),40)}});
+ const close=()=>{if(dlg.open)dlg.close()};$("ifb-x").addEventListener("click",close);dlg.addEventListener("click",e=>{if(e.target===dlg)close()});dlg.addEventListener("close",()=>open.focus());
+ const mailto=t=>`mailto:leagueinsiderau@gmail.com?subject=${encodeURIComponent(SITE+": issue on the "+pg.value+" page")}&body=${encodeURIComponent(t+"\n\nPage: "+pg.value)}`;
+ $("ifb-form").addEventListener("submit",async e=>{e.preventDefault();const t=msg.value.trim();
+  if(t.length<3){note.className="ifb-note err";note.textContent="Write what's wrong first.";msg.focus();return}
+  send.disabled=true;note.className="ifb-note";note.textContent="Sending…";
+  try{const r=await fetch("https://cricketinsider-feedback.insiderau.workers.dev/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:t,page:pg.value,email:from.value.trim(),website:hp.value,site:SITE})});
+   const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||"failed");
+   note.className="ifb-note ok";note.textContent="Thanks! Your message has been sent. I'll look into it.";msg.value="";from.value="";setTimeout(()=>{close();note.className="ifb-note";note.textContent=NOTE},2500)}
+  catch(err){note.className="ifb-note err";note.innerHTML=`Couldn't send right now. <a href="${mailto(t)}">Email it instead</a>.`}
+  finally{send.disabled=false}});
+})();
+</script>
