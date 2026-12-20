@@ -1051,13 +1051,13 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 
 /* page background: the same look as the Instagram posts */
 .smx {
-  background-color: #1A3A64;
+  background-color: #0A1A2F;
   background-image:
     linear-gradient(90deg, #12804A 50%, #F5B800 50%),
     url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20220%20220%22%3E%3Cpath%20d%3D%22M120%200%20H150%20L220%2070%20V100%20Z%22%20fill%3D%22%23F5B800%22%2F%3E%3Cpath%20d%3D%22M165%200%20H190%20L220%2030%20V55%20Z%22%20fill%3D%22%2312804A%22%2F%3E%3Cpath%20d%3D%22M75%200%20H100%20L220%20120%20V145%20Z%22%20fill%3D%22%235B6B7E%22%2F%3E%3C%2Fsvg%3E"),
-    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20330%22%3E%3Cdefs%3E%3Cpattern%20id%3D%22c%22%20width%3D%2252%22%20height%3D%2252%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Crect%20width%3D%2226%22%20height%3D%2226%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2226%22%20width%3D%2226%22%20height%3D%2226%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Cg%20transform%3D%22skewY%28-12%29%22%3E%3Crect%20x%3D%220%22%20y%3D%2264%22%20width%3D%22300%22%20height%3D%22260%22%20fill%3D%22url%28%23c%29%22%20fill-opacity%3D%220.13%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
-    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20132%20156%22%3E%3Cpath%20d%3D%22M66%204%20L124%2022%20V78%20C124%20114%2098%20138%2066%20152%20C34%20138%208%20114%208%2078%20V22%20Z%22%20fill%3D%22%23FFFFFF%22%20fill-opacity%3D%220.12%22%2F%3E%3C%2Fsvg%3E"),
-    linear-gradient(165deg, #12305A 0%, #1A3A64 45%, #4A5E2A 100%);
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20330%22%3E%3Cdefs%3E%3Cpattern%20id%3D%22c%22%20width%3D%2252%22%20height%3D%2252%22%20patternUnits%3D%22userSpaceOnUse%22%3E%3Crect%20width%3D%2226%22%20height%3D%2226%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2226%22%20width%3D%2226%22%20height%3D%2226%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Cg%20transform%3D%22skewY%28-12%29%22%3E%3Crect%20x%3D%220%22%20y%3D%2264%22%20width%3D%22300%22%20height%3D%22260%22%20fill%3D%22url%28%23c%29%22%20fill-opacity%3D%220.06%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20132%20156%22%3E%3Cpath%20d%3D%22M66%204%20L124%2022%20V78%20C124%20114%2098%20138%2066%20152%20C34%20138%208%20114%208%2078%20V22%20Z%22%20fill%3D%22%23FFFFFF%22%20fill-opacity%3D%220.05%22%2F%3E%3C%2Fsvg%3E"),
+    linear-gradient(165deg, #0A1A2F 0%, #102238 52%, #2E3A1E 100%);
   background-repeat: no-repeat;
   background-size: 100% 8px, 220px 220px, 300px 330px, min(760px, 70vw) auto, 100% 100%;
   background-position: top left, top right, right 0 top 150px, right -8vw center, center;
@@ -1066,5 +1066,3 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 @media (max-width: 1023px) {
   .smx { background-attachment: scroll; background-position: top left, top right, right 0 top 150px, right -90px top 380px, center; background-size: 100% 6px, 150px 150px, 220px 242px, 520px auto, 100% 100%; }
 }
-/* let the background show through the panels a little */
-.smx-box, .smx-tile { background-color: rgba(10, 26, 47, 0.78); }
