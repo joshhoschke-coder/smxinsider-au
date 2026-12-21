@@ -67,3 +67,40 @@
   finally{send.disabled=false}});
 })();
 </script>
+<!-- gliding menu pill: sits behind the selected menu button and slides to the one tapped -->
+<style>
+.inp-on>[role=tab]{position:relative;z-index:1;-webkit-tap-highlight-color:transparent;transition:color .25s ease}
+.inp-on>[role=tab][aria-selected=true],.inp-on>[role=tab][aria-selected=true]:hover{background-color:transparent!important}
+.inp{position:absolute;left:0;top:0;z-index:0;pointer-events:none;opacity:0;transition:transform .42s cubic-bezier(.32,1.28,.55,1),width .42s cubic-bezier(.32,1.28,.55,1),height .3s ease,opacity .2s ease}
+@media(prefers-reduced-motion:reduce){.inp{transition:opacity .2s ease}}
+</style>
+<script>
+(function(){
+ function init(){
+  var nav=document.querySelector('[role=tablist][id$="-nav"]');if(!nav||nav.querySelector('.inp'))return;
+  var cur=function(){return nav.querySelector('[role=tab][aria-selected=true]')};
+  var a=cur();if(!a)return;
+  var cs=getComputedStyle(a),bg=cs.backgroundColor;
+  if(!bg||bg==='rgba(0, 0, 0, 0)'||bg==='transparent')bg='rgba(245,184,0,.16)';
+  if(getComputedStyle(nav).position==='static')nav.style.position='relative';
+  var pill=document.createElement('span');pill.className='inp';pill.setAttribute('aria-hidden','true');pill.style.background=bg;
+  nav.prepend(pill);nav.classList.add('inp-on');
+  var shown=false;
+  function place(el,instant){if(!el||!el.offsetWidth)return;
+   if(instant)pill.style.transition='none';
+   pill.style.width=el.offsetWidth+'px';pill.style.height=el.offsetHeight+'px';pill.style.borderRadius=getComputedStyle(el).borderRadius;
+   pill.style.transform='translate('+el.offsetLeft+'px,'+el.offsetTop+'px)';pill.style.opacity='1';
+   if(instant){void pill.offsetWidth;pill.style.transition=''}}
+  function sync(){place(cur(),!shown);if(cur()&&cur().offsetWidth)shown=true}
+  nav.addEventListener('pointerdown',function(e){var b=e.target.closest('[role=tab]');if(b)place(b,false)});
+  nav.addEventListener('pointercancel',sync);
+  new MutationObserver(function(){place(cur(),!shown);shown=true}).observe(nav,{subtree:true,attributes:true,attributeFilter:['aria-selected']});
+  if(window.ResizeObserver)new ResizeObserver(function(){place(cur(),true);shown=true}).observe(nav);
+  else addEventListener('resize',function(){place(cur(),true)});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){place(cur(),true)});
+  sync();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+ addEventListener('load',init);
+})();
+</script>
