@@ -104,3 +104,37 @@
  addEventListener('load',init);
 })();
 </script>
+<!-- sticky header that shrinks once you scroll -->
+<style>
+.hs{position:sticky;top:0;z-index:40;transition:padding .28s ease,background-color .28s ease,box-shadow .28s ease;background-color:rgba(10,26,47,0);box-shadow:0 0 0 100vmax rgba(10,26,47,0);clip-path:inset(0 -100vmax)}
+.hs.hs-sm{padding-top:8px!important;padding-bottom:8px!important;background-color:rgba(10,26,47,.88);box-shadow:0 0 0 100vmax rgba(10,26,47,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.hs .hs-mark{transition:width .28s ease,height .28s ease}.hs .hs-mark svg{width:100%;height:100%}
+.hs.hs-sm .hs-mark{width:30px!important;height:36px!important}
+.hs .hs-h1{transition:font-size .28s ease}
+.hs.hs-sm .hs-h1{font-size:21px!important}
+.hs .hs-tag,.hs .hs-upd{transition:max-height .28s ease,opacity .2s ease,margin .28s ease;max-height:60px;overflow:hidden}
+.hs.hs-sm .hs-tag,.hs.hs-sm .hs-upd{max-height:0;opacity:0;margin-top:0!important;margin-bottom:0!important}
+.hs .hs-rst{transition:min-height .28s ease,padding .28s ease,font-size .28s ease}
+.hs.hs-sm .hs-rst{min-height:32px!important;padding:4px 11px!important;font-size:12px!important}
+.hs.hs-sm{row-gap:0!important}
+@media(min-width:1024px){.hs-nav{top:calc(var(--hs-h,0px) + 10px)!important;transition:top .28s ease}}
+@media(prefers-reduced-motion:reduce){.hs,.hs *{transition:none!important}}
+</style>
+<script>
+(function(){
+ function init(){
+  var bar=document.querySelector('header.bar,header.nrl-bar,header.smx-bar');if(!bar||bar.classList.contains('hs'))return;
+  bar.classList.add('hs');
+  var tag=function(sel,c){var e=bar.querySelector(sel);if(e)e.classList.add(c)};
+  tag('[class$="mark"]','hs-mark');tag('h1','hs-h1');tag('.tag,[class$="-tag"]','hs-tag');
+  bar.querySelectorAll('.upd,[class$="-updated"],[class$="-upd"]').forEach(function(e){e.classList.add('hs-upd')});tag('.rst,[class$="-reset"]','hs-rst');
+  var nav=document.querySelector('.app>.nav,[role=tablist][id$="-nav"]');if(nav)nav.classList.add('hs-nav');
+  var sm=false,root=document.documentElement;
+  function setH(){root.style.setProperty('--hs-h',(sm?bar.offsetHeight:0)+'px')}
+  function on(){var y=window.scrollY||root.scrollTop;var w=sm?y>16:y>80;
+   if(w!==sm){sm=w;bar.classList.toggle('hs-sm',sm);setTimeout(setH,300);setH()}}
+  addEventListener('scroll',on,{passive:true});addEventListener('resize',setH);on();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
