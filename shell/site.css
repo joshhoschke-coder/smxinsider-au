@@ -29,6 +29,10 @@ html, body { margin: 0; background: #0A1A2F; color: #F4F6F8; font-family: var(--
 /* phones and tablets: keep the menu pinned to the bottom of the screen the whole way down,
    including past the end of the app over the Insider network footer */
 @media (max-width: 1023px) {
-  .smx-bottomnav { position: fixed !important; left: 0; right: 0; bottom: 0; margin: 0 !important; width: auto !important; box-shadow: 0 -8px 24px rgba(0,0,0,0.4) !important; }
-  body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .smx-bottomnav { position: fixed !important; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 50 !important; margin: 0 !important; width: auto !important; padding: 6px 4px !important; border: 1px solid var(--smx-line) !important; border-radius: 22px !important; background: rgba(16,36,63,0.9) !important; box-shadow: 0 10px 30px rgba(0,0,0,0.5) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .site-foot, #dash-root .smx > .site-foot { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
 }
+/* the page background is drawn by .smx::before at the very back of the page, so the floating
+   menu sits above the Insider banner and footer too */
+body { background: transparent; }
+.smx { isolation: auto; background-color: transparent; }
