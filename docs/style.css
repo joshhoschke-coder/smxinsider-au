@@ -1049,9 +1049,11 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 /* bottom menu: as many columns as there are buttons */
 @media (max-width: 1023px) { .smx-bottomnav { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
 
-/* page background: the same look as the Instagram posts */
-.smx {
-  background-color: #0A1A2F;
+/* page background: the same look as the Instagram posts, pinned to the screen so it never moves when you scroll.
+   Sized to the tallest view (100lvh) so it doesn't shift as a phone's address bar hides */
+.smx { background-color: #0A1A2F; position: relative; isolation: isolate; }
+.smx::before {
+  content: ""; position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none;
   background-image:
     linear-gradient(90deg, #12804A 50%, #F5B800 50%),
     url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20220%20220%22%3E%3Cpath%20d%3D%22M120%200%20H150%20L220%2070%20V100%20Z%22%20fill%3D%22%23F5B800%22%2F%3E%3Cpath%20d%3D%22M165%200%20H190%20L220%2030%20V55%20Z%22%20fill%3D%22%2312804A%22%2F%3E%3Cpath%20d%3D%22M75%200%20H100%20L220%20120%20V145%20Z%22%20fill%3D%22%235B6B7E%22%2F%3E%3C%2Fsvg%3E"),
@@ -1061,8 +1063,7 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
   background-repeat: no-repeat;
   background-size: 100% 8px, 220px 220px, 300px 330px, min(760px, 70vw) auto, 100% 100%;
   background-position: top left, top right, right 0 top 150px, right -8vw center, center;
-  background-attachment: scroll, scroll, fixed, fixed, fixed;
 }
 @media (max-width: 1023px) {
-  .smx { background-attachment: scroll; background-position: top left, top right, right 0 top 150px, right -90px top 380px, center; background-size: 100% 6px, 150px 150px, 220px 242px, 520px auto, 100% 100%; }
+  .smx::before { background-position: top left, top right, right 0 top 150px, right -90px top 380px, center; background-size: 100% 6px, 150px 150px, 220px 242px, 520px auto, 100% 100%; }
 }
