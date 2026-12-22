@@ -2739,7 +2739,7 @@ details > summary { -webkit-tap-highlight-color: transparent; }
     c.sel.removeAttribute('data-dd-open');
     if (reduce() || !c.menu.animate) c.menu.remove();
     else c.menu.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.96)' }], { duration: 120, easing: 'ease-in', fill: 'forwards' }).onfinish = function () { c.menu.remove(); };
-    if (back) c.sel.focus({ preventScroll: true });
+    if (back && Date.now() - lastTouch > 1500) c.sel.focus({ preventScroll: true });
   }
   function pick(sel, v) { close(true); if (sel.value === v) return; sel.value = v; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); }
   function open(sel) {
@@ -2781,16 +2781,25 @@ details > summary { -webkit-tap-highlight-color: transparent; }
       else if (k === 'Escape') { e.preventDefault(); close(true); }
       else if (k === 'Tab') close(false);
     });
-    var onDoc = function (e) { if (!menu.contains(e.target) && e.target !== sel) close(false); };
+    var onDoc = function (e) { if (!menu.contains(e.target) && target(e) !== sel) close(false); };
     var onWin = function (e) { if (e.type === 'scroll' && menu.contains(e.target)) return; close(false); };
     document.addEventListener('pointerdown', onDoc, true); window.addEventListener('resize', onWin); window.addEventListener('scroll', onWin, true);
     cur = { menu: menu, sel: sel, onDoc: onDoc, onWin: onWin };
     menu.focus({ preventScroll: true });
   }
-  var target = function (e) { var s = e.target.closest && e.target.closest(SEL); return s && s.tagName === 'SELECT' && !s.hidden ? s : null; };
+  /* iPhone fix: the real <select> ignores taps (so its own picker can never open); we find which box was tapped from where the finger landed */
+  (function () { var st = document.createElement('style'); st.textContent = SEL.split(',').map(function (x) { return x.trim(); }).join(',') + '{pointer-events:none}'; document.head.appendChild(st); })();
+  var lastTouch = 0;
+  var target = function (e) {
+    if (cur && cur.menu.contains(e.target)) return null;
+    var p = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e; var x = p.clientX, y = p.clientY; if (x == null) return null;
+    var under = document.elementFromPoint(x, y), all = document.querySelectorAll(SEL);
+    for (var i = 0; i < all.length; i++) { var s = all[i]; if (s.tagName !== 'SELECT' || s.hidden) continue; var r = s.getBoundingClientRect(); if (r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && under && (under === s || under.contains(s))) return s; }
+    return null;
+  };
   document.addEventListener('mousedown', function (e) { var s = target(e); if (s && e.button === 0) { e.preventDefault(); open(s); } }, true);
   var tStart = null;
-  document.addEventListener('touchstart', function (e) { var s = target(e); if (!s) return; e.preventDefault(); var t = e.touches[0]; tStart = { s: s, x: t.clientX, y: t.clientY }; }, { capture: true, passive: false });
+  document.addEventListener('touchstart', function (e) { lastTouch = Date.now(); var s = target(e); if (!s) return; e.preventDefault(); var t = e.touches[0]; tStart = { s: s, x: t.clientX, y: t.clientY }; }, { capture: true, passive: false });
   document.addEventListener('touchend', function (e) { if (!tStart) return; var t = e.changedTouches[0], s = tStart.s, moved = Math.abs(t.clientX - tStart.x) > 10 || Math.abs(t.clientY - tStart.y) > 10; tStart = null; if (!moved) { e.preventDefault(); open(s); } }, { capture: true, passive: false });
   document.addEventListener('keydown', function (e) { var s = e.target.matches && e.target.matches(SEL) ? e.target : null; if (!s || s.tagName !== 'SELECT') return; if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(s); } }, true);
 
