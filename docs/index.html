@@ -2638,6 +2638,201 @@ document.querySelectorAll('#smx-reset').forEach((btn) => btn.addEventListener('c
 }));
 })();</script>
 
+<style>
+/* Insider motion: dropdown menus that grow out of the box you tapped */
+.ins-dd { position: fixed; z-index: 90; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 6px; border-radius: 16px; background: #13294A; border: 1px solid #24406A; box-shadow: 0 18px 40px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.3); color: #F4F6F8; font-family: inherit; font-size: 16px; outline: none; -webkit-tap-highlight-color: transparent; }
+.ins-dd-opt { padding: 11px 14px; border-radius: 10px; cursor: pointer; line-height: 1.25; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ins-dd-opt.is-active { background: rgba(255,255,255,0.07); }
+.ins-dd-opt[aria-selected="true"] { color: #F5B800; font-weight: 700; }
+.ins-dd-opt[aria-selected="true"]::after { content: ""; flex: none; width: 6px; height: 11px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); }
+.ins-dd-opt[aria-disabled="true"] { opacity: .45; cursor: default; }
+select[data-dd-open] { border-color: #F5B800 !important; }
+details > summary { -webkit-tap-highlight-color: transparent; }
+</style>
+<script>(function () {window.INSIDER_MOTION={"selects":"select.smx-tsel, #site-lang-select","popups":"#rider-card"};})();</script>
+<script>(function () {
+/* Insider motion: smooth collapsible sections, sliding week/round changes with swipe, dropdown menus
+   that grow out of the box you tapped, and pop-up cards that expand from what you tapped.
+   Shared by the Insider.au sites. Everything is instant when the device asks for reduced motion. */
+(function () {
+  if (window.__insiderMotion) return; window.__insiderMotion = true;
+  var CFG = window.INSIDER_MOTION || {};
+  var reduce = function () { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+
+  /* 1. collapsible sections slide open and shut */
+  var busy = new WeakMap();
+  document.addEventListener('click', function (e) {
+    var sum = e.target.closest && e.target.closest('summary'); var det = sum && sum.parentElement;
+    if (!det || det.tagName !== 'DETAILS' || reduce() || !det.animate) return;
+    var ia = e.target.closest('a, button, select, input, label'); if (ia && ia !== sum && sum.contains(ia)) return;
+    e.preventDefault();
+    var prev = busy.get(det); if (prev) prev.cancel();
+    var opening = !det.open, start = det.getBoundingClientRect().height;
+    if (opening) det.open = true;
+    var end; if (opening) end = det.getBoundingClientRect().height; else { det.open = false; end = det.getBoundingClientRect().height; det.open = true; }
+    var dur = Math.max(220, Math.min(480, Math.abs(end - start) * 0.6));
+    det.style.overflow = 'hidden';
+    var a = det.animate({ height: [start + 'px', end + 'px'] }, { duration: dur, easing: opening ? 'cubic-bezier(.2,.8,.2,1)' : 'cubic-bezier(.4,0,.6,1)' });
+    [].forEach.call(det.children, function (c) { if (c !== sum) c.animate({ opacity: opening ? [0, 1] : [1, 0] }, { duration: dur * 0.8, easing: 'ease-out' }); });
+    busy.set(det, a);
+    a.onfinish = a.oncancel = function () { if (busy.get(det) !== a) return; busy.delete(det); det.style.overflow = ''; if (!opening && a.playState === 'finished') det.open = false; };
+  });
+
+  /* 2. sliding changes: the old view moves off one side while the new one comes in from the other */
+  function strip(el) { [el].concat([].slice.call(el.querySelectorAll('*'))).forEach(function (n) { ['id', 'data-draw', 'data-source'].forEach(function (a) { n.removeAttribute(a); }); }); }
+  function slide(box, dir, change, from) {
+    if (!box || !dir || reduce() || !box.animate || !box.getClientRects().length) { if (box) box.style.transform = ''; change(); return; }
+    var host = box.parentElement, br = box.getBoundingClientRect(), hr = host.getBoundingClientRect(), W = br.width || 1, off = from || 0;
+    var ghost = box.cloneNode(true); strip(ghost); ghost.setAttribute('aria-hidden', 'true'); ghost.inert = true;
+    Object.assign(ghost.style, { position: 'absolute', left: (br.left - hr.left - off) + 'px', top: (br.top - hr.top) + 'px', width: br.width + 'px', margin: '0', pointerEvents: 'none', transform: 'translateX(' + off + 'px)' });
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    host.style.overflowX = 'clip'; host.append(ghost); box.style.transform = '';
+    change();
+    var ease = 'cubic-bezier(.22,.8,.24,1)', dur = 420;
+    var out = ghost.animate([{ transform: 'translateX(' + off + 'px)', opacity: 1 }, { transform: 'translateX(' + (-dir * W) + 'px)', opacity: 0.2 }], { duration: dur, easing: ease, fill: 'forwards' });
+    box.animate([{ transform: 'translateX(' + (dir * W + off) + 'px)', opacity: 0.2 }, { transform: 'translateX(0)', opacity: 1 }], { duration: dur, easing: ease });
+    out.onfinish = function () { ghost.remove(); host.style.overflowX = ''; };
+  }
+  function swipe(box, can, go) {
+    if (!box || box.dataset.swipe) return; box.dataset.swipe = '1'; box.style.touchAction = 'pan-y';
+    var x0 = 0, y0 = 0, dx = 0, on = false, axis = '', id = null, moved = false;
+    box.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' || reduce()) return; x0 = e.clientX; y0 = e.clientY; dx = 0; on = true; axis = ''; id = e.pointerId; moved = false; });
+    box.addEventListener('pointermove', function (e) {
+      if (!on || e.pointerId !== id) return;
+      var mx = e.clientX - x0, my = e.clientY - y0;
+      if (!axis) { if (Math.abs(mx) < 8 && Math.abs(my) < 8) return; axis = Math.abs(mx) > Math.abs(my) ? 'x' : 'y'; if (axis === 'x') { try { box.setPointerCapture(id); } catch (_) {} } }
+      if (axis !== 'x') return;
+      moved = true; dx = can(mx < 0 ? 1 : -1) ? mx : mx * 0.25;
+      box.style.transition = 'none'; box.style.transform = 'translateX(' + dx + 'px)';
+    });
+    function end(e) {
+      if (!on || (e && e.pointerId !== id)) return; on = false; if (axis !== 'x') return;
+      var dir = dx < 0 ? 1 : -1, W = box.getBoundingClientRect().width;
+      if (Math.abs(dx) > Math.min(90, W * 0.22) && can(dir)) go(dir, dx);
+      else { box.style.transition = 'transform .3s cubic-bezier(.22,.8,.24,1)'; box.style.transform = ''; setTimeout(function () { box.style.transition = ''; }, 320); }
+    }
+    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+    box.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  }
+  // pagers: [{box, prev, next}] css selectors. The site's own buttons still do the work; this slides around them.
+  var passing = false;
+  function pager(p) {
+    var B = function () { return document.querySelector(p.box); };
+    var btn = function (dir) { return document.querySelector(dir > 0 ? p.next : p.prev); };
+    var can = function (dir) { var b = btn(dir); return !!b && !b.disabled && !b.hidden; };
+    var go = function (dir, from) { var b = btn(dir); if (!b) return; slide(B(), dir, function () { passing = true; try { b.click(); } finally { passing = false; } }, from); };
+    document.addEventListener('click', function (e) {
+      if (passing) return; var b = e.target.closest && e.target.closest(p.prev + ',' + p.next); if (!b || b.disabled) return;
+      e.preventDefault(); e.stopImmediatePropagation(); go(b.matches(p.next) ? 1 : -1);
+    }, true);
+    var arm = function () { swipe(B(), can, go); }; arm(); document.addEventListener('DOMContentLoaded', arm); setTimeout(arm, 1500);
+  }
+  (CFG.pagers || []).forEach(pager);
+  window.insiderSlide = slide; window.insiderSwipe = swipe;
+
+  /* 3. dropdown menus that grow out of the box you tapped, below it or above it as space allows */
+  var SEL = CFG.selects || 'select:not([multiple])';
+  var cur = null;
+  function close(back) {
+    if (!cur) return; var c = cur; cur = null;
+    document.removeEventListener('pointerdown', c.onDoc, true); window.removeEventListener('resize', c.onWin); window.removeEventListener('scroll', c.onWin, true);
+    c.sel.removeAttribute('data-dd-open');
+    if (reduce() || !c.menu.animate) c.menu.remove();
+    else c.menu.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.96)' }], { duration: 120, easing: 'ease-in', fill: 'forwards' }).onfinish = function () { c.menu.remove(); };
+    if (back) c.sel.focus({ preventScroll: true });
+  }
+  function pick(sel, v) { close(true); if (sel.value === v) return; sel.value = v; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+  function open(sel) {
+    if (sel.disabled || !sel.options.length) return;
+    if (cur && cur.sel === sel) { close(true); return; }
+    close(false);
+    var menu = document.createElement('div'); menu.className = 'ins-dd'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1;
+    menu.setAttribute('aria-label', sel.getAttribute('aria-label') || 'Options');
+    var active = Math.max(0, sel.selectedIndex);
+    var items = [].map.call(sel.options, function (o, i) {
+      var it = document.createElement('div'); it.className = 'ins-dd-opt'; it.setAttribute('role', 'option'); it.id = 'ins-dd-' + i;
+      it.textContent = o.textContent; it.setAttribute('aria-selected', String(i === sel.selectedIndex)); if (o.disabled) it.setAttribute('aria-disabled', 'true');
+      it.addEventListener('click', function () { if (!o.disabled) pick(sel, o.value); });
+      it.addEventListener('pointermove', function () { setActive(i, false); });
+      menu.append(it); return it;
+    });
+    function setActive(i, scroll) { if (items[active]) items[active].classList.remove('is-active'); active = Math.max(0, Math.min(items.length - 1, i)); items[active].classList.add('is-active'); menu.setAttribute('aria-activedescendant', items[active].id); if (scroll) items[active].scrollIntoView({ block: 'nearest' }); }
+    document.body.append(menu);
+    var r = sel.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, gap = 6, pad = 10;
+    var nav = [].slice.call(document.querySelectorAll(CFG.floor || '.smx-bottomnav, .app > .nav, .nrl-bottomnav')).filter(function (n) { return getComputedStyle(n).position === 'fixed' && n.getClientRects().length; })[0];
+    var floor = nav ? Math.min(vh, nav.getBoundingClientRect().top) : vh, ceil = 0;
+    for (var n = document.elementFromPoint(vw / 2, 4); n && n !== document.body; n = n.parentElement) { var ps = getComputedStyle(n).position; if ((ps === 'sticky' || ps === 'fixed') && n !== menu) { ceil = Math.max(0, n.getBoundingClientRect().bottom); break; } }
+    var below = floor - r.bottom - gap - pad, above = r.top - gap - pad - ceil;
+    var natural = Math.min(menu.scrollHeight, 380), down = below >= natural || below >= above;
+    var h = Math.max(120, Math.min(natural, down ? below : above)), w = Math.min(vw - 2 * pad, Math.max(r.width, 200)), left = Math.max(pad, Math.min(r.left, vw - pad - w));
+    Object.assign(menu.style, { left: left + 'px', width: w + 'px', maxHeight: h + 'px', top: down ? (r.bottom + gap) + 'px' : '', bottom: down ? '' : (vh - r.top + gap) + 'px' });
+    menu.style.transformOrigin = Math.max(12, Math.min(w - 12, r.left + r.width / 2 - left)) + 'px ' + (down ? 'top' : 'bottom');
+    menu.dataset.side = down ? 'below' : 'above';
+    setActive(active, false); items[active].scrollIntoView({ block: 'center' });
+    if (!reduce() && menu.animate) menu.animate([{ opacity: 0, transform: 'translateY(' + (down ? -6 : 6) + 'px) scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.9,.3,1.15)' });
+    sel.setAttribute('data-dd-open', '');
+    menu.addEventListener('keydown', function (e) {
+      var k = e.key;
+      if (k === 'ArrowDown') { e.preventDefault(); setActive(active + 1, true); }
+      else if (k === 'ArrowUp') { e.preventDefault(); setActive(active - 1, true); }
+      else if (k === 'Home') { e.preventDefault(); setActive(0, true); }
+      else if (k === 'End') { e.preventDefault(); setActive(items.length - 1, true); }
+      else if (k === 'Enter' || k === ' ') { e.preventDefault(); var o = sel.options[active]; if (o && !o.disabled) pick(sel, o.value); }
+      else if (k === 'Escape') { e.preventDefault(); close(true); }
+      else if (k === 'Tab') close(false);
+    });
+    var onDoc = function (e) { if (!menu.contains(e.target) && e.target !== sel) close(false); };
+    var onWin = function (e) { if (e.type === 'scroll' && menu.contains(e.target)) return; close(false); };
+    document.addEventListener('pointerdown', onDoc, true); window.addEventListener('resize', onWin); window.addEventListener('scroll', onWin, true);
+    cur = { menu: menu, sel: sel, onDoc: onDoc, onWin: onWin };
+    menu.focus({ preventScroll: true });
+  }
+  var target = function (e) { var s = e.target.closest && e.target.closest(SEL); return s && s.tagName === 'SELECT' && !s.hidden ? s : null; };
+  document.addEventListener('mousedown', function (e) { var s = target(e); if (s && e.button === 0) { e.preventDefault(); open(s); } }, true);
+  var tStart = null;
+  document.addEventListener('touchstart', function (e) { var s = target(e); if (!s) return; e.preventDefault(); var t = e.touches[0]; tStart = { s: s, x: t.clientX, y: t.clientY }; }, { capture: true, passive: false });
+  document.addEventListener('touchend', function (e) { if (!tStart) return; var t = e.changedTouches[0], s = tStart.s, moved = Math.abs(t.clientX - tStart.x) > 10 || Math.abs(t.clientY - tStart.y) > 10; tStart = null; if (!moved) { e.preventDefault(); open(s); } }, { capture: true, passive: false });
+  document.addEventListener('keydown', function (e) { var s = e.target.matches && e.target.matches(SEL) ? e.target : null; if (!s || s.tagName !== 'SELECT') return; if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(s); } }, true);
+
+  /* 4. pop-up cards (player and rider bios) grow out of what you tapped and shrink back into it */
+  var POP = CFG.popups || '';
+  if (POP && window.HTMLDialogElement) {
+    var lastTap = null, lastAt = 0;
+    document.addEventListener('pointerdown', function (e) { var t = e.target.closest && e.target.closest('button, a, [role="button"], li, tr, .card'); if (t && !t.closest('dialog')) { lastTap = t; lastAt = Date.now(); } }, true);
+    document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && !document.activeElement.closest('dialog')) { lastTap = document.activeElement; lastAt = Date.now(); } }, true);
+    var origin = new WeakMap(), anims = new WeakMap();
+    var toFrom = function (dlg) {
+      var el = origin.get(dlg); if (!el || !el.isConnected) return null;
+      var a = el.getBoundingClientRect(), d = dlg.getBoundingClientRect(); if (!a.width || !d.width) return null;
+      return 'translate(' + (a.left + a.width / 2 - d.left - d.width / 2) + 'px,' + (a.top + a.height / 2 - d.top - d.height / 2) + 'px) scale(' + Math.max(0.08, a.width / d.width) + ',' + Math.max(0.04, a.height / d.height) + ')';
+    };
+    var P = HTMLDialogElement.prototype, show = P.showModal, shut = P.close;
+    P.showModal = function () {
+      var was = this.open, r = show.apply(this, arguments);
+      if (!was && this.matches(POP)) {
+        var dlg = this; origin.set(dlg, Date.now() - lastAt < 1500 ? lastTap : null);
+        if (!reduce() && dlg.animate) requestAnimationFrame(function () {
+          var t = toFrom(dlg); if (!t) return;
+          var prev = anims.get(dlg); if (prev) prev.cancel();
+          anims.set(dlg, dlg.animate([{ transform: t, opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2,.85,.25,1)' }));
+          [].forEach.call(dlg.children, function (c) { c.animate([{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: 340, easing: 'ease-out' }); });
+        });
+      }
+      return r;
+    };
+    P.close = function () {
+      var dlg = this, args = arguments;
+      if (!dlg.open || !dlg.matches(POP) || reduce() || !dlg.animate || dlg.__closing) return shut.apply(dlg, args);
+      var t = toFrom(dlg); if (!t) return shut.apply(dlg, args);
+      dlg.__closing = true; var prev = anims.get(dlg); if (prev) prev.cancel();
+      var a = dlg.animate([{ transform: 'none', opacity: 1 }, { transform: t, opacity: 0 }], { duration: 240, easing: 'cubic-bezier(.4,0,.7,.2)', fill: 'forwards' });
+      a.onfinish = function () { dlg.__closing = false; shut.apply(dlg, args); a.cancel(); };
+    };
+    document.addEventListener('cancel', function (e) { var d = e.target; if (d && d.matches && d.matches(POP) && !reduce()) { e.preventDefault(); d.close(); } }, true);
+  }
+})();
+})();</script>
+
 </div>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9d67c3f35c604fb88806b0571bb1052e"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
