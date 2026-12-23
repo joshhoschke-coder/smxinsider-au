@@ -6,13 +6,6 @@
 <title>SMXInsider.au · SuperMotocross 2027 schedule, ladders, teams &amp; news</title>
 <meta name="description" content="SMXInsider.au: the 2027 Supercross, Pro Motocross and SMX Playoffs schedule in Australian time, track maps, ladders, 2027 teams, signings and news.">
 <meta name="theme-color" content="#0A1A2F">
-<script>(function(){var d=document.documentElement,q=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):{matches:false},K='insider-theme',D='dark';
-function pick(){var v;try{v=localStorage.getItem(K)}catch(e){}return v==='light'||v==='dark'||v==='auto'?v:D}
-function show(p){var l=p==='light'||(p==='auto'&&q.matches);d.setAttribute('data-theme-pick',p);d.setAttribute('data-theme',l?'light':'dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=l?'#EDF1F6':'#0A1A2F'}
-var now=pick();show(now);
-var again=function(){if(now==='auto')show(now)};q.addEventListener?q.addEventListener('change',again):q.addListener&&q.addListener(again);
-document.addEventListener('DOMContentLoaded',function(){var s=document.getElementById('site-theme-select');if(!s)return;s.value=now;s.addEventListener('change',function(){now=s.value;try{localStorage.setItem(K,now)}catch(e){}show(now)})});
-})();</script>
 <meta property="og:title" content="SMXInsider.au">
 <meta property="og:description" content="SuperMotocross 2027 for Australian fans: schedule in your time, track maps, teams, signings and news.">
 <meta property="og:url" content="https://smxinsider.au/">
@@ -27,7 +20,6 @@ document.addEventListener('DOMContentLoaded',function(){var s=document.getElemen
 <link rel="stylesheet" href="style.css?v=5d7037eb4d">
 <script src="d3.min.js?v=f2094bbf61"></script>
 <script src="dash-shim.js?v=1b6f336c54" data-base="data/"></script>
-<link rel="stylesheet" href="theme.css?v=86c00b6778">
 </head>
 <body>
 <div id="dash-root">
@@ -46,8 +38,7 @@ document.addEventListener('DOMContentLoaded',function(){var s=document.getElemen
       <div class="smx-upd">Last updated <b data-draw="last-updated" data-source="last_updated">—</b></div>
     </div>
     <button type="button" class="smx-reset" id="smx-reset" title="Clear filters and go back to the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
-  <div class="site-theme"><label for="site-theme-select" class="site-theme-lbl"><svg class="th-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg><svg class="th-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"></path></svg><svg class="th-auto" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6"></rect><path d="M10.6 18.2h2.8"></path></svg><span class="site-theme-sr">Light or dark</span></label><select id="site-theme-select" class="site-theme-select" aria-label="Light or dark mode"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Match phone</option></select></div>
-</header>
+  </header>
 
   <div class="smx-pane" id="home" role="tabpanel" aria-labelledby="nav-home">
     <div class="smx-home-top">
