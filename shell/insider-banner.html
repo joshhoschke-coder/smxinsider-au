@@ -12,12 +12,13 @@
  </div>
 </section>
 
-<!-- "Spotted a mistake?" link and pop-up: messages go to the Insider.au feedback inbox (Cloudflare Worker) -->
-<p class="ifb-link"><button type="button" id="ifb-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>Spotted a mistake? Let me know</button></p>
+<!-- "Spotted a mistake or got feedback?" link and pop-up: messages go to the Insider.au feedback inbox (Cloudflare Worker) -->
+<p class="ifb-link"><button type="button" id="ifb-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>Spotted a mistake or got feedback? Let me know</button></p>
 <dialog class="ifb" id="ifb" aria-labelledby="ifb-h"><form class="ifb-box" id="ifb-form" novalidate>
- <div class="ifb-head"><h2 id="ifb-h">Spotted a mistake?</h2><button type="button" class="ifb-x" id="ifb-x" aria-label="Close">×</button></div>
- <p class="ifb-sub">If a score, time, squad or anything else looks wrong, or something isn't working, let me know and I'll fix it.</p>
- <label class="ifb-l" for="ifb-msg">What's wrong?</label>
+ <div class="ifb-head"><h2 id="ifb-h">Spotted a mistake or got feedback?</h2><button type="button" class="ifb-x" id="ifb-x" aria-label="Close">×</button></div>
+ <p class="ifb-sub">If a score, time, squad or anything else looks wrong, or something isn't working, let me know and I'll fix it. Ideas and feedback about the site are welcome too.</p>
+ <div><label class="ifb-l" for="ifb-name">Your name <small>(required)</small></label><input id="ifb-name" type="text" maxlength="80" autocomplete="name" required></div>
+ <label class="ifb-l" for="ifb-msg">Your message</label>
  <textarea id="ifb-msg" rows="4" maxlength="1500" required></textarea>
  <div class="ifb-row">
   <div><label class="ifb-l" for="ifb-page">Which page?</label><select id="ifb-page"></select></div>
@@ -49,20 +50,21 @@
 </style>
 <script>
 (()=>{const dlg=document.getElementById("ifb"),open=document.getElementById("ifb-open");if(!dlg||!open)return;
- const $=id=>document.getElementById(id),msg=$("ifb-msg"),pg=$("ifb-page"),from=$("ifb-from"),note=$("ifb-note"),send=$("ifb-send"),hp=$("ifb-hp");
+ const $=id=>document.getElementById(id),nm=$("ifb-name"),msg=$("ifb-msg"),pg=$("ifb-page"),from=$("ifb-from"),note=$("ifb-note"),send=$("ifb-send"),hp=$("ifb-hp");
  const NOTE=note.textContent,SITE=location.hostname.replace(/^www\./,"")||"insider";
  const labels=()=>{const seen=new Set(),out=[];for(const a of document.querySelectorAll("nav a, nav button")){if(a.closest(".ins,.ifb"))continue;const t=(a.textContent||"").replace(/\s+/g," ").trim();if(t&&t.length<30&&!seen.has(t)){seen.add(t);out.push(t)}}return out};
  const fill=()=>{const L=labels(),cur=document.querySelector('nav [aria-current="page"], nav .active, [role=tab][aria-selected="true"]');pg.innerHTML=[...L,"Somewhere else"].map(t=>`<option>${t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}</option>`).join("");
   const c=cur&&(cur.textContent||"").replace(/\s+/g," ").trim();if(c&&L.includes(c))pg.value=c};
- open.addEventListener("click",()=>{fill();if(!dlg.open){dlg.showModal();setTimeout(()=>msg.focus(),40)}});
+ open.addEventListener("click",()=>{fill();if(!dlg.open){dlg.showModal();setTimeout(()=>nm.focus(),40)}});
  const close=()=>{if(dlg.open)dlg.close()};$("ifb-x").addEventListener("click",close);dlg.addEventListener("click",e=>{if(e.target===dlg)close()});dlg.addEventListener("close",()=>open.focus());
- const mailto=t=>`mailto:leagueinsiderau@gmail.com?subject=${encodeURIComponent(SITE+": issue on the "+pg.value+" page")}&body=${encodeURIComponent(t+"\n\nPage: "+pg.value)}`;
+ const mailto=t=>`mailto:leagueinsiderau@gmail.com?subject=${encodeURIComponent(SITE+": feedback on the "+pg.value+" page")}&body=${encodeURIComponent(t+"\n\nName: "+nm.value.trim()+"\nPage: "+pg.value)}`;
  $("ifb-form").addEventListener("submit",async e=>{e.preventDefault();const t=msg.value.trim();
-  if(t.length<3){note.className="ifb-note err";note.textContent="Write what's wrong first.";msg.focus();return}
+  if(!nm.value.trim()){note.className="ifb-note err";note.textContent="Add your name first.";nm.focus();return}
+  if(t.length<3){note.className="ifb-note err";note.textContent="Write your message first.";msg.focus();return}
   send.disabled=true;note.className="ifb-note";note.textContent="Sending…";
-  try{const r=await fetch("https://cricketinsider-feedback.insiderau.workers.dev/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:t,page:pg.value,email:from.value.trim(),website:hp.value,site:SITE})});
+  try{const r=await fetch("https://cricketinsider-feedback.insiderau.workers.dev/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:t,name:nm.value.trim(),page:pg.value,email:from.value.trim(),website:hp.value,site:SITE})});
    const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||"failed");
-   note.className="ifb-note ok";note.textContent="Thanks! Your message has been sent. I'll look into it.";msg.value="";from.value="";setTimeout(()=>{close();note.className="ifb-note";note.textContent=NOTE},2500)}
+   note.className="ifb-note ok";note.textContent="Thanks! Your message has been sent. I'll look into it.";msg.value="";nm.value="";from.value="";setTimeout(()=>{close();note.className="ifb-note";note.textContent=NOTE},2500)}
   catch(err){note.className="ifb-note err";note.innerHTML=`Couldn't send right now. <a href="${mailto(t)}">Email it instead</a>.`}
   finally{send.disabled=false}});
 })();
