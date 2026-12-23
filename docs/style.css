@@ -1067,3 +1067,10 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 @media (max-width: 1023px) {
   .smx::before { background-position: top left, top right, right 0 top 150px, right -90px top 380px, center; background-size: 100% 6px, 150px 150px, 220px 242px, 520px auto, 100% 100%; }
 }
+
+/* season calendar: no colour shading on the rows, the coloured tags stay */
+.smx tr[class*="conf-"] td, .smx tr[class*="conf-"]:hover td { background: none; }
+.smx tr.is-next[class*="conf-"] td { background: var(--smx-accent-soft); }
+.smx-rlist tbody tr[class*="conf-"], .smx-cal2 tbody tr[class*="conf-"] { background: none; }
+.smx-rlist tbody tr.is-next[class*="conf-"], .smx-cal2 tbody tr.is-next[class*="conf-"] { background: var(--smx-accent-soft); }
+.smx tr[class*="conf-"] td:first-child, .smx-rlist tbody tr[class*="conf-"], .smx-cal2 tbody tr[class*="conf-"] { box-shadow: none; }
