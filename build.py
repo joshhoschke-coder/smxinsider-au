@@ -20,6 +20,26 @@ def unblob(t):
     # starting with _ is skipped by GitHub Pages unless .nojekyll survives the upload)
     return t.replace('\\/_blob\\/', '\\/blob\\/').replace('/_blob/', '/blob/')
 
+def shell_file(n):
+    return open(os.path.join(ROOT, 'shell', n), encoding='utf-8').read()
+
+def add_theme(page, css):
+    """the Light / Dark / Match phone picker (shell/theme.*): the picker goes first in the header's
+    right-hand controls, its script runs before anything is drawn, and the light colours are made from css"""
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, 'shell')); sys.dont_write_bytecode = True
+    import theme
+    k = page.find('<div class="site-lang'); k = k if k >= 0 else page.find('</header>')
+    if k >= 0:
+        page = page[:k] + shell_file('theme.html').strip() + '\n' + page[k:]
+    page = re.sub(r'(<meta name="theme-color"[^>]*>)', lambda m: m.group(1) + '\n<script>' + shell_file('theme-head.js').strip() + '</script>', page, count=1)
+    own = shell_file('theme.css')
+    open(os.path.join(OUT, 'theme.css'), 'w', encoding='utf-8').write(own + theme.light(css + own, shell_file('theme-light.css')))
+    # every light rule starts with html[data-theme="light"], so it wins over the dark one wherever it loads
+    v = hashlib.sha256(open(os.path.join(OUT, 'theme.css'), 'rb').read()).hexdigest()[:10]
+    k = page.find('</head>')
+    return page[:k] + f'<link rel="stylesheet" href="theme.css?v={v}">\n' + page[k:]
+
 def main():
     if os.path.isdir(OUT):
         for n in os.listdir(OUT):
@@ -116,6 +136,8 @@ def main():
     tag = open(os.path.join(ROOT, 'shell', 'analytics.html'), encoding='utf-8').read().strip()
     k = page.rfind('</body>')
     page = page[:k] + tag + '\n' + page[k:]
+    names = ('site.css', 'insider-banner.css', 'style.css')
+    page = add_theme(page, '\n'.join(open(os.path.join(OUT, n), encoding='utf-8').read() for n in names) + '\n'.join(re.findall(r'<style[^>]*>(.*?)</style>', page, flags=re.S)))
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page)
     open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><title>SMXInsider.au</title><a href="/">SMXInsider.au</a>\n')
     open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nAllow: /\n')

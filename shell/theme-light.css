@@ -1,0 +1,8 @@
+html[data-theme="light"] :is(.nrl-au, .smx-au, .ins-au, header .pill) { background: #0A1A2F !important; color: #FFFFFF !important; }
+html[data-theme="light"] svg:not(.ins-shield):not([viewBox="0 0 132 156"]) :is([fill="#F4F6F8"], text[fill="#FFFFFF"]) { fill: #0A1A2F; }
+/* LeagueInsider.au: form letters, podium blocks, and dates on club-tinted rows */
+html[data-theme="light"] .s26-pill:is(.is-w, .is-l) { color: #FFFFFF; }
+html[data-theme="light"] .s26-pod-block { background: linear-gradient(180deg, var(--club), color-mix(in srgb, var(--club) 45%, #0A1A2F)); color: #FFFFFF; }
+html[data-theme="light"] .nrl-move.has-team .nrl-move-d { color: #5C4300; }
+/* SMXInsider.au: last season's series colours, darker as text */
+html[data-theme="light"] .smx-lr-rd, html[data-theme="light"] .smx-lr-tag:not(.is-div) { color: color-mix(in srgb, var(--lr) 42%, #0A1A2F); }

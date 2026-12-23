@@ -1,0 +1,23 @@
+/* ---------- light / dark / match phone ---------- */
+.site-theme { position: relative; display: flex; align-items: center; gap: 6px; margin-left: 14px; padding: 0 4px 0 10px; min-height: 36px; box-sizing: border-box; border: 1px solid #24406A; border-radius: 999px; background: rgba(255,255,255,0.04); color: #F4F6F8; flex: none; }
+.site-theme:focus-within { border-color: #F5B800; }
+.site-theme + .site-lang { margin-left: 0; }
+.site-theme-lbl { display: flex; align-items: center; }
+.site-theme-lbl svg { display: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html[data-theme-pick="light"] .th-light, html[data-theme-pick="dark"] .th-dark, html[data-theme-pick="auto"] .th-auto { display: block; }
+.site-theme-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.site-theme-select { appearance: none; -webkit-appearance: none; font: inherit; font-size: 13px; font-weight: 600; color: inherit; background: transparent; border: 0; padding: 8px 22px 8px 2px; cursor: pointer; outline: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: right 10px top 55%, right 5px top 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+.site-theme-select option { color: #0A1A2F; background: #FFFFFF; }
+@media (max-width: 600px) {
+  .site-theme { order: 2; margin-left: auto; width: 36px; min-width: 36px; padding: 0; justify-content: center; }
+  .site-theme-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; padding: 0; font-size: 16px; }
+  .site-theme + .site-lang { min-width: 36px; width: 36px; padding: 0; }
+  .site-theme + .site-lang .site-lang-code { display: none; }
+}
+.smx-bar .site-theme { margin-left: auto; }
+/* smaller phones: keep the logo and both buttons on one line */
+@media (max-width: 389px) {
+  .nrl-bar h1, header.bar h1 { font-size: 18px !important; }
+  .site-theme, .site-theme + .site-lang { width: 34px; min-width: 34px; min-height: 34px; }
+  .site-theme + .site-lang { margin-left: -4px; }
+}
