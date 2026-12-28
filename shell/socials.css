@@ -1,0 +1,7 @@
+/* Instagram logo link in the header */
+.site-soc { flex: none; display: flex; align-items: center; }
+.site-soc-ico { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(16,36,63,.85); color: #F5B800; }
+.site-soc-ico:hover { border-color: #F5B800; }
+.site-soc-ico:focus-visible { outline: 2px solid #F5B800; outline-offset: 2px; }
+.site-soc-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.smx-bar > .site-soc { margin-left: auto; }
