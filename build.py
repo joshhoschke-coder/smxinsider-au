@@ -68,7 +68,10 @@ def main():
     banner = open(os.path.join(SHELL, 'insider-banner.html'), encoding='utf-8').read()
     # the banner and footer go inside the page column, just above the menu,
     # so the phone menu stays pinned at the bottom of the screen over them
-    foot = '<footer class="site-foot">SMXInsider.au is an independent fan site and isn\'t affiliated with SuperMotocross, Feld Motor Sports, MX Sports or the teams. Follow <a href="https://www.instagram.com/smxinsider.au/">@smxinsider.au</a>.</footer>'
+    # "Last updated" moves from the header to the footer
+    body, n = re.subn(r'\s*<div class="smx-upd">Last updated (<b data-draw="last-updated"[^>]*>.*?</b>)</div>', '', body, count=1, flags=re.S)
+    assert n == 1, 'header Last updated not found'
+    foot = '<footer class="site-foot"><span class="site-upd"><span class="lbl">Last updated</span> <b data-draw="last-updated" data-source="last_updated">—</b></span>SMXInsider.au is an independent fan site and isn\'t affiliated with SuperMotocross, Feld Motor Sports, MX Sports or the teams. Follow <a href="https://www.instagram.com/smxinsider.au/">@smxinsider.au</a>.</footer>'
     # the Instagram logo link, at the end of the header
     soc = open(os.path.join(SHELL, 'socials.html'), encoding='utf-8').read().strip()
     k = body.find('</header>')
