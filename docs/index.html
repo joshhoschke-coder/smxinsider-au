@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="site.css?v=bf7d701f62">
 <link rel="stylesheet" href="insider-banner.css?v=1255989a91">
 <link rel="stylesheet" href="socials.css?v=ca11da4b4f">
-<link rel="stylesheet" href="style.css?v=f7951ae831">
+<link rel="stylesheet" href="style.css?v=5b82927303">
 <script src="d3.min.js?v=f2094bbf61"></script>
 <script src="dash-shim.js?v=1b6f336c54" data-base="data/"></script>
 </head>
@@ -549,10 +549,26 @@
 <div data-draw="records-out" data-source="teams riders rider_profiles"></div>
 </section>
 </div>
+<div class="smx-pane" id="guess" role="tabpanel" aria-labelledby="nav-more" hidden>
+<button type="button" class="smx-back" data-go="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>More</button>
+<section class="smx-box" id="gr">
+<h2>Guess the rider</h2>
+<p class="sub">A new mystery rider every day at midnight, Sydney time. You get 8 guesses. Each guess shows how close you are on team, class, where he’s from and his 2026 podiums and wins.</p>
+<div class="gp-form"><label class="gp-in"><input type="search" id="gr-q" list="gr-names" placeholder="Type a rider’s name" aria-label="Your guess" autocomplete="off" spellcheck="false" aria-describedby="gr-err"></label><button type="button" class="pk-share" id="gr-go">Guess</button><datalist id="gr-names" data-draw="gr-names" data-source="teams riders"></datalist></div>
+<p class="gp-err" id="gr-err" aria-live="polite"></p>
+<div class="gp-board" data-draw="gr-board" data-source="teams riders rider_profiles" aria-live="polite"></div>
+<div class="gp-key"><span><i class="is-g"></i>Match</span><span><i class="is-y"></i>Close: same bike brand, or within 2 podiums or wins</span><span>↑ ↓ The answer is higher or lower</span></div>
+</section>
+</div>
 <div class="smx-pane" id="more" role="tabpanel" aria-labelledby="nav-more" hidden>
 <section class="smx-box" id="more-menu">
 <h2>More</h2>
 <div class="smx-mgrid">
+<button type="button" class="smx-mlink" data-go="guess">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.5"/></svg>
+<span class="ml-txt"><b>Guess the rider</b><span>A new mystery rider every day. Eight guesses, with clues as you go.</span></span>
+<i aria-hidden="true">›</i>
+</button>
 <button type="button" class="smx-mlink" data-go="compare">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M14 20v-7M20 20V8"/></svg>
 <span class="ml-txt"><b>Compare riders</b><span>Two riders side by side: 2026 wins, podiums, championship finishes and last 5 races.</span></span>
@@ -779,7 +795,7 @@
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
 <span>Info</span>
 </button>
-<button type="button" class="smx-nav" role="tab" id="nav-compare" data-tab="compare" aria-selected="false" hidden><span>compare</span></button><button type="button" class="smx-nav" role="tab" id="nav-tracks" data-tab="tracks" aria-selected="false" hidden><span>tracks</span></button><button type="button" class="smx-nav" role="tab" id="nav-brands" data-tab="brands" aria-selected="false" hidden><span>brands</span></button><button type="button" class="smx-nav" role="tab" id="nav-picks" data-tab="picks" aria-selected="false" hidden><span>picks</span></button><button type="button" class="smx-nav" role="tab" id="nav-tcompare" data-tab="tcompare" aria-selected="false" hidden><span>tcompare</span></button><button type="button" class="smx-nav" role="tab" id="nav-rankings" data-tab="rankings" aria-selected="false" hidden><span>rankings</span></button><button type="button" class="smx-nav" role="tab" id="nav-calc" data-tab="calc" aria-selected="false" hidden><span>calc</span></button><button type="button" class="smx-nav" role="tab" id="nav-records" data-tab="records" aria-selected="false" hidden><span>records</span></button>
+<button type="button" class="smx-nav" role="tab" id="nav-compare" data-tab="compare" aria-selected="false" hidden><span>compare</span></button><button type="button" class="smx-nav" role="tab" id="nav-tracks" data-tab="tracks" aria-selected="false" hidden><span>tracks</span></button><button type="button" class="smx-nav" role="tab" id="nav-brands" data-tab="brands" aria-selected="false" hidden><span>brands</span></button><button type="button" class="smx-nav" role="tab" id="nav-picks" data-tab="picks" aria-selected="false" hidden><span>picks</span></button><button type="button" class="smx-nav" role="tab" id="nav-tcompare" data-tab="tcompare" aria-selected="false" hidden><span>tcompare</span></button><button type="button" class="smx-nav" role="tab" id="nav-rankings" data-tab="rankings" aria-selected="false" hidden><span>rankings</span></button><button type="button" class="smx-nav" role="tab" id="nav-calc" data-tab="calc" aria-selected="false" hidden><span>calc</span></button><button type="button" class="smx-nav" role="tab" id="nav-records" data-tab="records" aria-selected="false" hidden><span>records</span></button><button type="button" class="smx-nav" role="tab" id="nav-guess" data-tab="guess" aria-selected="false" hidden><span>guess</span></button>
 <button type="button" class="smx-nav" role="tab" id="nav-more" data-tab="more" aria-selected="false">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
 <span>More</span>
@@ -851,7 +867,7 @@ document.querySelectorAll('.smx-nav').forEach((btn) => {
 btn.addEventListener('click', () => {
 const tab = btn.dataset.tab;
 document.querySelectorAll('.smx-pane').forEach((p) => { p.hidden = p.id !== tab; });
-const inMore = ['more', 'last', 'format', 'compare', 'tracks', 'brands', 'picks', 'tcompare', 'rankings', 'calc', 'records'].includes(tab);
+const inMore = ['more', 'last', 'format', 'compare', 'tracks', 'brands', 'picks', 'tcompare', 'rankings', 'calc', 'records', 'guess'].includes(tab);
 document.querySelectorAll('.smx-nav').forEach((b) => b.setAttribute('aria-selected', (b === btn || (inMore && b.id === 'nav-more')) ? 'true' : 'false'));
 dash.setLink(tab);
 });
@@ -3072,7 +3088,7 @@ document.addEventListener('cancel', function (e) { var d = e.target; if (d && d.
 })();
 })();</script>
 <script src="more.js?v=9ae58a5a2c"></script>
-<script src="more2.js?v=12df125f7e"></script>
+<script src="more2.js?v=fb5447ca57"></script>
 
 </div>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9d67c3f35c604fb88806b0571bb1052e"}'></script><!-- End Cloudflare Web Analytics -->

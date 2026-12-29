@@ -373,4 +373,113 @@ y.append(yg);
 root.append(el('p', 'sub rc-src', 'All-time and active-rider win counts: Vurbmoto’s all-time Supercross wins list (November 2026) and team and series announcements. 2026 season records are worked out from each round’s overall results.'));
 });
 })();
+
+/* ---------- Guess the rider: a daily mystery rider from the 2027 teams ---------- */
+(() => {
+const q = document.getElementById('gr-q'), go = document.getElementById('gr-go'), err = document.getElementById('gr-err');
+if (!q || !go) return;
+const KEY = 'smxinsider-guess', MAX = 8, START = Date.UTC(2026, 11, 29);
+const FOREIGN = ['Australia', 'Denmark', 'England', 'France', 'Japan', 'New Zealand', 'Norway', 'Spain', 'Switzerland', 'Venezuela', 'Germany', 'Belgium', 'Netherlands', 'Italy', 'Canada', 'Brazil', 'South Africa'];
+const country = (home) => { const h = String(home || ''); const born = h.match(/born in ([A-Za-z ]+)/); if (born) return born[1].trim(); const last = h.split(',').pop().trim(); if (!last) return ''; return FOREIGN.includes(last) ? last : 'USA'; };
+const FROM = { 'Lucas Coenen': 'Belgium', 'Sacha Coenen': 'Belgium', 'Jeremy Seewer': 'Switzerland', 'Dean Wilson': 'Scotland', 'Brodie Connolly': 'Australia', 'Benjamin Garib': 'Chile', 'Enzo Temmerman': 'France' };
+['Nick Romano', 'Deacon Denno', 'RJ Hampshire', 'Gage Linville', 'Ryder Malinoski', 'Evan Ferry', 'Jack Chambers', 'Hamden Hudson', 'Luke Fauser', 'Trevor Colip', 'CJ Benard', 'Leum Oehlhof', 'Jaxen Driskell', 'Leo Tucker', 'Jalek Swoll', 'Mitchell Oldenburg'].forEach((n) => { FROM[n] = 'USA'; });
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const gameNo = (day) => Math.round((Date.parse(day + 'T00:00:00Z') - START) / 86400000) + 1;
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { st = {}; }
+st.stats = st.stats || { played: 0, won: 0, streak: 0, best: 0 };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage blocked: this visit only */ } };
+const fresh = () => { const d = today(); if (st.day !== d) { st.day = d; st.guesses = []; st.done = ''; save(); } };
+fresh();
+let cache = null, cacheKey = '';
+const pool = () => {
+const rows = teamRows().filter((r) => r.rider && (r.cls === '450' || r.cls === '250'));
+if (!rows.length || !window.SMX.profileOf) return null;
+const k = rows.length + ':' + (MX.ok('riders') || []).length;
+if (cache && cacheKey === k) return cache;
+const seen = new Set(); const all = [];
+rows.forEach((r) => {
+if (seen.has(r.rider)) return; seen.add(r.rider);
+const p = window.SMX.profileOf(r.rider);
+const age = p && (p.age_2027 || (p.born_year ? 2027 - p.born_year : null));
+const b2 = both(r.rider);
+all.push({ name: r.rider, team: r.team, mfr: r.manufacturer, cls: r.cls, age: age ? +age : null, from: p && p.hometown ? country(p.hometown) : (FROM[r.rider] || ''), home: p && p.hometown ? p.hometown.replace(/\s*\(.*\)/, '') : '', wins: b2.w, pods: b2.p, t10: b2.t });
+});
+all.sort((a, b) => a.name.localeCompare(b.name));
+cache = { all, byName: new Map(all.map((p) => [p.name.toLowerCase(), p])), answers: all.filter((p) => p.from && p.t10 >= 3) };
+cacheKey = k; return cache;
+};
+const answer = (P) => { let h = 2166136261; const s = 'smx-guess-' + st.day; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return P.answers[h % P.answers.length]; };
+const score = (g, a) => {
+const num = (x, y, near) => (x == null || y == null ? ['n', ''] : x === y ? ['g', ''] : [Math.abs(x - y) <= near ? 'y' : 'n', y > x ? '↑' : '↓']);
+return [[g.team === a.team ? 'g' : g.mfr && g.mfr === a.mfr ? 'y' : 'n', ''], [g.cls === a.cls ? 'g' : 'n', ''], [g.from && g.from === a.from ? 'g' : 'n', ''], num(g.pods, a.pods, 2), num(g.wins, a.wins, 2)];
+};
+const GT = { 'Monster Energy Kawasaki': 'Kawasaki', 'Monster Energy Yamaha Star Racing': 'Star Yamaha', 'Honda HRC Progressive': 'Honda HRC', 'Suzuki / Pipes Motorsports Group': 'Suzuki', 'Dirt Legal DBDRacing WMR KTM': 'DBD KTM', 'AEO Powersports Husqvarna': 'AEO Husky', 'Toyota Redlands BarX Husqvarna': 'BarX Husky', 'Phoenix Racing Honda': 'Phoenix Honda', 'Team Tedder Husqvarna': 'Tedder Husky', 'Partzilla ROKiT PRMX Yamaha': 'PRMX Yamaha', 'RWR ClubMX Yamaha': 'ClubMX', 'Liqui Moly Beta Racing': 'Beta', '5.11 Triumph Factory Racing': 'Triumph', 'Monster Energy Pro Circuit Kawasaki': 'Pro Circuit', 'Red Bull KTM Factory Racing': 'Red Bull KTM', 'Troy Lee Designs Red Bull Ducati Factory Racing': 'Ducati' };
+const gTeam = (t) => GT[t] || shortTeam(t);
+const guess = () => {
+const P = pool(); if (!P || st.done) return;
+const v = q.value.trim(), p = P.byName.get(v.toLowerCase());
+if (!v) { err.textContent = 'Type a rider first.'; return; }
+if (!p) { err.textContent = 'Pick a rider from the list: they need to be on a 2027 team.'; return; }
+if (st.guesses.includes(p.name)) { err.textContent = 'You’ve already guessed ' + p.name + '.'; return; }
+err.textContent = ''; st.guesses.push(p.name);
+const a = answer(P);
+if (p.name === a.name || st.guesses.length >= MAX) {
+st.done = p.name === a.name ? 'won' : 'lost'; st.stats.played++;
+if (st.done === 'won') { st.stats.won++; st.stats.streak = st.stats.last === gameNo(st.day) - 1 ? st.stats.streak + 1 : 1; st.stats.best = Math.max(st.stats.best, st.stats.streak); } else st.stats.streak = 0;
+st.stats.last = gameNo(st.day);
+}
+save(); q.value = ''; dash.draw('gr-board');
+};
+go.addEventListener('click', guess);
+q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); guess(); } });
+q.addEventListener('input', () => { err.textContent = ''; });
+dash.draw('gr-names', (dl) => { dl.replaceChildren(); const P = pool(); if (!P) return; P.all.forEach((p) => { const o = new Option(p.name, p.name); o.label = shortTeam(p.team) + ' · ' + p.cls; dl.append(o); }); });
+dash.draw('gr-board', (root) => {
+fresh(); root.replaceChildren();
+const P = pool();
+if (!P || !P.answers.length) { root.append(el('p', 'sub', 'Loading the 2027 riders…')); return; }
+const a = answer(P), n = st.guesses.length;
+q.disabled = go.disabled = !!st.done;
+const top = el('div', 'gp-top'); const myst = el('div', 'gp-myst');
+const face = el('div', 'gp-face', st.done ? '' : '?');
+if (st.done) { const m = window.SMX.mfr[a.mfr]; face.style.background = m ? m[1] : '#24406A'; face.style.color = m ? m[2] : '#fff'; face.textContent = a.name.split(' ').map((w) => w[0]).join('').slice(0, 2); }
+const txt = el('div', 'gp-myst-txt');
+txt.append(el('b', null, st.done ? a.name : 'Today’s mystery rider'));
+if (st.done) { const s = el('span'); if (a.mfr && window.SMX.mfr[a.mfr]) s.append(window.SMX.badge(a.mfr)); s.append(' ' + shortTeam(a.team) + ' · ' + a.cls + ' · ' + a.from + ' · 2026: ' + a.wins + (a.wins === 1 ? ' win, ' : ' wins, ') + a.pods + (a.pods === 1 ? ' podium' : ' podiums')); txt.append(s); }
+else txt.append(el('span', null, n >= 5 ? (a.home ? 'Clue: from ' + a.home + '.' : 'Clue: his 2026 top-10 finishes: ' + a.t10 + '.') : 'Clue unlocks after guess 5.'));
+myst.append(face, txt);
+const cnt = el('div', 'gp-count'); cnt.append(el('span', null, '#' + gameNo(st.day)), el('b', null, st.done ? (st.done === 'won' ? 'Got it in ' + n : 'Out of guesses') : 'Guess ' + Math.min(n + 1, MAX) + ' of ' + MAX));
+top.append(myst, cnt); root.append(top);
+if (st.done) {
+const res = el('div', 'gp-result ' + (st.done === 'won' ? 'is-won' : 'is-lost'));
+res.append(el('b', null, st.done === 'won' ? 'Nice one! You got ' + a.name + ' in ' + n + (n === 1 ? ' guess.' : ' guesses.') : 'Unlucky. It was ' + a.name + '.'));
+res.append(el('span', null, 'Played ' + st.stats.played + ' · Won ' + st.stats.won + ' · Streak ' + st.stats.streak + ' · Best ' + st.stats.best + '. A new rider at midnight, Sydney time.'));
+const sh = el('button', 'pk-share', 'Share result'); sh.type = 'button';
+const note = el('span', 'gp-copied'); note.setAttribute('aria-live', 'polite');
+sh.addEventListener('click', () => {
+const grid = st.guesses.map((g) => score(P.byName.get(g.toLowerCase()), a).map(([c]) => (c === 'g' ? '🟩' : c === 'y' ? '🟨' : '⬛')).join('')).join('\n');
+const t = 'SMXInsider.au Guess the rider #' + gameNo(st.day) + ' ' + (st.done === 'won' ? n : 'X') + '/' + MAX + '\n' + grid + '\nsmxinsider.au';
+if (navigator.share) navigator.share({ text: t }).catch(() => {});
+else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { note.textContent = 'Copied. Paste it anywhere.'; }, () => { note.textContent = 'Could not copy here.'; });
+});
+const row = el('div', 'gp-share'); row.append(sh, note); res.append(row); root.append(res);
+}
+if (!n) { root.append(el('p', 'gp-empty', 'Start typing a name above. Every rider on a 2027 team counts as a guess.')); return; }
+const LAB = ['Team', 'Class', 'From', '2026 podiums', '2026 wins'];
+const head = el('div', 'gp-row gp-head'); LAB.forEach((h) => head.append(el('span', null, h))); root.append(head);
+st.guesses.slice().reverse().forEach((name) => {
+const g = P.byName.get(name.toLowerCase()); if (!g) return;
+const sc = score(g, a);
+root.append(el('div', 'gp-name', g.name));
+const row = el('div', 'gp-row');
+[gTeam(g.team), g.cls, g.from || '?', g.pods, g.wins].forEach((v, i) => {
+const c = el('div', 'gp-c is-' + sc[i][0]); c.append(el('span', null, String(v))); if (sc[i][1]) c.append(el('i', null, sc[i][1]));
+c.setAttribute('aria-label', LAB[i] + ' ' + v + ': ' + (sc[i][0] === 'g' ? 'match' : sc[i][0] === 'y' ? 'close' : 'no match') + (sc[i][1] === '↑' ? ', answer is higher' : sc[i][1] === '↓' ? ', answer is lower' : ''));
+row.append(c);
+});
+root.append(row);
+});
+});
+})();
 })();
