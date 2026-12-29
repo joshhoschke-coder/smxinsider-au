@@ -175,7 +175,7 @@
   .smx-rlist td:nth-child(3) { grid-row: 2; grid-column: 2; font-size: 13px; }
   .smx-rlist td:nth-child(4) { grid-row: 3; grid-column: 2; font-size: 13px; }
   .smx-rlist td:nth-child(3)::before, .smx-rlist td:nth-child(4)::before { display: inline-block; width: 5em; color: var(--smx-muted); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
-  .smx-rlist td:nth-child(3)::before { content: "Sydney"; }
+  .smx-rlist td:nth-child(3)::before { content: attr(data-l); }
   .smx-rlist td:nth-child(4)::before { content: "You"; }
   .smx-rlist td:nth-child(5) { grid-row: 4; grid-column: 2; font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .smx-rlist td:nth-child(6) { grid-row: 5; grid-column: 2 / span 2; font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -654,15 +654,15 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 .smx-pw-r i.c250 { color: var(--smx-mx); }
 .smx-pw-f { color: var(--smx-muted); font-size: 11.5px; }
 
-/* race calendar on phones: compact cards, your time only */
+/* race calendar on phones: compact cards, chosen city time only */
 @media (max-width: 760px) {
   .smx-rlist tbody tr:not(.smx-maprow) { grid-template-columns: auto auto 1fr auto; column-gap: 8px; row-gap: 5px; padding: 10px 8px 10px 12px; }
   .smx-rlist td:nth-child(1) { grid-row: 1 / span 3; font-size: 18px; min-width: 1.4em; }
   .smx-rlist td:nth-child(2) { grid-row: 1; grid-column: 2 / span 2; }
   .smx-rlist td:nth-child(2) > b { font-size: 15px; }
-  .smx-rlist td:nth-child(3) { display: none !important; }
-  .smx-rlist td:nth-child(4) { grid-row: 2; grid-column: 2 / span 2; font-size: 13px; }
-  .smx-rlist td:nth-child(4)::before { content: none; }
+  .smx-rlist td:nth-child(4) { display: none !important; }
+  .smx-rlist td:nth-child(3) { grid-row: 2; grid-column: 2 / span 2; font-size: 13px; }
+  .smx-rlist td:nth-child(3)::before { content: none; }
   .smx-rlist td:nth-child(5) { grid-row: 3; grid-column: 2; font-size: 11.5px; white-space: nowrap; }
   .smx-rlist td:nth-child(6) { grid-row: 3; grid-column: 3; font-size: 11px; gap: 4px; }
   .smx-rlist td:nth-child(6).muted { display: none; }
@@ -919,7 +919,7 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
   .smx-cal2 td:nth-child(3) { grid-row: 2; grid-column: 2; font-size: 13px; }
   .smx-cal2 td:nth-child(4) { grid-row: 3; grid-column: 2; font-size: 13px; }
   .smx-cal2 td:nth-child(3)::before, .smx-cal2 td:nth-child(4)::before { display: inline-block; width: 5em; color: var(--smx-muted); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
-  .smx-cal2 td:nth-child(3)::before { content: "Sydney"; }
+  .smx-cal2 td:nth-child(3)::before { content: attr(data-l); }
   .smx-cal2 td:nth-child(4)::before { content: "You"; }
   .smx-cal2 td:nth-child(5) { grid-row: 4; grid-column: 2; font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .smx-cal2 td:nth-child(6) { grid-row: 5; grid-column: 2 / span 2; font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -1095,3 +1095,10 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 .smx-l5-pos b { font-size: 24px; font-weight: 900; font-style: italic; line-height: 1; }
 .smx-l5-pos span { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--smx-muted); }
 .smx-l5-pos.is-win b { color: #F5B800; } .smx-l5-pos.is-pod b { color: #2FBF71; }
+
+/* time zone picker in the header */
+.smx-tzpick { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; font-weight: 700; color: var(--smx-muted); }
+.smx-tzpick select { min-height: 36px; padding: 0 28px 0 10px; border-radius: 10px; border: 1px solid var(--smx-line); background: var(--smx-panel) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20d%3D%22M2%204l4%204%204-4%22%20fill%3D%22none%22%20stroke%3D%22%23F5B800%22%20stroke-width%3D%221.8%22%2F%3E%3C%2Fsvg%3E") no-repeat right 9px center / 12px; color: var(--smx-fg); font: inherit; font-size: 14px; font-weight: 700; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.smx-tzpick select:focus-visible { outline: 2px solid var(--smx-accent, #F5B800); outline-offset: 2px; }
+.smx-tzpick + .smx-reset { margin-left: 8px; }
+@media (max-width: 560px) { .smx-tzpick > span { display: none; } }
