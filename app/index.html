@@ -466,6 +466,65 @@
 <div class="pk-actions" data-draw="picks-sum" data-source="teams"></div>
 </section>
 </div>
+<div class="smx-pane" id="tcompare" role="tabpanel" aria-labelledby="nav-more" hidden>
+<button type="button" class="smx-back" data-go="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>More</button>
+<section class="smx-box" id="tcmp">
+<h2>Compare teams</h2>
+<p class="sub">Pick two teams to see their 2027 line-ups side by side, and what those riders did in 2026.</p>
+<div class="cmp-pick">
+<label class="cmp-field is-a"><span>Team 1</span><input type="search" id="tc-a" list="tc-names" placeholder="Start typing a team" autocomplete="off" spellcheck="false"></label>
+<button type="button" class="cmp-swap" id="tc-swap" aria-label="Swap teams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4"/></svg></button>
+<label class="cmp-field is-b"><span>Team 2</span><input type="search" id="tc-b" list="tc-names" placeholder="Start typing a team" autocomplete="off" spellcheck="false"></label>
+<datalist id="tc-names" data-draw="tc-names" data-source="teams"></datalist>
+</div>
+<div class="cmp-quick tc-quick" role="group" aria-label="Popular match-ups"><span>Try:</span><button type="button" data-a="Monster Energy Yamaha Star Racing" data-b="Red Bull KTM Factory Racing">Star Yamaha v Red Bull KTM</button><button type="button" data-a="Honda HRC Progressive" data-b="Monster Energy Kawasaki">Honda HRC v Kawasaki</button><button type="button" data-a="Monster Energy Pro Circuit Kawasaki" data-b="RWR ClubMX Yamaha">Pro Circuit v ClubMX</button></div>
+<div class="cmp-out" data-draw="tc-out" data-source="teams riders rider_profiles sx450 sx250e sx250w mx450 mx250 s450 s250" aria-live="polite"></div>
+</section>
+</div>
+<div class="smx-pane" id="rankings" role="tabpanel" aria-labelledby="nav-more" hidden>
+<button type="button" class="smx-back" data-go="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>More</button>
+<section class="smx-box" id="rider-rankings">
+<h2>Rider rankings</h2>
+<p class="sub">Every rider ranked on their 2026 results in each class: points from every top-10 overall finish across all 31 rounds (25 for a win, 22 for second, 20 for third and so on, both motos counted outdoors).</p>
+<div class="tg-filter rk-cls" role="group" aria-label="Class"><button type="button" data-c="450" aria-pressed="true">450</button><button type="button" data-c="250" aria-pressed="false">250</button></div>
+<div class="rk-bar-row"><div class="tg-filter rk-sort" role="group" aria-label="Rank by"><button type="button" data-s="pts" aria-pressed="true">Points</button><button type="button" data-s="w" aria-pressed="false">Wins</button><button type="button" data-s="p" aria-pressed="false">Podiums</button><button type="button" data-s="t" aria-pressed="false">Top 10s</button></div>
+<label class="rk-27"><input type="checkbox" id="rk-27" checked> 2027 riders only</label></div>
+<div data-draw="rank-out" data-source="teams riders rider_profiles"></div>
+</section>
+</div>
+<div class="smx-pane" id="calc" role="tabpanel" aria-labelledby="nav-more" hidden>
+<button type="button" class="smx-back" data-go="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>More</button>
+<section class="smx-box" id="champ-calc">
+<h2>Championship calculator</h2>
+<p class="sub">Work out who can still win a title: pick the championship, put in the top two and their points, and see what’s left to race for. Add next-round finishes to play out a what-if.</p>
+<div class="calc-form">
+<label class="pk-field"><span>Championship</span><select id="calc-ch"><option value="sx450">450SX</option><option value="sx250w">250SX West</option><option value="sx250e">250SX East</option><option value="mx450">450 Motocross</option><option value="mx250">250 Motocross</option><option value="s450">450 SMX playoffs</option><option value="s250">250 SMX playoffs</option></select></label>
+<label class="pk-field"><span>Rounds left</span><input type="number" id="calc-left" min="0" max="31" inputmode="numeric"></label>
+<label class="pk-field is-a"><span>Rider 1</span><input type="text" id="calc-an" list="cmp-names" autocomplete="off"></label>
+<label class="pk-field is-a"><span>Points</span><input type="number" id="calc-ap" min="0" inputmode="numeric"></label>
+<label class="pk-field is-b"><span>Rider 2</span><input type="text" id="calc-bn" list="cmp-names" autocomplete="off"></label>
+<label class="pk-field is-b"><span>Points</span><input type="number" id="calc-bp" min="0" inputmode="numeric"></label>
+</div>
+<button type="button" class="pk-share calc-fill" id="calc-fill">Fill from the latest standings</button>
+<p class="sub calc-fnote">The latest standings are the 2026 finals until the 2027 season starts.</p>
+<h3 class="calc-h">What if, next round</h3>
+<div class="calc-form calc-what">
+<label class="pk-field is-a"><span>Rider 1 finish</span><select id="calc-s1"></select></label>
+<label class="pk-field is-a calc-m2" hidden><span>Moto 2</span><select id="calc-s2"></select></label>
+<label class="pk-field is-b"><span>Rider 2 finish</span><select id="calc-s3"></select></label>
+<label class="pk-field is-b calc-m2" hidden><span>Moto 2</span><select id="calc-s4"></select></label>
+</div>
+<div class="calc-out" data-draw="calc-out" data-source="schedule sx450 sx250e sx250w mx450 mx250 s450 s250" aria-live="polite"></div>
+</section>
+</div>
+<div class="smx-pane" id="records" role="tabpanel" aria-labelledby="nav-more" hidden>
+<button type="button" class="smx-back" data-go="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>More</button>
+<section class="smx-box" id="records-box">
+<h2>Records &amp; milestones</h2>
+<p class="sub">The all-time lists, the milestones riders are chasing in 2027 and the standout numbers from 2026.</p>
+<div data-draw="records-out" data-source="teams riders rider_profiles"></div>
+</section>
+</div>
 <div class="smx-pane" id="more" role="tabpanel" aria-labelledby="nav-more" hidden>
 <section class="smx-box" id="more-menu">
 <h2>More</h2>
@@ -473,6 +532,26 @@
 <button type="button" class="smx-mlink" data-go="compare">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M14 20v-7M20 20V8"/></svg>
 <span class="ml-txt"><b>Compare riders</b><span>Two riders side by side: 2026 wins, podiums, championship finishes and last 5 races.</span></span>
+<i aria-hidden="true">›</i>
+</button>
+<button type="button" class="smx-mlink" data-go="tcompare">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l5-3 5 3v12M13 21V5l4-2 4 2v16M3 21h18"/></svg>
+<span class="ml-txt"><b>Compare teams</b><span>Two teams’ 2027 line-ups side by side, with what their riders did in 2026.</span></span>
+<i aria-hidden="true">›</i>
+</button>
+<button type="button" class="smx-mlink" data-go="rankings">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V12M12 20V5M18 20v-5"/><path d="M4 20h16"/></svg>
+<span class="ml-txt"><b>Rider rankings</b><span>Every rider ranked on 2026 points, wins, podiums and top 10s.</span></span>
+<i aria-hidden="true">›</i>
+</button>
+<button type="button" class="smx-mlink" data-go="calc">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12v5M8 16h2M12 16h2"/></svg>
+<span class="ml-txt"><b>Championship calculator</b><span>Who can still win the title, and what-ifs for the next round.</span></span>
+<i aria-hidden="true">›</i>
+</button>
+<button type="button" class="smx-mlink" data-go="records">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>
+<span class="ml-txt"><b>Records &amp; milestones</b><span>All-time win lists, 2027 milestones and 2026’s standout numbers.</span></span>
 <i aria-hidden="true">›</i>
 </button>
 <button type="button" class="smx-mlink" data-go="tracks">
@@ -533,7 +612,7 @@
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
 <span>Info</span>
 </button>
-<button type="button" class="smx-nav" role="tab" id="nav-compare" data-tab="compare" aria-selected="false" hidden><span>compare</span></button><button type="button" class="smx-nav" role="tab" id="nav-tracks" data-tab="tracks" aria-selected="false" hidden><span>tracks</span></button><button type="button" class="smx-nav" role="tab" id="nav-brands" data-tab="brands" aria-selected="false" hidden><span>brands</span></button><button type="button" class="smx-nav" role="tab" id="nav-picks" data-tab="picks" aria-selected="false" hidden><span>picks</span></button>
+<button type="button" class="smx-nav" role="tab" id="nav-compare" data-tab="compare" aria-selected="false" hidden><span>compare</span></button><button type="button" class="smx-nav" role="tab" id="nav-tracks" data-tab="tracks" aria-selected="false" hidden><span>tracks</span></button><button type="button" class="smx-nav" role="tab" id="nav-brands" data-tab="brands" aria-selected="false" hidden><span>brands</span></button><button type="button" class="smx-nav" role="tab" id="nav-picks" data-tab="picks" aria-selected="false" hidden><span>picks</span></button><button type="button" class="smx-nav" role="tab" id="nav-tcompare" data-tab="tcompare" aria-selected="false" hidden><span>tcompare</span></button><button type="button" class="smx-nav" role="tab" id="nav-rankings" data-tab="rankings" aria-selected="false" hidden><span>rankings</span></button><button type="button" class="smx-nav" role="tab" id="nav-calc" data-tab="calc" aria-selected="false" hidden><span>calc</span></button><button type="button" class="smx-nav" role="tab" id="nav-records" data-tab="records" aria-selected="false" hidden><span>records</span></button>
 <button type="button" class="smx-nav" role="tab" id="nav-more" data-tab="more" aria-selected="false">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
 <span>More</span>
@@ -605,7 +684,7 @@ document.querySelectorAll('.smx-nav').forEach((btn) => {
 btn.addEventListener('click', () => {
 const tab = btn.dataset.tab;
 document.querySelectorAll('.smx-pane').forEach((p) => { p.hidden = p.id !== tab; });
-const inMore = ['more', 'last', 'format', 'compare', 'tracks', 'brands', 'picks'].includes(tab);
+const inMore = ['more', 'last', 'format', 'compare', 'tracks', 'brands', 'picks', 'tcompare', 'rankings', 'calc', 'records'].includes(tab);
 document.querySelectorAll('.smx-nav').forEach((b) => b.setAttribute('aria-selected', (b === btn || (inMore && b.id === 'nav-more')) ? 'true' : 'false'));
 dash.setLink(tab);
 });
@@ -2826,3 +2905,4 @@ document.addEventListener('cancel', function (e) { var d = e.target; if (d && d.
 })();
 </script>
 <script src="more.js"></script>
+<script src="more2.js"></script>

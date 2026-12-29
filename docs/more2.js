@@ -1,0 +1,379 @@
+(function () {
+/* More pages, part 2: team comparison, rider rankings, championship calculator, records & milestones */
+(() => {
+const MX = window.SMX.more;
+const el = MX.el, ord = MX.ord;
+const norm = (n) => window.SMX.normName(n || '');
+const PTS = (p) => (p === 1 ? 25 : p === 2 ? 22 : p === 3 ? 20 : p === 4 ? 18 : p >= 5 && p <= 21 ? 22 - p : 0);
+const shortTeam = (t) => String(t || '').replace(/^Monster Energy\/?/, '').replace(/ Factory Racing$/, '').replace(/ Racing$/, '').replace(/^\s+/, '').replace(/ Progressive$/, '').replace(/^Troy Lee Designs Red Bull /, 'TLD ');
+const teamRows = () => MX.ok('teams') || [];
+const teamNames = () => Array.from(new Set(teamRows().map((r) => r.team))).filter(Boolean);
+
+/* each rider's 2026 numbers from the 31 rounds of overall results */
+const season = (() => {
+let cache = null;
+return () => {
+if (cache) return cache;
+const m = new Map();
+(window.SMX.last2026 || []).forEach((r) => ['c450', 'c250'].forEach((c) => {
+const top = r[c] && r[c].top; if (!top) return;
+top.forEach((q, i) => {
+const k = norm(q[0]); if (!m.has(k)) m.set(k, { name: q[0], c450: { w: 0, p: 0, t: 0, pts: 0, n: 0 }, c250: { w: 0, p: 0, t: 0, pts: 0, n: 0 } });
+const s = m.get(k)[c]; s.t++; s.n++; if (i < 3) s.p++; if (i === 0) s.w++; s.pts += PTS(i + 1);
+});
+}));
+cache = m; return m;
+};
+})();
+const both = (name) => { const s = season().get(norm(name)); if (!s) return { w: 0, p: 0, t: 0, pts: 0 }; return { w: s.c450.w + s.c250.w, p: s.c450.p + s.c250.p, t: s.c450.t + s.c250.t, pts: s.c450.pts + s.c250.pts }; };
+const champPos = (name, ids) => { const n = norm(name); let best = null; ids.forEach((id) => { const hit = (MX.ok(id) || []).find((x) => norm(x.rider) === n); if (hit && (!best || +hit.pos < best.pos)) best = { pos: +hit.pos, id }; }); return best; };
+const SET_LABEL = { sx450: '450SX', sx250e: '250SX East', sx250w: '250SX West', mx450: '450 MX', mx250: '250 MX', s450: '450 SMX', s250: '250 SMX' };
+const l5avg = (name) => { const l5 = (window.SMX.last5For && window.SMX.last5For(name)) || []; return l5.length ? l5.reduce((a, r) => a + r.p, 0) / l5.length : null; };
+
+/* ---------- shared: one side-by-side stat block (same look as Compare riders) ---------- */
+const block = (title, rows) => {
+const st = el('div', 'cmp-stats'); st.append(el('h3', null, title));
+rows.forEach(([l, x, y, hi, fmt, max]) => {
+const r = el('div', 'cmp-row');
+const best = x == null && y == null ? null : (y == null || (x != null && (hi ? x > y : x < y))) ? 'a' : (x === y ? 'both' : 'b');
+const side = (v, who) => {
+const s = el('div', 'cmp-side is-' + who + ((best === who || best === 'both') && v != null ? ' is-best' : ''));
+const bar = el('span', 'cmp-bar'); const pct = v == null ? 0 : hi ? (max ? v / max * 100 : 0) : Math.max(6, (21 - Math.min(v, 20)) / 20 * 100);
+bar.style.setProperty('--w', Math.min(100, pct) + '%');
+s.append(bar, el('span', 'cmp-v', v == null ? '—' : fmt(v))); return s;
+};
+r.append(side(x, 'a'), el('div', 'cmp-l', l), side(y, 'b')); st.append(r);
+});
+return st;
+};
+
+/* ---------- shared: Instagram post/story buttons (dashboard only; the public site hides them) ---------- */
+const igButtons = (label, render, caption, file) => {
+const wrap = el('div', 'cmp-ig');
+const acts = el('div', 'smx-lr-acts');
+const panel = el('div', 'smx-ig-panel'); panel.hidden = true;
+[['post', 'Post + caption'], ['story', 'Story']].forEach(([fmt, lab]) => {
+const btn = el('button', 'smx-ig-btn', lab); btn.type = 'button'; btn.setAttribute('aria-label', `Make an Instagram ${fmt}: ${label}`);
+btn.addEventListener('click', async () => {
+panel.hidden = false; panel.replaceChildren(el('p', 'smx-ig-note', 'Making the graphic…'));
+let cv; try { cv = await render(fmt); } catch (e) { panel.replaceChildren(el('p', 'smx-ig-note', 'Could not make the graphic.')); return; }
+const img = el('img', 'smx-ig-img'); img.src = cv.toDataURL('image/png'); img.alt = `Instagram ${fmt}: ${label}`;
+const row = el('div', 'smx-ig-actions'); const save = el('button', 'smx-ig-save', 'Save image'); save.type = 'button';
+const close = el('button', 'smx-ig-close', 'Close'); close.type = 'button'; row.append(save, close);
+const note = el('p', 'smx-ig-note', fmt === 'story' ? '1080 × 1920 Instagram story.' : '1080 × 1350 Instagram post.');
+const parts = [img, row, note];
+if (fmt === 'post' && caption) {
+const lab2 = el('label', 'smx-ig-caplab', 'Caption'); const ta = el('textarea', 'smx-ig-cap'); ta.value = caption(); ta.rows = 14; ta.id = 'cap-' + file; lab2.htmlFor = ta.id;
+const copy = el('button', 'smx-ig-save smx-ig-copy', 'Copy caption'); copy.type = 'button';
+copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(ta.value); copy.textContent = 'Copied'; } catch (e) { ta.select(); copy.textContent = 'Select all and copy'; } setTimeout(() => { copy.textContent = 'Copy caption'; }, 2000); });
+parts.push(lab2, ta, copy);
+}
+panel.replaceChildren(...parts);
+close.addEventListener('click', () => { panel.replaceChildren(); panel.hidden = true; });
+let dl = null; try { dl = await claude.use('downloads'); } catch (e) { dl = null; }
+if (!dl) { save.hidden = true; note.textContent += ' Press and hold (or right-click) the image to save it.'; return; }
+save.addEventListener('click', () => { save.disabled = true; cv.toBlob(async (blob) => {
+const name = `smxinsider-${file}-${fmt}.png`;
+try { await dl.save({ filename: name, data: blob }); note.textContent = 'Saved ' + name + '.'; } catch (e) { note.textContent = e && e.code === 'declined' ? 'Not saved.' : 'Could not save here: press and hold (or right-click) the image to save it.'; }
+save.disabled = false; }, 'image/png'); });
+});
+acts.append(btn);
+});
+wrap.append(acts, panel); return wrap;
+};
+const fam = () => getComputedStyle(document.getElementById('smx')).fontFamily || 'system-ui, sans-serif';
+
+/* ---------- Compare teams ---------- */
+(() => {
+const A = document.getElementById('tc-a'), B = document.getElementById('tc-b');
+if (!A || !B) return;
+const teamStats = (team) => {
+const rows = teamRows().filter((r) => r.team === team);
+const riders = rows.filter((r) => r.rider);
+const by = (c) => riders.filter((r) => r.cls === c).map((r) => r.rider);
+let w = 0, p = 0, t = 0; const avgs = []; let champs = [];
+riders.forEach((r) => { const s = both(r.rider); w += s.w; p += s.p; t += s.t; const a = l5avg(r.rider); if (a != null) avgs.push(a);
+Object.keys(SET_LABEL).forEach((id) => { const hit = (MX.ok(id) || []).find((x) => norm(x.rider) === norm(r.rider) && +x.pos === 1); if (hit) champs.push(r.rider.split(' ').slice(-1)[0] + ' (' + SET_LABEL[id] + ')'); });
+});
+const b450 = riders.filter((r) => r.cls === '450').map((r) => champPos(r.rider, ['sx450', 'mx450', 's450'])).filter(Boolean).sort((x, y) => x.pos - y.pos)[0];
+const b250 = riders.filter((r) => r.cls === '250').map((r) => champPos(r.rider, ['sx250e', 'sx250w', 'mx250', 's250'])).filter(Boolean).sort((x, y) => x.pos - y.pos)[0];
+const mfr = rows[0] ? rows[0].manufacturer : '';
+return { team, mfr, tier: rows[0] ? rows[0].tier : '', r450: by('450'), r250: by('250'), n: riders.length, w, p, t,
+avg: avgs.length ? Math.round(avgs.reduce((a, b) => a + b, 0) / avgs.length * 10) / 10 : null,
+b450: b450 ? b450.pos : null, b450l: b450 ? SET_LABEL[b450.id] : '', b250: b250 ? b250.pos : null, b250l: b250 ? SET_LABEL[b250.id] : '', champs };
+};
+const resolve = (v) => { const k = String(v || '').trim().toLowerCase(); if (!k) return null; const names = teamNames(); return names.find((n) => n.toLowerCase() === k) || names.find((n) => shortTeam(n).toLowerCase() === k) || null; };
+async function render(fmt, a, b) {
+const G = window.SMX.ig; const story = fmt === 'story'; const f = fam();
+const W = 1080, H = story ? 1920 : 1350, X = 64, CA = '#F5B800', CB = '#4FC3D9';
+try { await document.fonts.ready; } catch (e) { /* ok */ }
+const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+G.background(ctx, W, H);
+let y = story ? 200 : 88;
+ctx.fillStyle = G.GOLD; ctx.font = `800 24px ${f}`; G.spaced(ctx, 'SMXINSIDER.AU', X, y, 7);
+y += 40; ctx.fillStyle = G.GREEN2; G.spaced(ctx, 'TEAM V TEAM · 2027 LINE-UPS, 2026 RESULTS', X, y, 4);
+y += story ? 40 : 28;
+const colW = (W - X * 2 - 20) / 2, hH = story ? 250 : 196;
+[[a, CA, X], [b, CB, X + colW + 20]].forEach(([s, col, x]) => {
+G.rr(ctx, x, y, colW, hH, 22); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill();
+const tc = s.mfr && window.SMX.mfr[s.mfr] ? window.SMX.mfr[s.mfr][1] : G.LINE;
+ctx.save(); G.rr(ctx, x, y, colW, hH, 22); ctx.clip(); ctx.fillStyle = tc; ctx.fillRect(x, y, colW, 10); ctx.restore();
+ctx.fillStyle = '#E6ECF2'; ctx.font = `800 24px ${f}`; ctx.fillText((s.mfr || '').toUpperCase(), x + 26, y + 54);
+const nm = shortTeam(s.team).toUpperCase(); const words = nm.split(' ');
+let l1 = nm, l2 = ''; if (words.length > 2) { const h = Math.ceil(words.length / 2); l1 = words.slice(0, h).join(' '); l2 = words.slice(h).join(' '); }
+const fs = Math.min(G.fit(ctx, l1, colW - 52, 54, 900, f, 28), l2 ? G.fit(ctx, l2, colW - 52, 54, 900, f, 28) : 99);
+ctx.font = `italic 900 ${fs}px ${f}`; ctx.fillStyle = col; ctx.fillText(l1, x + 26, y + 60 + fs); if (l2) ctx.fillText(l2, x + 26, y + 66 + fs * 2);
+ctx.font = `700 22px ${f}`; ctx.fillStyle = G.MUTED; ctx.fillText(`${s.n} riders · ${s.r450.length} on 450 · ${s.r250.length} on 250`, x + 26, y + hH - 26);
+});
+y += hH + (story ? 70 : 46);
+ctx.fillStyle = '#FFFFFF'; ctx.font = `italic 900 ${story ? 40 : 34}px ${f}`; ctx.fillText('THEIR 2027 RIDERS IN 2026', X, y);
+y += story ? 30 : 20;
+const rows = [['WINS', a.w, b.w, true], ['PODIUMS', a.p, b.p, true], ['TOP 10s', a.t, b.t, true], ['BEST 450 TITLE FINISH', a.b450, b.b450, false, true], ['BEST 250 TITLE FINISH', a.b250, b.b250, false, true], ['AVG FINISH · LAST 5', a.avg, b.avg, false]];
+const rh = story ? 150 : 112, mid = W / 2, lw = 250, maxN = Math.max(a.t, b.t, 1);
+rows.forEach(([l, x1, x2, hi, isPos], i) => {
+const ry = y + i * rh; G.rr(ctx, X, ry, W - X * 2, rh - 12, 16); ctx.fillStyle = i % 2 ? 'rgba(0,0,0,0.18)' : 'rgba(0,0,0,0.28)'; ctx.fill();
+const cy = ry + (rh - 12) / 2;
+ctx.textAlign = 'center'; ctx.fillStyle = G.MUTED; ctx.font = `900 ${story ? 20 : 18}px ${f}`; ctx.fillText(l, mid, cy + 7);
+const best = x1 == null && x2 == null ? '' : (x2 == null || (x1 != null && (hi ? x1 > x2 : x1 < x2))) ? 'a' : (x1 === x2 ? 'both' : 'b');
+const val = (v) => (v == null ? '—' : isPos ? ord(v) : String(v));
+const frac = (v) => (v == null ? 0 : hi ? v / maxN : Math.max(0.06, (21 - Math.min(v, 20)) / 20));
+const barW = mid - lw / 2 - X - 140;
+[[x1, 'a', CA], [x2, 'b', CB]].forEach(([v, who, col]) => {
+const on = best === who || best === 'both'; const bx = who === 'a' ? mid - lw / 2 - 16 - barW : mid + lw / 2 + 16;
+G.rr(ctx, bx, cy - 9, barW, 18, 9); ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fill();
+const fw = Math.max(0, barW * frac(v)); if (fw > 0) { G.rr(ctx, who === 'a' ? bx + barW - fw : bx, cy - 9, fw, 18, 9); ctx.fillStyle = col; ctx.globalAlpha = on ? 1 : 0.4; ctx.fill(); ctx.globalAlpha = 1; }
+ctx.font = `italic 900 ${story ? 50 : 42}px ${f}`; ctx.fillStyle = on && v != null ? '#FFFFFF' : G.MUTED; ctx.textAlign = who === 'a' ? 'right' : 'left';
+ctx.fillText(val(v), who === 'a' ? bx - 16 : bx + barW + 16, cy + 15);
+});
+ctx.textAlign = 'left';
+});
+ctx.font = `500 ${story ? 22 : 19}px ${f}`; ctx.fillStyle = G.MUTED;
+ctx.fillText('Each team’s announced 2027 riders and what they did across all 31 rounds of 2026.', X, H - (story ? 230 : 104));
+ctx.font = `800 ${story ? 38 : 32}px ${f}`; ctx.fillStyle = '#FFFFFF'; ctx.fillText('Which team has the stronger 2027?', X, H - (story ? 170 : 56));
+ctx.font = `600 ${story ? 28 : 24}px ${f}`; ctx.textAlign = 'right'; ctx.fillText('@smxinsider.au', W - X, H - (story ? 170 : 56)); ctx.textAlign = 'left';
+return cv;
+}
+const caption = (a, b) => {
+const A1 = shortTeam(a.team), B1 = shortTeam(b.team); const pos = (v, l) => (v ? ord(v) + ' (' + l + ')' : '—');
+return `TEAM V TEAM: ${A1} v ${B1} 🆚
+
+Their 2027 riders, by what they did in 2026:
+🏆 Wins: ${A1} ${a.w} v ${B1} ${b.w}
+🥇 Podiums: ${a.p} v ${b.p}
+🔟 Top 10s: ${a.t} v ${b.t}
+🏍️ Best 450 title finish: ${pos(a.b450, a.b450l)} v ${pos(b.b450, b.b450l)}
+🏍️ Best 250 title finish: ${pos(a.b250, a.b250l)} v ${pos(b.b250, b.b250l)}
+
+${A1}: ${a.r450.concat(a.r250).join(', ') || 'riders TBA'}
+${B1}: ${b.r450.concat(b.r250).join(', ') || 'riders TBA'}
+
+Which team has the stronger 2027? 👇
+
+Compare any two teams at smxinsider.au 🔗 link in bio
+
+#SMX #Supercross #Motocross #SMX2027 #SMXInsider`;
+};
+dash.draw('tc-names', (dl) => { dl.replaceChildren(); teamNames().forEach((n) => { dl.append(new Option(n, n)); }); });
+dash.draw('tc-out', (out) => {
+out.replaceChildren();
+if (!teamRows().length) { out.append(el('p', 'cmp-empty', 'Loading the 2027 teams…')); return; }
+const a = resolve(A.value), b = resolve(B.value);
+if (!a || !b) { out.append(el('p', 'cmp-empty', !A.value && !B.value ? 'Pick two teams above, or tap one of the match-ups.' : 'Pick a team from the list for both sides.')); return; }
+const sa = teamStats(a), sb = teamStats(b);
+const heads = el('div', 'cmp-heads');
+[[sa, 'is-a'], [sb, 'is-b']].forEach(([s, c]) => {
+const h = el('div', 'cmp-head ' + c); h.style.setProperty('--team', s.mfr && window.SMX.mfr[s.mfr] ? window.SMX.mfr[s.mfr][1] : '#24406A');
+h.append(el('div', 'cmp-name tc-name', s.team));
+const sub = el('div', 'cmp-sub'); if (s.mfr && window.SMX.mfr[s.mfr]) sub.append(window.SMX.badge(s.mfr)); sub.append(el('span', null, s.tier + ' · ' + s.n + ' riders'));
+h.append(sub); heads.append(h);
+});
+out.append(heads);
+const facts = el('div', 'cmp-facts');
+const names = (list) => { const d = el('div', 'tc-riders'); if (!list.length) d.textContent = '—'; list.forEach((n, i) => { if (i) d.append(document.createTextNode(', ')); d.append(window.SMX.nameBtn ? window.SMX.nameBtn(n) : el('span', null, n)); }); return d; };
+[['450 riders', sa.r450, sb.r450], ['250 riders', sa.r250, sb.r250]].forEach(([l, x, y]) => {
+const r = el('div', 'cmp-fact'); const fa = el('div', 'cmp-fv is-a'); fa.append(names(x)); const fb = el('div', 'cmp-fv is-b'); fb.append(names(y));
+r.append(fa, el('div', 'cmp-fl', l), fb); facts.append(r);
+});
+const ch = el('div', 'cmp-fact'); ch.append(el('div', 'cmp-fv is-a', sa.champs.join(', ') || '—'), el('div', 'cmp-fl', '2026 champions'), el('div', 'cmp-fv is-b', sb.champs.join(', ') || '—')); facts.append(ch);
+out.append(facts);
+const mx = Math.max(sa.t, sb.t, 1); const n0 = (v) => String(v);
+out.append(block('Their riders’ 2026 results', [['Wins', sa.w, sb.w, true, n0, mx], ['Podiums', sa.p, sb.p, true, n0, mx], ['Top 10s', sa.t, sb.t, true, n0, mx]]));
+out.append(block('Best 2026 championship finish', [
+['450 class', sa.b450, sb.b450, false, ord], ['250 class', sa.b250, sb.b250, false, ord], ['Avg finish, last 5', sa.avg, sb.avg, false, n0]
+]));
+out.append(igButtons(`${shortTeam(a)} v ${shortTeam(b)}`, (fmt) => render(fmt, sa, sb), () => caption(sa, sb), 'teams-' + norm(shortTeam(a)).replace(/\W+/g, '-') + '-v-' + norm(shortTeam(b)).replace(/\W+/g, '-')));
+out.append(el('p', 'sub cmp-note', 'Each team’s announced 2027 riders, and what those riders did across all 31 rounds of 2026 (overall results, either class). Championship finishes are from the final 2026 standings. Riders still to be announced aren’t counted.'));
+});
+const go = () => dash.draw('tc-out');
+[A, B].forEach((i) => { i.addEventListener('change', go); i.addEventListener('input', () => { if (resolve(i.value)) go(); }); });
+document.getElementById('tc-swap').addEventListener('click', () => { const t = A.value; A.value = B.value; B.value = t; go(); });
+document.querySelectorAll('.tc-quick button').forEach((b) => b.addEventListener('click', () => { A.value = b.dataset.a; B.value = b.dataset.b; go(); }));
+})();
+
+/* ---------- Rider rankings ---------- */
+(() => {
+let cls = '450', sortBy = 'pts', only27 = true;
+document.querySelectorAll('.rk-cls button').forEach((b) => b.addEventListener('click', () => { cls = b.dataset.c; document.querySelectorAll('.rk-cls button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); dash.draw('rank-out'); }));
+document.querySelectorAll('.rk-sort button').forEach((b) => b.addEventListener('click', () => { sortBy = b.dataset.s; document.querySelectorAll('.rk-sort button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); dash.draw('rank-out'); }));
+const chk = document.getElementById('rk-27'); if (chk) chk.addEventListener('change', () => { only27 = chk.checked; dash.draw('rank-out'); });
+dash.draw('rank-out', (root) => {
+root.replaceChildren();
+const teams = teamRows(); const on = new Map(); teams.filter((r) => r.rider).forEach((r) => on.set(norm(r.rider), r));
+const key = 'c' + cls;
+let list = Array.from(season().values()).filter((s) => s[key].n > 0).map((s) => {
+const t = on.get(norm(s.name)); const avg = l5avg(s.name);
+return { name: s.name, ...s[key], avg: avg == null ? null : Math.round(avg * 10) / 10, team: t ? t.team : null, c27: t ? t.cls : null, mfr: t ? t.manufacturer : window.SMX.riderMfr(s.name, window.SMX.profileOf(s.name)) };
+});
+if (only27) list = list.filter((r) => r.team);
+const keyFn = { pts: (r) => r.pts, w: (r) => r.w * 1000 + r.p * 10 + r.pts / 1000, p: (r) => r.p * 1000 + r.w * 10 + r.pts / 1000, t: (r) => r.t * 1000 + r.pts / 1000 }[sortBy];
+list.sort((x, y) => keyFn(y) - keyFn(x));
+if (!list.length) { root.append(el('p', 'cmp-empty', 'No riders to show.')); return; }
+const top = list[0].pts || 1;
+const ol = el('ol', 'rk-list');
+list.forEach((r, i) => {
+const li = el('li', 'rk-row' + (i < 3 ? ' is-top' : ''));
+li.append(el('span', 'rk-n', String(i + 1)));
+const who = el('div', 'rk-who');
+const nm = el('div', 'rk-name'); if (r.mfr && window.SMX.mfr[r.mfr]) nm.append(window.SMX.badge(r.mfr)); nm.append(window.SMX.nameBtn ? window.SMX.nameBtn(r.name) : el('span', null, r.name));
+const sub = el('div', 'rk-sub', r.team ? shortTeam(r.team) : '2027 ride not announced');
+if (r.c27 && r.c27 !== cls && (r.c27 === '450' || r.c27 === '250')) sub.append(el('span', 'rk-tag', r.c27 === '450' ? 'Moving up to 450' : 'Back on a 250'));
+const bar = el('span', 'rk-bar'); bar.style.setProperty('--w', Math.max(3, r.pts / top * 100) + '%');
+who.append(nm, sub, bar);
+const nums = el('div', 'rk-nums');
+[['Pts', r.pts, 'pts'], ['W', r.w, 'w'], ['Pod', r.p, 'p'], ['T10', r.t, 't']].forEach(([l, v, k]) => { const d = el('div', k === sortBy ? 'is-on' : null); d.append(el('b', null, String(v)), el('span', null, l)); nums.append(d); });
+li.append(who, nums); ol.append(li);
+});
+root.append(ol);
+});
+})();
+
+/* ---------- Championship calculator ---------- */
+(() => {
+const CH = {
+sx450: { label: '450SX', set: 'sx450', series: 'Supercross', conf: null, per: 25, kind: 'sx' },
+sx250w: { label: '250SX West', set: 'sx250w', series: 'Supercross', conf: ['West', 'Showdown'], per: 25, kind: 'sx' },
+sx250e: { label: '250SX East', set: 'sx250e', series: 'Supercross', conf: ['East', 'Showdown'], per: 25, kind: 'sx' },
+mx450: { label: '450 Motocross', set: 'mx450', series: 'Motocross', conf: null, per: 50, kind: 'mx' },
+mx250: { label: '250 Motocross', set: 'mx250', series: 'Motocross', conf: null, per: 50, kind: 'mx' },
+s450: { label: '450 SMX playoffs', set: 's450', series: 'SMX Playoffs', conf: null, per: 25, kind: 'po' },
+s250: { label: '250 SMX playoffs', set: 's250', series: 'SMX Playoffs', conf: null, per: 25, kind: 'po' }
+};
+const $ = (id) => document.getElementById(id);
+const sel = $('calc-ch'), left = $('calc-left'), aN = $('calc-an'), aP = $('calc-ap'), bN = $('calc-bn'), bP = $('calc-bp');
+if (!sel) return;
+const rounds = (k) => { const c = CH[k]; const s = MX.ok('schedule') || []; return s.filter((r) => r.series === c.series && (!c.conf || c.conf.includes(r.conference))); };
+const leftRounds = (k) => { const all = rounds(k); const up = window.SMX.upcoming ? window.SMX.upcoming(all) : all; return { total: all.length, left: up.length }; };
+const mult = (k, nLeft) => { if (CH[k].kind !== 'po') return Array(nLeft).fill(1); return [2, 2, 3].slice(3 - Math.min(3, nLeft)); };
+const avail = (k, nLeft) => mult(k, nLeft).reduce((a, m) => a + CH[k].per * m, 0);
+const fill = () => {
+const k = sel.value; const d = MX.ok(CH[k].set) || [];
+const top = d.slice().sort((x, y) => +x.pos - +y.pos);
+if (top[0]) { aN.value = top[0].rider; aP.value = top[0].points; }
+if (top[1]) { bN.value = top[1].rider; bP.value = top[1].points; }
+};
+const setLeft = () => { const r = leftRounds(sel.value); left.value = r.left; left.max = r.total || 31; };
+const finishOpts = (s) => { s.replaceChildren(new Option('—', '')); for (let p = 1; p <= 22; p++) s.append(new Option(ord(p), String(p))); };
+['calc-s1', 'calc-s2', 'calc-s3', 'calc-s4'].forEach((id) => finishOpts($(id)));
+const scenPts = (k, f1, f2, m) => { const c = CH[k]; if (c.kind === 'mx') return (f1 ? PTS(+f1) : 0) + (f2 ? PTS(+f2) : 0); return (f1 ? PTS(+f1) : 0) * m; };
+let primed = false;
+dash.draw('calc-out', (out) => {
+out.replaceChildren();
+if (!primed && MX.ok('schedule') && MX.ok(CH[sel.value].set)) { primed = true; setLeft(); fill(); }
+const k = sel.value, c = CH[k];
+document.querySelectorAll('.calc-m2').forEach((x) => { x.hidden = c.kind !== 'mx'; });
+const n = Math.max(0, Math.min(+left.value || 0, 40));
+const pa = +aP.value || 0, pb = +bP.value || 0;
+const lead = pa >= pb ? { n: aN.value || 'Rider 1', p: pa } : { n: bN.value || 'Rider 2', p: pb };
+const chase = pa >= pb ? { n: bN.value || 'Rider 2', p: pb } : { n: aN.value || 'Rider 1', p: pa };
+const gap = lead.p - chase.p; const av = avail(k, n);
+const card = (lab, val, sub, cls) => { const d = el('div', 'calc-card' + (cls ? ' ' + cls : '')); d.append(el('span', null, lab), el('b', null, val)); if (sub) d.append(el('small', null, sub)); return d; };
+const grid = el('div', 'calc-grid');
+grid.append(card('Points gap', String(gap), `${lead.n} leads ${chase.n}`), card('Still up for grabs', String(av), n ? `${n} round${n === 1 ? '' : 's'} × ${c.kind === 'po' ? 'playoff points (×2, ×2, ×3)' : c.per + ' a round'}` : 'No rounds left'));
+out.append(grid);
+let verdict, cls;
+if (gap === 0 && n === 0) { verdict = 'Dead level with nothing left to race: it goes to the tie-breaker (most wins).'; cls = 'is-warn'; }
+else if (gap > av) { verdict = `${lead.n} has clinched the ${c.label} title.`; cls = 'is-done'; }
+else if (gap === av) { verdict = `${chase.n} can only tie: they need to win every remaining ${c.kind === 'mx' ? 'moto' : 'round'} with ${lead.n} scoring nothing, then win the tie-breaker.`; cls = 'is-warn'; }
+else {
+const nextMax = n ? CH[k].per * mult(k, n)[0] : 0; const afterNext = av - nextMax;
+const need = Math.max(0, afterNext + 1);
+const by = need - gap;
+const clinch = n <= 1 ? 'It all comes down to the last round.' : by > nextMax ? `It can’t be settled at the next round: ${lead.n} can clinch once the lead is more than the points still left.` : by <= 0 ? `${lead.n} clinches at the next round unless ${chase.n} outscores them there.` : `${lead.n} clinches at the next round by outscoring ${chase.n} by ${by} or more.`;
+verdict = `${chase.n} is still in it. ${clinch}`;
+if (n && gap > 0) verdict += ` On average, ${chase.n} needs to outscore ${lead.n} by ${Math.ceil(gap / n * 10) / 10} points a round to catch up.`;
+cls = 'is-live';
+}
+out.append(el('p', 'calc-verdict ' + cls, verdict));
+const s1 = $('calc-s1').value, s2 = $('calc-s2').value, s3 = $('calc-s3').value, s4 = $('calc-s4').value;
+if (n && (s1 || s3)) {
+const m = mult(k, n)[0];
+const ga = scenPts(k, s1, s2, m), gb = scenPts(k, s3, s4, m);
+const na = pa + ga, nb = pb + gb; const ng = Math.abs(na - nb); const ld = na >= nb ? (aN.value || 'Rider 1') : (bN.value || 'Rider 2'); const ch = na >= nb ? (bN.value || 'Rider 2') : (aN.value || 'Rider 1');
+const av2 = avail(k, n - 1);
+const st = ng > av2 ? `${ld} would clinch the title.` : ng === av2 ? `${ch} could still only tie.` : `${ch} would still be in it, ${ng} back with ${av2} points left.`;
+out.append(el('p', 'calc-scen', `After the next round: ${aN.value || 'Rider 1'} ${na} (+${ga}), ${bN.value || 'Rider 2'} ${nb} (+${gb}). ${st}`));
+}
+});
+const go = () => dash.draw('calc-out');
+sel.addEventListener('change', () => { setLeft(); fill(); go(); });
+[left, aN, aP, bN, bP, $('calc-s1'), $('calc-s2'), $('calc-s3'), $('calc-s4')].forEach((i) => i.addEventListener('input', go));
+$('calc-fill').addEventListener('click', () => { fill(); go(); });
+})();
+
+/* ---------- Records & milestones ---------- */
+(() => {
+const ALL = [['Jeremy McGrath', 72], ['Eli Tomac', 57, 'retired after 2026'], ['James Stewart', 50], ['Ricky Carmichael', 48], ['Chad Reed', 44], ['Ryan Villopoto', 41], ['Ryan Dungey', 34], ['Cooper Webb', 31, 'active'], ['Rick Johnson', 28], ['Ken Roczen', 28, 'active']];
+const ACTIVE = [['Cooper Webb', 31, '8th'], ['Ken Roczen', 28, 'T-9th'], ['Chase Sexton', 18, 'T-14th'], ['Jason Anderson', 14, '19th'], ['Jett Lawrence', 9, '26th'], ['Justin Barcia', 6, '32nd'], ['Hunter Lawrence', 5, 'T-33rd'], ['Aaron Plessinger', 2, 'T-44th'], ['Malcolm Stewart', 1, 'T-47th']];
+const MILE = [
+['Ken Roczen', 'One more 450SX win takes him past Rick Johnson into ninth on his own. He goes into 2027 as the reigning 450SX champion.'],
+['Cooper Webb', 'Three wins from Ryan Dungey’s 34, which is seventh all-time. Webb is now the winningest active 450SX rider.'],
+['Chase Sexton', 'One win ties Damon Bradshaw (19) and two ties Jeff Ward (20) on the 450SX list.'],
+['Jett Lawrence', '28 450 Motocross overall wins, fifth all-time, after passing Bob Hannah in 2026.'],
+['Hunter Lawrence', 'The 2026 450 Motocross champion goes into 2027 with 12 premier-class wins: 5 in Supercross and 7 outdoors.'],
+['Eli Tomac', 'Retired after 2026 with 57 450SX wins (second all-time), 32 450MX wins and a record eight Daytona wins. 2027 is the first season without him since 2010.']
+];
+const tbl = (rows, cols) => { const t = el('div', 'rc-table'); rows.forEach((r, i) => { const row = el('div', 'rc-row' + (r[2] === 'active' ? ' is-active' : '')); row.append(el('span', 'rc-n', cols === 'rank' ? String(i + 1) : r[2]), el('span', 'rc-who', r[0]), el('b', 'rc-v', String(r[1]))); if (cols === 'rank' && r[2] && r[2] !== 'active') row.append(el('small', 'rc-note', r[2])); t.append(row); }); return t; };
+dash.draw('records-out', (root) => {
+root.replaceChildren();
+const sec = (h, sub) => { const s = el('section', 'rc-sec'); s.append(el('h3', null, h)); if (sub) s.append(el('p', 'sub', sub)); root.append(s); return s; };
+const m = sec('Milestones to watch in 2027');
+const mg = el('div', 'rc-miles'); MILE.forEach(([n, t]) => { const d = el('div', 'rc-mile'); const b = el('b'); b.append(window.SMX.nameBtn ? window.SMX.nameBtn(n) : n); d.append(b, el('p', null, t)); mg.append(d); }); m.append(mg);
+const a = sec('All-time 450SX wins', 'Premier-class Supercross main event wins, top 10 going into 2027. Active riders highlighted.'); a.append(tbl(ALL, 'rank'));
+const b = sec('Active riders: 450SX wins', 'Career wins and where each rider sits on the all-time list.'); b.append(tbl(ACTIVE, 'pos'));
+/* 2026 season records, worked out from the 31 rounds of results */
+const s = sec('2026 season records', 'Overall results across all 31 rounds of 2026: 17 Supercross, 11 Motocross and 3 playoffs.');
+const g = el('div', 'rc-grid');
+const L = window.SMX.last2026 || [];
+['c450', 'c250'].forEach((c) => {
+const cnt = (fn) => { const m2 = new Map(); L.forEach((r) => { const v = r[c] && fn(r[c]); (Array.isArray(v) ? v : [v]).filter(Boolean).forEach((n) => m2.set(n, (m2.get(n) || 0) + 1)); }); return Array.from(m2.entries()).sort((x, y) => y[1] - x[1]); };
+const lead = (arr) => { if (!arr.length) return ['—', 0]; const top = arr.filter((x) => x[1] === arr[0][1]).map((x) => x[0]); return [top.join(' & '), arr[0][1]]; };
+const wins = cnt((x) => x.top && x.top[0] && x.top[0][0]);
+const items = [
+['Most wins', lead(wins)], ['Most podiums', lead(cnt((x) => (x.top || []).slice(0, 3).map((q) => q[0])))],
+['Most top 10s', lead(cnt((x) => (x.top || []).map((q) => q[0])))], ['Most fastest qualifier', lead(cnt((x) => x.qual && x.qual[0]))],
+['Most heat and moto wins', lead(cnt((x) => (x.heats || []).map((h) => h[1]).concat((x.races || []).filter((rr) => /Moto|Race/.test(rr[0])).map((rr) => rr[1]))))],
+['Different winners', [wins.length ? wins.map((w) => w[0].split(' ').slice(-1)[0]).join(', ') : '—', wins.length]]
+];
+const box = el('div', 'rc-class'); box.append(el('h4', null, c === 'c450' ? '450 class' : '250 class'));
+items.forEach(([l, [who, v]]) => { const r = el('div', 'rc-stat'); r.append(el('span', null, l), el('b', null, String(v)), el('small', null, who)); box.append(r); });
+g.append(box);
+});
+s.append(g);
+/* youngest and oldest on the 2027 gate */
+const ages = teamRows().filter((r) => r.rider && (r.cls === '450' || r.cls === '250')).map((r) => { const p = window.SMX.profileOf(r.rider); const a2 = p && (p.age_2027 || (p.born_year ? 2027 - p.born_year : null)); return a2 ? { n: r.rider, c: r.cls, a: +a2 } : null; }).filter(Boolean);
+if (ages.length) {
+const y = sec('The 2027 gate', 'Youngest and oldest announced riders in each class (age during 2027).');
+const yg = el('div', 'rc-grid');
+['450', '250'].forEach((c) => { const l = ages.filter((x) => x.c === c).sort((p, q) => p.a - q.a); if (!l.length) return;
+const box = el('div', 'rc-class'); box.append(el('h4', null, c + ' class'));
+[['Youngest', l[0]], ['Oldest', l[l.length - 1]]].forEach(([lab, x]) => { const r = el('div', 'rc-stat'); r.append(el('span', null, lab), el('b', null, String(x.a)), el('small', null, x.n)); box.append(r); });
+const avg = Math.round(l.reduce((s2, x) => s2 + x.a, 0) / l.length * 10) / 10; const r = el('div', 'rc-stat'); r.append(el('span', null, 'Average age'), el('b', null, String(avg)), el('small', null, l.length + ' riders')); box.append(r);
+yg.append(box); });
+y.append(yg);
+}
+root.append(el('p', 'sub rc-src', 'All-time and active-rider win counts: Vurbmoto’s all-time Supercross wins list (November 2026) and team and series announcements. 2026 season records are worked out from each round’s overall results.'));
+});
+})();
+})();
+
+})();
