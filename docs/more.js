@@ -339,6 +339,7 @@ window.SMX.more = MX;
   const picks = () => MX.store(KEY) || {};
   const locked = () => { const s = MX.ok('schedule'); const a1 = s && s.find((r) => +r.round === 1); return !!(a1 && a1.start_utc && Date.now() >= new Date(a1.start_utc).getTime()); };
   const riders = (cls) => { const t = MX.ok('teams') || []; return Array.from(new Set(t.filter((r) => r.cls === cls && r.rider).map((r) => r.rider))).sort(); };
+  const region = () => { const m = new Map(); (MX.ok('teams') || []).forEach((r) => { if (r.cls !== '250' || !r.rider) return; const n = r.note || ''; if (/250SX West/i.test(n)) m.set(r.rider, 'W'); else if (/250SX East/i.test(n)) m.set(r.rider, 'E'); }); return m; };
   dash.draw('picks-form', (root) => {
     const el = MX.el; root.replaceChildren();
     const t = MX.ok('teams'); if (!t) { root.append(el('p', 'sub', 'Loading the 2027 riders…')); return; }
@@ -349,10 +350,21 @@ window.SMX.more = MX;
       const f = el('label', 'pk-field'); f.append(el('span', null, lab));
       const sel = el('select'); sel.disabled = lock; sel.setAttribute('aria-label', lab);
       sel.append(new Option('Pick a rider', ''));
-      riders(cls).forEach((n) => sel.append(new Option(n, n)));
+      const reg = k === 'sx250w' ? 'W' : k === 'sx250e' ? 'E' : null;
+      if (!reg) riders(cls).forEach((n) => sel.append(new Option(n, n)));
+      else {
+        const rg = region(); const all = riders('250');
+        const mine = all.filter((n) => rg.get(n) === reg), tba = all.filter((n) => !rg.has(n));
+        const g1 = document.createElement('optgroup'); g1.label = reg === 'W' ? 'Confirmed for West' : 'Confirmed for East';
+        mine.forEach((n) => g1.append(new Option(n, n)));
+        const g2 = document.createElement('optgroup'); g2.label = 'Region not announced yet';
+        tba.forEach((n) => g2.append(new Option(n, n)));
+        sel.append(g1, g2);
+        const cnt = el('small', 'pk-reg', `${mine.length} confirmed ${reg === 'W' ? 'West' : 'East'} · ${tba.length} still to be announced`); f._cnt = cnt;
+      }
       sel.value = p[k] || '';
       sel.addEventListener('change', () => { const q = picks(); if (sel.value) q[k] = sel.value; else delete q[k]; q.at = new Date().toISOString(); MX.store(KEY, q); dash.draw('picks-sum'); });
-      f.append(sel); grid.append(f);
+      f.append(sel); if (f._cnt) f.append(f._cnt); grid.append(f);
     });
     root.append(grid);
   });

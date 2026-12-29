@@ -1236,3 +1236,5 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 .gl-item { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--smx-line); background: rgba(0,0,0,0.2); }
 .gl-item dt { font-weight: 900; font-style: italic; font-size: 16px; color: #F5B800; }
 .gl-item dd { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; }
+
+.pk-reg{display:block;margin-top:4px;font-size:12px;color:var(--muted,#9aa7b8);font-weight:500}
