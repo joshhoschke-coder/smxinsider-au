@@ -1170,3 +1170,4 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
   .cmp-l { font-size: 11.5px; line-height: 1.15; } .cmp-v { font-size: 13.5px; min-width: 2.9em; } .cmp-side { gap: 5px; }
 }
 @media (max-width: 560px) { .smx-tzpick select { max-width: 118px; font-size: 13px; padding: 0 24px 0 9px; } .smx-tzpick { margin-left: auto; } }
+.cmp-ig .smx-lr-acts { padding: 4px 0 0; border-top: 0; }
