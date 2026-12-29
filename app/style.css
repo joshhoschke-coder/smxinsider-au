@@ -1252,3 +1252,7 @@ table[data-source="schedule"] th:nth-child(4), table[data-source="schedule"] td:
   .bb-nums b { font-size: 19px; }
   .bb-nums span { font-size: 9.5px; letter-spacing: 0; }
 }
+
+.tg-card { scroll-margin-top: 90px; }
+.tg-card.is-hit { animation: tgHit 2.2s ease-out; }
+@keyframes tgHit { 0%, 35% { box-shadow: 0 0 0 3px #F5B800; } 100% { box-shadow: 0 0 0 3px rgba(245,184,0,0); } }

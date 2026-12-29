@@ -784,10 +784,9 @@ pw.append(fr);
 }
 v.append(pw);
 const hb = document.createElement('button'); hb.type = 'button'; hb.className = 'smx-histbtn';
-hb.setAttribute('aria-expanded', histOpen ? 'true' : 'false');
-hb.setAttribute('aria-label', `${histOpen ? 'Hide' : 'Show'} the ${r.venue} track history`);
-hb.textContent = histOpen ? 'Hide history ▴' : 'Track history ▾';
-hb.addEventListener('click', () => { window.SMX.openHist = histOpen ? null : key; window.SMX.redrawRaces(); });
+hb.setAttribute('aria-label', `Open ${r.venue} in the track guide`);
+hb.textContent = 'Track history ›';
+hb.addEventListener('click', () => { if (window.SMX.goTrack) window.SMX.goTrack(r); });
 v.append(hb);
 }
 const se = document.createElement('td'); se.className = 'smx-noseries'; se.setAttribute('aria-hidden', 'true');

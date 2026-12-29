@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="site.css?v=bf7d701f62">
 <link rel="stylesheet" href="insider-banner.css?v=1255989a91">
 <link rel="stylesheet" href="socials.css?v=ca11da4b4f">
-<link rel="stylesheet" href="style.css?v=023da7e75b">
+<link rel="stylesheet" href="style.css?v=a35baaffbc">
 <script src="d3.min.js?v=f2094bbf61"></script>
 <script src="dash-shim.js?v=1b6f336c54" data-base="data/"></script>
 </head>
@@ -951,10 +951,9 @@ pw.append(fr);
 }
 v.append(pw);
 const hb = document.createElement('button'); hb.type = 'button'; hb.className = 'smx-histbtn';
-hb.setAttribute('aria-expanded', histOpen ? 'true' : 'false');
-hb.setAttribute('aria-label', `${histOpen ? 'Hide' : 'Show'} the ${r.venue} track history`);
-hb.textContent = histOpen ? 'Hide history ▴' : 'Track history ▾';
-hb.addEventListener('click', () => { window.SMX.openHist = histOpen ? null : key; window.SMX.redrawRaces(); });
+hb.setAttribute('aria-label', `Open ${r.venue} in the track guide`);
+hb.textContent = 'Track history ›';
+hb.addEventListener('click', () => { if (window.SMX.goTrack) window.SMX.goTrack(r); });
 v.append(hb);
 }
 const se = document.createElement('td'); se.className = 'smx-noseries'; se.setAttribute('aria-hidden', 'true');
@@ -2993,7 +2992,7 @@ document.addEventListener('cancel', function (e) { var d = e.target; if (d && d.
 }
 })();
 })();</script>
-<script src="more.js?v=83c6a1cd1f"></script>
+<script src="more.js?v=9ae58a5a2c"></script>
 
 </div>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9d67c3f35c604fb88806b0571bb1052e"}'></script><!-- End Cloudflare Web Analytics -->

@@ -237,6 +237,19 @@ window.SMX.more = MX;
     document.querySelectorAll('.tg-filter button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     dash.draw('tracks-list');
   }));
+  window.SMX.goTrack = (r) => {
+    filt = 'all';
+    document.querySelectorAll('.tg-filter button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.f === 'all' ? 'true' : 'false'));
+    const nav = document.getElementById('nav-tracks'); if (nav) nav.click();
+    dash.draw('tracks-list');
+    const k = r.series + '|' + r.round;
+    requestAnimationFrame(() => setTimeout(() => {
+      const card = Array.from(document.querySelectorAll('.tg-card')).find((c) => c.dataset.key === k);
+      if (!card) return;
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      card.classList.remove('is-hit'); void card.offsetWidth; card.classList.add('is-hit');
+    }, 60));
+  };
   dash.draw('tracks-list', (root) => {
     const sch = MX.ok('schedule'); const el = MX.el;
     root.replaceChildren();
@@ -246,7 +259,7 @@ window.SMX.more = MX;
     rows.forEach((r) => {
       const h = window.SMX.histFor ? window.SMX.histFor(r.venue) : null;
       const mp = window.SMX.mapFor ? window.SMX.mapFor(r.round) : null;
-      const card = el('article', 'tg-card'); card.style.setProperty('--ser', window.SMX.col[r.series] || '#24406A');
+      const card = el('article', 'tg-card'); card.style.setProperty('--ser', window.SMX.col[r.series] || '#24406A'); card.dataset.key = r.series + '|' + r.round;
       const top = el('div', 'tg-top');
       const txt = el('div', 'tg-txt');
       const tag = el('span', 'tg-tag', (window.SMX.short[r.series] || r.series) + ' · Rd ' + r.round);
