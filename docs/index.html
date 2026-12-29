@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="site.css?v=bf7d701f62">
 <link rel="stylesheet" href="insider-banner.css?v=1255989a91">
 <link rel="stylesheet" href="socials.css?v=ca11da4b4f">
-<link rel="stylesheet" href="style.css?v=f480c10519">
+<link rel="stylesheet" href="style.css?v=51cce3b945">
 <script src="d3.min.js?v=f2094bbf61"></script>
 <script src="dash-shim.js?v=1b6f336c54" data-base="data/"></script>
 </head>
@@ -37,7 +37,7 @@
 <h1>SMX<span>Insider</span><span class="smx-au">.au</span></h1>
 <div class="smx-tag">SuperMotocross 2027 <span>schedule · ladders · news</span></div>
 </div>
-<label class="smx-tzpick"><span>Times in</span><select id="smx-tz" aria-label="Show event times in this city"><option value="Australia/Sydney">Sydney</option><option value="Australia/Melbourne">Melbourne</option><option value="Australia/Brisbane">Brisbane</option><option value="Australia/Adelaide">Adelaide</option><option value="Australia/Perth">Perth</option><option value="Pacific/Auckland">Auckland</option><option value="Asia/Tokyo">Tokyo</option><option value="Asia/Dubai">Dubai</option><option value="Europe/London">London</option><option value="Europe/Paris">Paris</option><option value="Europe/Madrid">Madrid</option><option value="Africa/Johannesburg">Johannesburg</option><option value="America/Sao_Paulo">São Paulo</option><option value="America/New_York">New York</option><option value="America/Toronto">Toronto</option><option value="America/Chicago">Chicago</option><option value="America/Denver">Denver</option><option value="America/Los_Angeles">Los Angeles</option></select></label>
+
 <button type="button" class="smx-reset" id="smx-reset" title="Clear filters and go back to the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
 <div class="site-soc"><a class="site-soc-ico" href="https://www.instagram.com/smxinsider.au/" target="_blank" rel="noopener" aria-label="@smxinsider.au on Instagram" title="Instagram @smxinsider.au"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="0.6"></circle></svg></a></div>
 </header>
@@ -58,10 +58,9 @@
 </div>
 <div class="smx-cd-match"><b data-draw="next-venue" data-source="schedule" data-field="venue">—</b> · <span data-draw="next-place" data-source="schedule" data-field="location">—</span></div>
 <div class="smx-tiles">
-<div class="smx-tile"><div class="lbl"><span class="smx-tzname">Sydney</span> time</div><div class="note" data-draw="next-local" data-source="schedule" data-field="start_utc">—</div></div>
 <div class="smx-tile"><div class="lbl">Your time</div><div class="note" data-draw="next-mine" data-source="schedule" data-field="start_utc">—</div></div>
 </div>
-<p class="sub">Start times are the event start listed on supermotocross.com. "Your time" uses this device's time zone.</p>
+<p class="sub">Start times are the event start listed on supermotocross.com. Times are shown in your time, using the time zone on your device.</p>
 </div>
 <div class="smx-nextmap" data-draw="next-map" data-source="track_maps"></div>
 </section>
@@ -70,7 +69,7 @@
 <h2><span data-upnext-n>Next rounds</span></h2>
 <div class="smx-wrap">
 <table data-source="schedule" aria-label="The rounds after the next one">
-<thead><tr><th class="n">Rd</th><th>Venue</th><th><span class="smx-tzname">Sydney</span> time</th><th>Your time</th><th class="smx-noseries" aria-hidden="true"></th><th>250 class</th><th>Track map</th></tr></thead>
+<thead><tr><th class="n">Rd</th><th>Venue</th><th>Your time</th><th>Your time</th><th class="smx-noseries" aria-hidden="true"></th><th>250 class</th><th>Track map</th></tr></thead>
 <tbody data-draw="up-rows"></tbody>
 </table>
 </div>
@@ -106,16 +105,16 @@
 <div class="smx-pane" id="season" role="tabpanel" aria-labelledby="nav-season" hidden>
 <section class="smx-box smx-rlist" id="calendar">
 <h2>Race calendar</h2>
-<p class="sub">Every 2027 round, Supercross on one side and Motocross with the SMX playoffs on the other, with each start in the city you pick at the top (Sydney unless you change it) and in your own time. Motocross times marked "expected" follow the 2026 race-day slots until the 2027 times are announced; playoff times are still TBA. In Supercross the 250s race as separate West and East divisions (seven rounds each), meeting at three East/West Showdowns.</p>
+<p class="sub">Every 2027 round, Supercross on one side and Motocross with the SMX playoffs on the other, with each start shown in your time (the time zone on your device). Motocross times marked "expected" follow the 2026 race-day slots until the 2027 times are announced; playoff times are still TBA. In Supercross the 250s race as separate West and East divisions (seven rounds each), meeting at three East/West Showdowns.</p>
 <div class="smx-legend smx-conf-legend"><span><i class="is-west"></i>250 West week</span><span><i class="is-east"></i>250 East week</span><span><i class="is-showdown"></i>East/West Showdown</span><span><i class="is-mx"></i>Motocross</span><span><i class="is-po"></i>Playoffs</span><span><b class="smx-tc-key" aria-hidden="true">👑👑👑</b>Triple Crown</span></div>
 <div class="smx-cal2">
 <div class="smx-cal2-col">
 <h3 class="smx-cal2-h is-sx">Supercross <span data-draw="cal-count" data-which="sx" data-source="schedule"></span></h3>
-<div class="smx-wrap"><table data-source="schedule" aria-label="Supercross rounds"><thead><tr><th class="n">Rd</th><th>Venue</th><th><span class="smx-tzname">Sydney</span> time</th><th>Your time</th><th class="smx-noseries" aria-hidden="true"></th><th>250 class</th><th>Track map</th></tr></thead><tbody data-draw="cal-rows" data-which="sx"></tbody></table></div>
+<div class="smx-wrap"><table data-source="schedule" aria-label="Supercross rounds"><thead><tr><th class="n">Rd</th><th>Venue</th><th>Your time</th><th>Your time</th><th class="smx-noseries" aria-hidden="true"></th><th>250 class</th><th>Track map</th></tr></thead><tbody data-draw="cal-rows" data-which="sx"></tbody></table></div>
 </div>
 <div class="smx-cal2-col">
 <h3 class="smx-cal2-h is-mx">Motocross &amp; SMX playoffs <span data-draw="cal-count" data-which="mx" data-source="schedule"></span></h3>
-<div class="smx-wrap"><table data-source="schedule" aria-label="Motocross and SMX playoff rounds"><thead><tr><th class="n">Rd</th><th>Venue</th><th><span class="smx-tzname">Sydney</span> time</th><th>Your time</th><th class="smx-noseries" aria-hidden="true"></th><th>250 class</th><th>Track map</th></tr></thead><tbody data-draw="cal-rows" data-which="mx"></tbody></table></div>
+<div class="smx-wrap"><table data-source="schedule" aria-label="Motocross and SMX playoff rounds"><thead><tr><th class="n">Rd</th><th>Venue</th><th>Your time</th><th>Your time</th><th class="smx-noseries" aria-hidden="true"></th><th>250 class</th><th>Track map</th></tr></thead><tbody data-draw="cal-rows" data-which="mx"></tbody></table></div>
 </div>
 </div>
 <div>
@@ -722,16 +721,15 @@ const local = (r) => {
 if (r.start_utc && r.tz) return new Intl.DateTimeFormat('en-AU', Object.assign({ timeZone: r.tz }, optsT)).format(new Date(r.start_utc)) + ' ' + (r.tz_label || '') + (r.time_status === 'expected' ? ' (expected)' : '');
 return d3.timeFormat('%a %-d %b')(dayOf(r.date)) + ' · time TBA';
 };
-const CITY = {"Australia/Sydney": "Sydney", "Australia/Melbourne": "Melbourne", "Australia/Brisbane": "Brisbane", "Australia/Adelaide": "Adelaide", "Australia/Perth": "Perth", "Pacific/Auckland": "Auckland", "Asia/Tokyo": "Tokyo", "Asia/Dubai": "Dubai", "Europe/London": "London", "Europe/Paris": "Paris", "Europe/Madrid": "Madrid", "Africa/Johannesburg": "Johannesburg", "America/Sao_Paulo": "São Paulo", "America/New_York": "New York", "America/Toronto": "Toronto", "America/Chicago": "Chicago", "America/Denver": "Denver", "America/Los_Angeles": "Los Angeles"};
 let tz = 'Australia/Sydney';
-try { const v = localStorage.getItem('smx-tz'); if (v && CITY[v]) tz = v; } catch (e) { /* storage blocked */ }
-const tzCity = () => CITY[tz] || 'Sydney';
+try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) { /* keep Sydney */ }
+const tzCity = () => 'Your';
 const getTz = () => tz;
-const setTz = (v) => { if (!CITY[v]) return; tz = v; try { localStorage.setItem('smx-tz', v); } catch (e) { /* storage blocked */ } };
+const setTz = () => {};
 const syd = (r) => {
 if (r.start_utc) {
 const d = new Date(r.start_utc);
-const zn = (new Intl.DateTimeFormat(tz.startsWith('America/') ? 'en-US' : (tz.startsWith('Europe/') ? 'en-GB' : 'en-AU'), { timeZone: tz, timeZoneName: 'short' }).formatToParts(d).find((p) => p.type === 'timeZoneName') || {}).value || '';
+const zn = (new Intl.DateTimeFormat(undefined, { timeZone: tz, timeZoneName: 'short' }).formatToParts(d).find((p) => p.type === 'timeZoneName') || {}).value || '';
 return new Intl.DateTimeFormat('en-AU', Object.assign({ timeZone: tz }, optsT)).format(d) + (zn ? ' ' + zn : '') + (r.time_status === 'expected' ? ' (expected)' : '');
 }
 return d3.timeFormat('%a %-d %b')(dayOf(r.date)) + ' · time TBA';
@@ -850,19 +848,6 @@ window.addEventListener('afterprint', () => { document.querySelectorAll('.smx-pa
 
 const smxNext = () => { const s = dash.data('schedule'); return s.status === 'ok' ? (window.SMX.upcoming(s.data)[0] || null) : null; };
 
-/* time zone picker: shows every start time in the chosen city */
-(() => {
-const sel = document.getElementById('smx-tz');
-const labels = () => document.querySelectorAll('.smx-tzname').forEach((x) => { x.textContent = window.SMX.tzCity(); });
-if (sel) {
-sel.value = window.SMX.getTz(); labels();
-sel.addEventListener('change', () => {
-window.SMX.setTz(sel.value); labels();
-['next-local', 'next-when', 'cal-rows', 'up-rows', 'timeline', 'cal-month', 'gcal-list'].forEach((n) => { try { dash.draw(n); } catch (e) { /* not drawn yet */ } });
-if (window.SMX.redrawRaces) window.SMX.redrawRaces();
-});
-}
-})();
 dash.draw('next-label', (el) => { const n = smxNext(); el.textContent = n ? `Round ${n.round} · ${window.SMX.short[n.series]}` + (n.conference ? ' · ' + window.SMX.confLabel[n.conference] : '') : '—'; });
 dash.draw('next-when', (el) => { const n = smxNext(); el.textContent = n ? window.SMX.syd(n) : '—'; });
 dash.draw('next-venue', (el) => { const n = smxNext(); el.textContent = n ? (n.stadium && n.stadium !== 'TBA' ? `${n.venue} · ${n.stadium}` : n.venue) : '—'; });
@@ -914,9 +899,8 @@ svg.append('g').selectAll('circle').data(rows).join('circle')
 .on('pointerenter pointermove', (ev, d) => {
 tip.replaceChildren();
 const a = document.createElement('div'); a.textContent = `Rd ${d.round} · ${d.venue}` + (d.conference ? ' · ' + window.SMX.confLabel[d.conference] : '');
-const b = document.createElement('div'); b.className = 's'; b.textContent = window.SMX.tzCity() + ' · ' + window.SMX.syd(d);
-const c = document.createElement('div'); c.className = 's'; c.textContent = 'You · ' + window.SMX.mine(d);
-tip.append(a, b, c); tip.hidden = false;
+const b = document.createElement('div'); b.className = 's'; b.textContent = 'Your time · ' + window.SMX.syd(d);
+tip.append(a, b); tip.hidden = false;
 const [px, py] = d3.pointer(ev, el);
 const tw = tip.offsetWidth;
 tip.style.left = Math.max(0, Math.min(el.clientWidth - tw, px - tw / 2)) + 'px';
@@ -991,7 +975,7 @@ b.setAttribute('aria-expanded', window.SMX.openRound === key ? 'true' : 'false')
 b.addEventListener('click', () => window.SMX.showMap(key));
 mc.append(b);
 } else { mc.textContent = r.series === 'Supercross' ? 'Not released' : '—'; mc.className = 'muted'; }
-const tzc = mk(window.SMX.syd(r), r.start_utc ? 'hl' : ''); tzc.dataset.l = window.SMX.tzCity();
+const tzc = mk(window.SMX.syd(r), r.start_utc ? 'hl' : ''); tzc.dataset.l = 'Your time';
 tr.append(mk(r.round, 'n'), v, tzc, mk(window.SMX.mine(r)), se, cf, mc);
 tbody.append(tr);
 if (histOpen) {
