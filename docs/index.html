@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="site.css?v=bf7d701f62">
 <link rel="stylesheet" href="insider-banner.css?v=1255989a91">
 <link rel="stylesheet" href="socials.css?v=ca11da4b4f">
-<link rel="stylesheet" href="style.css?v=51cce3b945">
+<link rel="stylesheet" href="style.css?v=023da7e75b">
 <script src="d3.min.js?v=f2094bbf61"></script>
 <script src="dash-shim.js?v=1b6f336c54" data-base="data/"></script>
 </head>
@@ -57,9 +57,6 @@
 <div class="unit-box"><div class="num" data-draw="cd" data-unit="s">—</div><div class="unit">secs</div></div>
 </div>
 <div class="smx-cd-match"><b data-draw="next-venue" data-source="schedule" data-field="venue">—</b> · <span data-draw="next-place" data-source="schedule" data-field="location">—</span></div>
-<div class="smx-tiles">
-<div class="smx-tile"><div class="lbl">Your time</div><div class="note" data-draw="next-mine" data-source="schedule" data-field="start_utc">—</div></div>
-</div>
 <p class="sub">Start times are the event start listed on supermotocross.com. Times are shown in your time, using the time zone on your device.</p>
 </div>
 <div class="smx-nextmap" data-draw="next-map" data-source="track_maps"></div>
@@ -471,7 +468,7 @@
 <button type="button" class="smx-back" data-go="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>More</button>
 <section class="smx-box" id="track-guide">
 <h2>Track guide</h2>
-<p class="sub">Every 2027 venue: when it races in your chosen city's time, its track map, how long SMX has raced there and who won last year. Tap a map to make it bigger.</p>
+<p class="sub">Every 2027 venue: when it races in your time, its track map, how long SMX has raced there and who won last year. Tap a map to make it bigger.</p>
 <div class="tg-filter" role="group" aria-label="Show"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="sx" aria-pressed="false">Supercross</button><button type="button" data-f="mx" aria-pressed="false">Motocross</button><button type="button" data-f="po" aria-pressed="false">Playoffs</button></div>
 <div class="tg-list" data-draw="tracks-list" data-source="schedule track_history track_maps"></div>
 </section>
@@ -729,13 +726,12 @@ const setTz = () => {};
 const syd = (r) => {
 if (r.start_utc) {
 const d = new Date(r.start_utc);
-const zn = (new Intl.DateTimeFormat(undefined, { timeZone: tz, timeZoneName: 'short' }).formatToParts(d).find((p) => p.type === 'timeZoneName') || {}).value || '';
-return new Intl.DateTimeFormat('en-AU', Object.assign({ timeZone: tz }, optsT)).format(d) + (zn ? ' ' + zn : '') + (r.time_status === 'expected' ? ' (expected)' : '');
+return new Intl.DateTimeFormat('en-AU', Object.assign({ timeZone: tz }, optsT)).format(d) + (r.time_status === 'expected' ? ' (expected)' : '');
 }
 return d3.timeFormat('%a %-d %b')(dayOf(r.date)) + ' · time TBA';
 };
 const mine = (r) => {
-if (r.start_utc) return new Intl.DateTimeFormat('en-AU', Object.assign({ timeZoneName: 'short' }, optsT)).format(new Date(r.start_utc)) + (r.time_status === 'expected' ? ' (expected)' : '');
+if (r.start_utc) return new Intl.DateTimeFormat('en-AU', optsT).format(new Date(r.start_utc)) + (r.time_status === 'expected' ? ' (expected)' : '');
 return 'Time TBA';
 };
 const startOf = (r) => (r.start_utc ? new Date(r.start_utc) : dayOf(r.date));

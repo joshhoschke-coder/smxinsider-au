@@ -1240,3 +1240,15 @@ a.smx-story:hover, a.smx-story:focus-visible { border-color: var(--smx-accent); 
 .pk-reg{display:block;margin-top:4px;font-size:12px;color:var(--muted,#9aa7b8);font-weight:500}
 
 table[data-source="schedule"] th:nth-child(4), table[data-source="schedule"] td:nth-child(4) { display: none !important; }
+
+@media (max-width: 560px) {
+  .smx-box { padding: 14px 12px; }
+  .tg-card { padding: 12px 13px; }
+  .tg-map { width: 78px; height: 78px; }
+  .tg-facts > div { grid-template-columns: 1fr; gap: 1px; }
+  .tg-facts dt { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  .pk-reg { margin-bottom: 4px; }
+  .bb-nums { gap: 4px; }
+  .bb-nums b { font-size: 19px; }
+  .bb-nums span { font-size: 9.5px; letter-spacing: 0; }
+}
