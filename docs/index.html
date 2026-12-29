@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="site.css?v=bf7d701f62">
 <link rel="stylesheet" href="insider-banner.css?v=1255989a91">
 <link rel="stylesheet" href="socials.css?v=ca11da4b4f">
-<link rel="stylesheet" href="style.css?v=117ad38e9f">
+<link rel="stylesheet" href="style.css?v=e1ed789565">
 <script src="d3.min.js?v=f2094bbf61"></script>
 <script src="dash-shim.js?v=1b6f336c54" data-base="data/"></script>
 </head>
@@ -463,6 +463,40 @@
 </section>
 </div>
 
+<div class="smx-pane" id="tracks" role="tabpanel" aria-labelledby="nav-more" hidden>
+<button type="button" class="smx-back" data-go="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>More</button>
+<section class="smx-box" id="track-guide">
+<h2>Track guide</h2>
+<p class="sub">Every 2027 venue: when it races in your chosen city's time, its track map, how long SMX has raced there and who won last year. Tap a map to make it bigger.</p>
+<div class="tg-filter" role="group" aria-label="Show"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="sx" aria-pressed="false">Supercross</button><button type="button" data-f="mx" aria-pressed="false">Motocross</button><button type="button" data-f="po" aria-pressed="false">Playoffs</button></div>
+<div class="tg-list" data-draw="tracks-list" data-source="schedule track_history track_maps"></div>
+</section>
+</div>
+<div class="smx-pane" id="brands" role="tabpanel" aria-labelledby="nav-more" hidden>
+<button type="button" class="smx-back" data-go="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>More</button>
+<section class="smx-box" id="brand-battle">
+<h2>Bike brand battle</h2>
+<p class="sub">Which manufacturer won the most in 2026, and who rides for each brand in 2027.</p>
+<div data-draw="brands-out" data-source="teams sx450 sx250e sx250w mx450 mx250 s450 s250"></div>
+</section>
+</div>
+<div class="smx-pane" id="picks" role="tabpanel" aria-labelledby="nav-more" hidden>
+<button type="button" class="smx-back" data-go="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>More</button>
+<section class="smx-box" id="predictions">
+<h2>2027 predictions</h2>
+<p class="sub">Call the 2027 champions before Anaheim 1, then make a graphic of your picks to share.</p>
+<div data-draw="picks-form" data-source="teams schedule"></div>
+<div class="pk-actions" data-draw="picks-sum" data-source="teams"></div>
+</section>
+</div>
+<div class="smx-pane" id="glossary" role="tabpanel" aria-labelledby="nav-more" hidden>
+<button type="button" class="smx-back" data-go="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>More</button>
+<section class="smx-box" id="gloss">
+<h2>Glossary</h2>
+<p class="sub">New to SMX? The words you'll hear on race day. For how the points and playoffs work, see Info.</p>
+<dl class="gl-list" id="gloss-list"></dl>
+</section>
+</div>
 <div class="smx-pane" id="more" role="tabpanel" aria-labelledby="nav-more" hidden>
 <section class="smx-box" id="more-menu">
 <h2>More</h2>
@@ -470,6 +504,26 @@
 <button type="button" class="smx-mlink" data-go="compare">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M14 20v-7M20 20V8"/></svg>
 <span class="ml-txt"><b>Compare riders</b><span>Two riders side by side: 2026 wins, podiums, championship finishes and last 5 races.</span></span>
+<i aria-hidden="true">›</i>
+</button>
+<button type="button" class="smx-mlink" data-go="tracks">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19c3-6 5-2 8-8s5-4 8-6"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="5" r="1.6"/></svg>
+<span class="ml-txt"><b>Track guide</b><span>Every 2027 venue with its map, history and last year’s winners.</span></span>
+<i aria-hidden="true">›</i>
+</button>
+<button type="button" class="smx-mlink" data-go="brands">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="16.5" r="3"/><circle cx="18.5" cy="16.5" r="3"/><path d="M5.5 16.5l4-7h5l4 7M9.5 9.5l-1-3h-2M14.5 9.5l2-3h2"/></svg>
+<span class="ml-txt"><b>Bike brand battle</b><span>2026 wins and podiums by manufacturer, and each brand’s 2027 riders.</span></span>
+<i aria-hidden="true">›</i>
+</button>
+<button type="button" class="smx-mlink" data-go="picks">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+<span class="ml-txt"><b>2027 predictions</b><span>Call the champions before A1 and make a graphic of your picks.</span></span>
+<i aria-hidden="true">›</i>
+</button>
+<button type="button" class="smx-mlink" data-go="glossary">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M8 7h7M8 11h5"/></svg>
+<span class="ml-txt"><b>Glossary</b><span>Heats, LCQ, holeshot, Triple Crown and more, explained.</span></span>
 <i aria-hidden="true">›</i>
 </button>
 <button type="button" class="smx-mlink" data-go="last">
@@ -658,7 +712,7 @@
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
 <span>Info</span>
 </button>
-<button type="button" class="smx-nav" role="tab" id="nav-compare" data-tab="compare" aria-selected="false" hidden><span>Compare</span></button>
+<button type="button" class="smx-nav" role="tab" id="nav-compare" data-tab="compare" aria-selected="false" hidden><span>compare</span></button><button type="button" class="smx-nav" role="tab" id="nav-tracks" data-tab="tracks" aria-selected="false" hidden><span>tracks</span></button><button type="button" class="smx-nav" role="tab" id="nav-brands" data-tab="brands" aria-selected="false" hidden><span>brands</span></button><button type="button" class="smx-nav" role="tab" id="nav-picks" data-tab="picks" aria-selected="false" hidden><span>picks</span></button><button type="button" class="smx-nav" role="tab" id="nav-glossary" data-tab="glossary" aria-selected="false" hidden><span>glossary</span></button>
 <button type="button" class="smx-nav" role="tab" id="nav-more" data-tab="more" aria-selected="false">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
 <span>More</span>
@@ -732,7 +786,7 @@ document.querySelectorAll('.smx-nav').forEach((btn) => {
 btn.addEventListener('click', () => {
 const tab = btn.dataset.tab;
 document.querySelectorAll('.smx-pane').forEach((p) => { p.hidden = p.id !== tab; });
-const inMore = ['more', 'last', 'format', 'compare'].includes(tab);
+const inMore = ['more', 'last', 'format', 'compare', 'tracks', 'brands', 'picks', 'glossary'].includes(tab);
 document.querySelectorAll('.smx-nav').forEach((b) => b.setAttribute('aria-selected', (b === btn || (inMore && b.id === 'nav-more')) ? 'true' : 'false'));
 dash.setLink(tab);
 });
@@ -1283,6 +1337,7 @@ if (p.status !== 'ok' || !p.data || !window.SMX.rider) return null;
 const n = window.SMX.normName(window.SMX.rider);
 return p.data.find((x) => String(x.keys).split('|').includes(n)) || null;
 };
+window.SMX.profileOf = (name) => { const o = window.SMX.rider; window.SMX.rider = name; try { return smxProfile(); } finally { window.SMX.rider = o; } };
 const smxWhere = (r) => 'rider=' + encodeURIComponent(r.rider);
 /* 2026 finishes for a rider with no profile, straight from the ladders */
 window.SMX.results2026 = (name) => {
@@ -2252,227 +2307,6 @@ save.disabled = false;
 };
 })();
 
-/* Compare riders: two riders' 2026 seasons side by side */
-(() => {
-const A = document.getElementById('cmp-a'), B = document.getElementById('cmp-b');
-if (!A || !B) return;
-const norm = (n) => window.SMX.normName(n || '');
-const ord = (v) => { const m = v % 100; return v + ((m > 10 && m < 14) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[v % 10] || 'th')); };
-const known = () => { const m = new Map(); window.SMX.roster().list.forEach((n) => m.set(norm(n), n)); return m; };
-const resolve = (v) => { const k = norm(v); if (!k) return null; const m = known(); return m.get(k) || null; };
-const withRider = (name, fn) => { const o = window.SMX.rider; window.SMX.rider = name; try { return fn(); } finally { window.SMX.rider = o; } };
-const prof = (name) => withRider(name, () => smxProfile());
-const champ = (name, ids) => {
-const n = norm(name);
-for (const [label, id] of ids) {
-const d = dash.data(id);
-const hit = d.status === 'ok' ? d.data.find((x) => norm(x.rider) === n) : null;
-if (hit) return { pos: +hit.pos, txt: `${ord(+hit.pos)} ${label}`, pts: hit.points };
-}
-return null;
-};
-const stats = (name) => {
-const n = norm(name); let w = 0, p = 0, t = 0, starts = 0;
-(window.SMX.last2026 || []).forEach((r) => ['c450', 'c250'].forEach((c) => {
-const top = r[c] && r[c].top; if (!top) return;
-const i = top.findIndex((q) => norm(q[0]) === n); if (i < 0) return;
-t++; if (i < 3) p++; if (i === 0) w++;
-}));
-const l5 = (window.SMX.last5For && window.SMX.last5For(name)) || [];
-const avg = l5.length ? Math.round(l5.reduce((a, r) => a + r.p, 0) / l5.length * 10) / 10 : null;
-const pr = prof(name);
-const team = withRider(name, () => window.SMX.rcTeamHit && window.SMX.rcTeamHit());
-const age = pr && pr.age_2027 ? pr.age_2027 : (pr && pr.born_year ? 2027 - pr.born_year : null);
-return {
-w, p, t, avg, l5: l5.length,
-sx: champ(name, [['450SX', 'sx450'], ['250SX East', 'sx250e'], ['250SX West', 'sx250w']]),
-mx: champ(name, [['450 MX', 'mx450'], ['250 MX', 'mx250']]),
-smx: champ(name, [['450SMX', 's450'], ['250SMX', 's250']]),
-team: team ? team.team : 'Not announced', cls: team && team.cls && team.cls !== 'TBA' ? team.cls : '—',
-mfr: window.SMX.riderMfr(name, pr), age: age ? String(age) : '—',
-from: pr && pr.hometown ? pr.hometown : '—', t26: pr && pr.team_2026 ? pr.team_2026 : '—'
-};
-};
-const el = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
-
-/* Instagram post and story of a comparison (dashboard only: the public site hides these buttons) */
-const shortTeam = (t) => String(t || '').replace(/^Monster Energy /, '').replace(/ Factory Racing$/, '').replace(/ Racing$/, ' Racing');
-const shortName = (n, other) => { const p = n.split(' '), q = other.split(' '); const sur = p.slice(1).join(' '); return sur && sur === q.slice(1).join(' ') ? p[0][0] + '. ' + sur : (sur || n); };
-const cmpRows = (sa, sb) => {
-const pos = (c) => (c ? c.pos : null);
-return [['WINS', sa.w, sb.w, true], ['PODIUMS', sa.p, sb.p, true], ['TOP 10s', sa.t, sb.t, true],
-['SUPERCROSS', pos(sa.sx), pos(sb.sx), false, true], ['MOTOCROSS', pos(sa.mx), pos(sb.mx), false, true], ['SMX', pos(sa.smx), pos(sb.smx), false, true],
-['AVG FINISH · LAST 5', sa.avg, sb.avg, false]];
-};
-async function cmpRender(fmt, a, b, sa, sb) {
-const G = window.SMX.ig; const story = fmt === 'story';
-const W = 1080, H = story ? 1920 : 1350;
-const fam = getComputedStyle(document.getElementById('smx')).fontFamily || 'system-ui, sans-serif';
-try { await document.fonts.ready; } catch (e) { /* ok */ }
-const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
-G.background(ctx, W, H);
-const X = 64, CA = '#F5B800', CB = '#4FC3D9';
-let y = story ? 200 : 88;
-ctx.fillStyle = G.GOLD; ctx.font = `800 24px ${fam}`; G.spaced(ctx, 'SMXINSIDER.AU', X, y, 7);
-y += 40; ctx.fillStyle = G.GREEN2; ctx.font = `800 24px ${fam}`; G.spaced(ctx, 'HEAD TO HEAD · THE 2026 SEASON', X, y, 5);
-y += story ? 40 : 28;
-const colW = (W - X * 2 - 20) / 2, hH = story ? 240 : 176;
-[[a, b, sa, CA, X], [b, a, sb, CB, X + colW + 20]].forEach(([n, o, s, col, x]) => {
-G.rr(ctx, x, y, colW, hH, 22); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill();
-const tc = s.mfr && window.SMX.mfr[s.mfr] ? window.SMX.mfr[s.mfr][1] : G.LINE;
-ctx.save(); G.rr(ctx, x, y, colW, hH, 22); ctx.clip(); ctx.fillStyle = tc; ctx.fillRect(x, y, colW, 10); ctx.restore();
-const parts = n.split(' '); const first = parts[0].toUpperCase(), last = parts.slice(1).join(' ').toUpperCase() || first;
-ctx.fillStyle = '#E6ECF2'; ctx.font = `800 26px ${fam}`; ctx.fillText(first, x + 26, y + 58);
-const fs = G.fit(ctx, last, colW - 52, story ? 72 : 64, 900, fam, 34);
-ctx.font = `italic 900 ${fs}px ${fam}`; ctx.fillStyle = col; ctx.fillText(last, x + 26, y + 58 + fs + 4);
-ctx.font = `700 22px ${fam}`; ctx.fillStyle = G.MUTED;
-const full = shortTeam(s.team) + (s.cls !== '—' ? ' · ' + s.cls : ''); let t = full; while (ctx.measureText(t).width > colW - 52 && t.length > 4) t = t.slice(0, -2);
-if (t !== full) t = t.trim() + '…';
-ctx.fillText(t, x + 26, y + hH - 26);
-});
-y += hH + (story ? 70 : 46);
-ctx.fillStyle = '#FFFFFF'; ctx.font = `italic 900 ${story ? 40 : 34}px ${fam}`; ctx.fillText('2026 BY THE NUMBERS', X, y);
-y += story ? 30 : 20;
-const rows = cmpRows(sa, sb); const rh = story ? 148 : 110; const mid = W / 2, lw = 190;
-const maxN = Math.max(sa.t, sb.t, 1);
-rows.forEach(([l, x1, x2, hi, isPos], i) => {
-const ry = y + i * rh;
-G.rr(ctx, X, ry, W - X * 2, rh - 12, 16); ctx.fillStyle = i % 2 ? 'rgba(0,0,0,0.18)' : 'rgba(0,0,0,0.28)'; ctx.fill();
-const cy = ry + (rh - 12) / 2;
-ctx.textAlign = 'center'; ctx.fillStyle = G.MUTED; ctx.font = `900 ${story ? 21 : 19}px ${fam}`; ctx.fillText(l, mid, cy + 7); 
-const best = x1 == null && x2 == null ? '' : (x2 == null || (x1 != null && (hi ? x1 > x2 : x1 < x2))) ? 'a' : (x1 === x2 ? 'both' : 'b');
-const val = (v) => v == null ? '—' : isPos ? ord(v) : String(v);
-const frac = (v) => v == null ? 0 : hi ? v / maxN : isPos ? Math.max(0.06, (21 - v) / 20) : Math.max(0.06, (21 - Math.min(v, 20)) / 20);
-const barW = mid - lw / 2 - X - 150;
-[[x1, 'a', CA], [x2, 'b', CB]].forEach(([v, who, col]) => {
-const on = best === who || best === 'both';
-const bx = who === 'a' ? mid - lw / 2 - 20 - barW : mid + lw / 2 + 20;
-G.rr(ctx, bx, cy - 9, barW, 18, 9); ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fill();
-const fw = Math.max(0, barW * frac(v));
-if (fw > 0) { G.rr(ctx, who === 'a' ? bx + barW - fw : bx, cy - 9, fw, 18, 9); ctx.fillStyle = col; ctx.globalAlpha = on ? 1 : 0.4; ctx.fill(); ctx.globalAlpha = 1; }
-ctx.font = `italic 900 ${story ? 50 : 44}px ${fam}`; ctx.fillStyle = on && v != null ? '#FFFFFF' : G.MUTED;
-ctx.textAlign = who === 'a' ? 'right' : 'left';
-ctx.fillText(val(v), who === 'a' ? bx - 18 : bx + barW + 18, cy + 16);
-});
-ctx.textAlign = 'left';
-});
-y += rows.length * rh + (story ? 30 : 10);
-ctx.font = `500 ${story ? 22 : 19}px ${fam}`; ctx.fillStyle = G.MUTED;
-ctx.fillText('Overall results across all 31 rounds of 2026. Championship finishes from the final standings.', X, H - (story ? 230 : 104));
-ctx.font = `800 ${story ? 38 : 32}px ${fam}`; ctx.fillStyle = '#FFFFFF'; ctx.fillText(story ? 'Who are you backing?' : 'Who are you backing in 2027?', X, H - (story ? 170 : 56));
-ctx.font = `600 ${story ? 28 : 24}px ${fam}`; ctx.textAlign = 'right'; ctx.fillText('@smxinsider.au', W - X, H - (story ? 170 : 56)); ctx.textAlign = 'left';
-return cv;
-}
-const cmpCaption = (a, b, sa, sb) => {
-const A1 = shortName(a, b), B1 = shortName(b, a);
-const pos = (c) => (c ? ord(c.pos) + (c.txt ? ' (' + c.txt.replace(/^\d+\w\w /, '') + ')' : '') : '—');
-const t = (s) => (s.team && s.team !== 'Not announced' ? shortTeam(s.team) : 'TBA');
-return `HEAD TO HEAD: ${a} v ${b} 🆚
-
-2026 by the numbers:
-🏆 Wins: ${A1} ${sa.w} v ${B1} ${sb.w}
-🥇 Podiums: ${sa.p} v ${sb.p}
-🔟 Top 10s: ${sa.t} v ${sb.t}
-🏟️ Supercross: ${pos(sa.sx)} v ${pos(sb.sx)}
-🌲 Motocross: ${pos(sa.mx)} v ${pos(sb.mx)}
-🏁 SMX: ${pos(sa.smx)} v ${pos(sb.smx)}
-
-2027: ${A1} on ${t(sa)}, ${B1} on ${t(sb)}
-
-Who are you backing in 2027? 👇
-
-Compare any two riders at smxinsider.au 🔗 link in bio
-
-#SMX #Supercross #Motocross #SMX2027 #SMXInsider`;
-};
-const igActs = (a, b, sa, sb) => {
-const wrap = el('div', 'cmp-ig');
-const acts = el('div', 'smx-lr-acts');
-const panel = el('div', 'smx-ig-panel'); panel.hidden = true;
-[['post', 'Post + caption'], ['story', 'Story']].forEach(([fmt, lab]) => {
-const btn = el('button', 'smx-ig-btn', lab); btn.type = 'button';
-btn.setAttribute('aria-label', `Make an Instagram ${fmt} comparing ${a} and ${b}`);
-btn.addEventListener('click', async () => {
-panel.hidden = false; panel.replaceChildren(el('p', 'smx-ig-note', 'Making the graphic…'));
-let cv; try { cv = await cmpRender(fmt, a, b, sa, sb); } catch (e) { panel.replaceChildren(el('p', 'smx-ig-note', 'Could not make the graphic.')); return; }
-const img = el('img', 'smx-ig-img'); img.src = cv.toDataURL('image/png'); img.alt = `Instagram ${fmt}: ${a} v ${b}, 2026 head to head`;
-const row = el('div', 'smx-ig-actions'); const save = el('button', 'smx-ig-save', 'Save image'); save.type = 'button';
-const close = el('button', 'smx-ig-close', 'Close'); close.type = 'button'; row.append(save, close);
-const note = el('p', 'smx-ig-note', fmt === 'story' ? '1080 × 1920 Instagram story.' : '1080 × 1350 Instagram post.');
-const parts = [img, row, note];
-if (fmt === 'post') {
-const lab2 = el('label', 'smx-ig-caplab', 'Caption'); const ta = el('textarea', 'smx-ig-cap'); ta.value = cmpCaption(a, b, sa, sb); ta.rows = 14; ta.id = 'cap-cmp'; lab2.htmlFor = ta.id;
-const copy = el('button', 'smx-ig-save smx-ig-copy', 'Copy caption'); copy.type = 'button';
-copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(ta.value); copy.textContent = 'Copied'; } catch (e) { ta.select(); copy.textContent = 'Select all and copy'; } setTimeout(() => { copy.textContent = 'Copy caption'; }, 2000); });
-parts.push(lab2, ta, copy);
-}
-panel.replaceChildren(...parts);
-close.addEventListener('click', () => { panel.replaceChildren(); panel.hidden = true; });
-let dl = null; try { dl = await claude.use('downloads'); } catch (e) { dl = null; }
-if (!dl) { save.hidden = true; note.textContent += ' Press and hold (or right-click) the image to save it.'; return; }
-save.addEventListener('click', () => { save.disabled = true; cv.toBlob(async (blob) => {
-const name = `smxinsider-compare-${norm(a).replace(/\W+/g, '-')}-v-${norm(b).replace(/\W+/g, '-')}-${fmt}.png`;
-try { await dl.save({ filename: name, data: blob }); note.textContent = 'Saved ' + name + '.'; } catch (e) { note.textContent = e && e.code === 'declined' ? 'Not saved.' : 'Could not save here: press and hold (or right-click) the image to save it.'; }
-save.disabled = false; }, 'image/png'); });
-});
-acts.append(btn);
-});
-wrap.append(acts, panel); return wrap;
-};
-dash.draw('cmp-names', (dl) => { dl.replaceChildren(); window.SMX.roster().list.slice().sort().forEach((n) => { const o = document.createElement('option'); o.value = n; dl.append(o); }); });
-dash.draw('cmp-out', (out) => {
-out.replaceChildren();
-const a = resolve(A.value), b = resolve(B.value);
-if (!a || !b) { out.append(el('p', 'cmp-empty', !A.value && !B.value ? 'Pick two riders above, or tap one of the match-ups.' : 'Pick a rider from the list for both sides.')); return; }
-const sa = stats(a), sb = stats(b);
-const heads = el('div', 'cmp-heads');
-[[a, sa, 'is-a'], [b, sb, 'is-b']].forEach(([n, s, c]) => {
-const h = el('div', 'cmp-head ' + c); const col = s.mfr && window.SMX.mfr[s.mfr] ? window.SMX.mfr[s.mfr][1] : '#24406A'; h.style.setProperty('--team', col);
-const nm = el('button', 'cmp-name', n); nm.type = 'button'; nm.addEventListener('click', () => window.SMX.openRider(n));
-const sub = el('div', 'cmp-sub'); if (s.mfr && window.SMX.mfr[s.mfr]) sub.append(window.SMX.badge(s.mfr)); sub.append(el('span', null, s.team + (s.cls !== '—' ? ' · ' + s.cls : '')));
-h.append(nm, sub); heads.append(h);
-});
-out.append(heads);
-const facts = el('div', 'cmp-facts');
-[['Age in 2027', sa.age, sb.age], ['From', sa.from, sb.from], ['2026 team', sa.t26, sb.t26]].forEach(([l, x, y]) => {
-const r = el('div', 'cmp-fact'); r.append(el('div', 'cmp-fv is-a', x), el('div', 'cmp-fl', l), el('div', 'cmp-fv is-b', y)); facts.append(r);
-});
-out.append(facts);
-const block = (title, rows) => {
-const st = el('div', 'cmp-stats'); st.append(el('h3', null, title));
-rows.forEach(([l, x, y, hi, fmt, max]) => {
-const r = el('div', 'cmp-row');
-const best = x == null && y == null ? null : (y == null || (x != null && (hi ? x > y : x < y))) ? 'a' : (x === y ? 'both' : 'b');
-const side = (v, who) => {
-const s = el('div', 'cmp-side is-' + who + ((best === who || best === 'both') && v != null ? ' is-best' : ''));
-const bar = el('span', 'cmp-bar'); const pct = v == null ? 0 : hi ? (max ? v / max * 100 : 0) : Math.max(6, (21 - v) / 20 * 100);
-bar.style.setProperty('--w', Math.min(100, pct) + '%');
-s.append(bar, el('span', 'cmp-v', v == null ? '—' : fmt(v))); return s;
-};
-r.append(side(x, 'a'), el('div', 'cmp-l', l), side(y, 'b')); st.append(r);
-});
-return st;
-};
-const mx = Math.max(sa.t, sb.t, 1);
-const n0 = (v) => String(v);
-out.append(block('2026 results', [['Wins', sa.w, sb.w, true, n0, mx], ['Podiums', sa.p, sb.p, true, n0, mx], ['Top 10s', sa.t, sb.t, true, n0, mx]]));
-const pos = (c) => (c ? c.pos : null);
-const lab = (s, k) => (s[k] ? s[k].txt.replace(/^\d+\w\w /, '') : '');
-out.append(block('2026 championships', [
-['Supercross' + (lab(sa, 'sx') && lab(sa, 'sx') === lab(sb, 'sx') ? ' · ' + lab(sa, 'sx') : ''), pos(sa.sx), pos(sb.sx), false, ord],
-['Motocross' + (lab(sa, 'mx') && lab(sa, 'mx') === lab(sb, 'mx') ? ' · ' + lab(sa, 'mx') : ''), pos(sa.mx), pos(sb.mx), false, ord],
-['SMX' + (lab(sa, 'smx') && lab(sa, 'smx') === lab(sb, 'smx') ? ' · ' + lab(sa, 'smx') : ''), pos(sa.smx), pos(sb.smx), false, ord],
-['Avg finish, last 5', sa.avg, sb.avg, false, (v) => String(v)]
-]));
-out.append(igActs(a, b, sa, sb));
-out.append(el('p', 'sub cmp-note', 'Wins, podiums and top 10s are overall results across all 31 rounds of 2026, in whichever class each rider raced. Championship finishes are from the final 2026 standings (top 20 shown). Tap a name for the full profile.'));
-});
-const go = () => dash.draw('cmp-out');
-[A, B].forEach((i) => { i.addEventListener('change', go); i.addEventListener('input', () => { if (resolve(i.value)) go(); }); });
-document.getElementById('cmp-swap').addEventListener('click', () => { const t = A.value; A.value = B.value; B.value = t; go(); });
-document.querySelectorAll('.cmp-quick button').forEach((b) => b.addEventListener('click', () => { A.value = b.dataset.a; B.value = b.dataset.b; go(); }));
-})();
-
 /* Home page */
 document.querySelectorAll('.smx-golink, .smx-mlink, .smx-back').forEach((b) => b.addEventListener('click', () => {
 const nav = document.getElementById('nav-' + (b.dataset.go === 'format' ? 'format' : b.dataset.go));
@@ -3187,6 +3021,7 @@ document.addEventListener('cancel', function (e) { var d = e.target; if (d && d.
 }
 })();
 })();</script>
+<script src="more.js?v=96c9b3da48"></script>
 
 </div>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9d67c3f35c604fb88806b0571bb1052e"}'></script><!-- End Cloudflare Web Analytics -->
