@@ -386,6 +386,11 @@
 <li><b>Still to come.</b> 2027 playoff venues haven't been announced, and Motocross start times shown are expected times based on 2026 until the official ones are out.</li>
 </ul>
 </section>
+<section class="smx-box" id="gloss">
+<h2>Glossary</h2>
+<p class="sub">New to SMX? The words you'll hear on race day.</p>
+<dl class="gl-list" id="gloss-list"></dl>
+</section>
 
 <section class="smx-box" id="add-to-calendar">
 <h2>Add to Calendar</h2>
@@ -489,14 +494,6 @@
 <div class="pk-actions" data-draw="picks-sum" data-source="teams"></div>
 </section>
 </div>
-<div class="smx-pane" id="glossary" role="tabpanel" aria-labelledby="nav-more" hidden>
-<button type="button" class="smx-back" data-go="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>More</button>
-<section class="smx-box" id="gloss">
-<h2>Glossary</h2>
-<p class="sub">New to SMX? The words you'll hear on race day. For how the points and playoffs work, see Info.</p>
-<dl class="gl-list" id="gloss-list"></dl>
-</section>
-</div>
 <div class="smx-pane" id="more" role="tabpanel" aria-labelledby="nav-more" hidden>
 <section class="smx-box" id="more-menu">
 <h2>More</h2>
@@ -521,11 +518,6 @@
 <span class="ml-txt"><b>2027 predictions</b><span>Call the champions before A1 and make a graphic of your picks.</span></span>
 <i aria-hidden="true">›</i>
 </button>
-<button type="button" class="smx-mlink" data-go="glossary">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M8 7h7M8 11h5"/></svg>
-<span class="ml-txt"><b>Glossary</b><span>Heats, LCQ, holeshot, Triple Crown and more, explained.</span></span>
-<i aria-hidden="true">›</i>
-</button>
 <button type="button" class="smx-mlink" data-go="last">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2"/><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 4v4.5H8"/></svg>
 <span class="ml-txt"><b>2026 season</b><span>Every round of last season: qualifiers, heats, mains and motos, with graphics.</span></span>
@@ -533,7 +525,7 @@
 </button>
 <button type="button" class="smx-mlink" data-go="format">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
-<span class="ml-txt"><b>Info</b><span>How the SMX ladder, points and playoffs work.</span></span>
+<span class="ml-txt"><b>Info &amp; glossary</b><span>How the SMX ladder, points and playoffs work, and race-day words explained.</span></span>
 <i aria-hidden="true">›</i>
 </button>
 </div>
@@ -712,7 +704,7 @@
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
 <span>Info</span>
 </button>
-<button type="button" class="smx-nav" role="tab" id="nav-compare" data-tab="compare" aria-selected="false" hidden><span>compare</span></button><button type="button" class="smx-nav" role="tab" id="nav-tracks" data-tab="tracks" aria-selected="false" hidden><span>tracks</span></button><button type="button" class="smx-nav" role="tab" id="nav-brands" data-tab="brands" aria-selected="false" hidden><span>brands</span></button><button type="button" class="smx-nav" role="tab" id="nav-picks" data-tab="picks" aria-selected="false" hidden><span>picks</span></button><button type="button" class="smx-nav" role="tab" id="nav-glossary" data-tab="glossary" aria-selected="false" hidden><span>glossary</span></button>
+<button type="button" class="smx-nav" role="tab" id="nav-compare" data-tab="compare" aria-selected="false" hidden><span>compare</span></button><button type="button" class="smx-nav" role="tab" id="nav-tracks" data-tab="tracks" aria-selected="false" hidden><span>tracks</span></button><button type="button" class="smx-nav" role="tab" id="nav-brands" data-tab="brands" aria-selected="false" hidden><span>brands</span></button><button type="button" class="smx-nav" role="tab" id="nav-picks" data-tab="picks" aria-selected="false" hidden><span>picks</span></button>
 <button type="button" class="smx-nav" role="tab" id="nav-more" data-tab="more" aria-selected="false">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
 <span>More</span>
@@ -786,7 +778,7 @@ document.querySelectorAll('.smx-nav').forEach((btn) => {
 btn.addEventListener('click', () => {
 const tab = btn.dataset.tab;
 document.querySelectorAll('.smx-pane').forEach((p) => { p.hidden = p.id !== tab; });
-const inMore = ['more', 'last', 'format', 'compare', 'tracks', 'brands', 'picks', 'glossary'].includes(tab);
+const inMore = ['more', 'last', 'format', 'compare', 'tracks', 'brands', 'picks'].includes(tab);
 document.querySelectorAll('.smx-nav').forEach((b) => b.setAttribute('aria-selected', (b === btn || (inMore && b.id === 'nav-more')) ? 'true' : 'false'));
 dash.setLink(tab);
 });
