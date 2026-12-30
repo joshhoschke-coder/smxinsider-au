@@ -80,7 +80,7 @@
 <h2>2026 champions</h2>
 <p class="sub">Every title from last season. Tap a name for the rider's profile.</p>
 <div class="smx-champs-grid" data-draw="home-champs" data-source="sx450"></div>
-<button type="button" class="smx-golink" data-go="ladder">Full ladders →</button>
+<button type="button" class="smx-golink" data-go="last">2026 ladders →</button>
 </section>
 </div>
 
@@ -119,71 +119,7 @@
 </div>
 <div class="smx-last" data-draw="last-list" data-source="schedule"></div>
 <p class="sub smx-last-foot">Supercross points are for the night (Triple Crowns score the overall result). Motocross points add up both motos. Playoff points are for the overall result, doubled at Playoff 2 and tripled at the Final (seeding points aren't included). Results from Racer X, ProMotocross.com, SMX and Cycle News.</p>
-</div>
-
-<div class="smx-pane" id="teams" role="tabpanel" aria-labelledby="nav-teams" hidden>
-<div><span class="smx-kicker">2027 teams</span></div>
-<p class="lede">Pick a team or a rider to see their 2027 line-up, profile, signings and latest news. Confirmed signings only, and more are still to come.</p>
-<div class="smx-tlayout">
-<nav class="smx-tpick" aria-label="Pick a team">
-<div class="smx-tmode" role="group" aria-label="Pick by">
-<button type="button" class="smx-tmodebtn" data-mode="team" aria-pressed="true">Teams</button>
-<button type="button" class="smx-tmodebtn" data-mode="rider" aria-pressed="false">Riders</button>
-</div>
-<label class="smx-tsel-wrap" data-for="team"><span class="smx-vh">Team</span><select class="smx-tsel" id="team-sel" data-draw="team-sel" data-source="teams"></select></label>
-<label class="smx-tsel-wrap" data-for="rider" hidden><span class="smx-vh">Rider</span><select class="smx-tsel" id="rider-sel" data-draw="rider-sel" data-source="teams"></select></label>
-<div class="smx-tlist" data-for="team" data-draw="team-pick" data-source="teams"></div>
-<div class="smx-tlist" data-for="rider" data-draw="rider-pick" data-source="teams" hidden></div>
-</nav>
-<div class="smx-tmain" id="rider-view" hidden>
-<div class="smx-tbanner" data-draw="rider-banner" data-source="teams">—</div>
-<div class="smx-fav-row">
-<button type="button" class="smx-fav" id="rider-fav" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"></path></svg><span id="rider-fav-lbl">Follow this rider</span></button>
-<span class="smx-fav-note" id="rider-fav-note">Follow one 450 and one 250 rider.</span>
-</div>
-<section class="smx-box">
-<h2>Profile</h2>
-<dl class="smx-dl smx-rprof" data-draw="rider-prof" data-source="rider_profiles"></dl>
-<p class="sub smx-rprof-note">"From" is the hometown on the official 2026 SMX entry lists, which isn't always where a rider was born. Birth year and previous teams were compiled by Claude and are left as "Not confirmed" where unsure.</p>
-</section>
-<section class="smx-box">
-<h2>Signings</h2>
-<p class="sub">His confirmed moves for 2027.</p>
-<ul class="smx-moves" data-draw="rider-moves" data-source="signings"></ul>
-</section>
-<section class="smx-box">
-<h2>Latest news</h2>
-<p class="sub">Stories that name him.</p>
-<ul class="smx-news" data-draw="rider-news" data-source="news"></ul>
-</section>
-</div>
-<div class="smx-tmain" id="team-view">
-<div class="smx-tbanner" data-draw="team-banner" data-source="teams">—</div>
-<div class="smx-fav-row">
-<button type="button" class="smx-fav" id="team-fav" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"></path></svg><span id="team-fav-lbl">Make this my team</span></button>
-<span class="smx-fav-note" id="team-fav-note">The Teams page opens on your team each time you visit, on this device.</span>
-</div>
-<section class="smx-box">
-<h2>2027 riders</h2>
-<p class="sub">Tap a rider for his profile. Under each name is how he finished in 2026.</p>
-<div data-draw="team-riders" data-source="teams"></div>
-</section>
-<section class="smx-box">
-<h2>Signings</h2>
-<p class="sub">Every confirmed move to, from or within this team for 2027, newest first.</p>
-<ul class="smx-moves" data-draw="team-moves" data-source="signings"></ul>
-</section>
-<section class="smx-box">
-<h2>Latest news</h2>
-<p class="sub">Stories that name this team or one of its riders.</p>
-<ul class="smx-news" data-draw="team-news" data-source="news"></ul>
-</section>
-</div>
-</div>
-</div>
-
-<div class="smx-pane" id="ladder" role="tabpanel" aria-labelledby="nav-ladder" hidden>
-<div><span class="smx-kicker">Championship ladders</span></div>
+<div class="smx-last-lad"><span class="smx-kicker">Final 2026 ladders</span></div>
 <div class="smx-switches">
 <div class="smx-league" role="group" aria-label="Championship">
 <button type="button" class="smx-pick" data-pick="series" data-val="sx" aria-pressed="false">Supercross</button>
@@ -195,7 +131,7 @@
 <button type="button" class="smx-pick" data-pick="cls" data-val="250" aria-pressed="false">250</button>
 </div>
 </div>
-<p class="lede">Final 2026 standings, the latest there are. Every ladder resets for 2027: Supercross from Anaheim 1, Motocross from Fox Raceway, and SMX across all 28 rounds and the playoffs. 250 Supercross runs as separate East and West divisions.</p>
+<p class="lede">How every 2026 championship finished. 250 Supercross ran as separate East and West divisions.</p>
 <p class="smx-mine-key" data-mine-key hidden></p>
 
 <div class="smx-group" data-group="smx-450">
@@ -320,6 +256,72 @@
 </div>
 </section>
 </div>
+</div>
+
+<div class="smx-pane" id="teams" role="tabpanel" aria-labelledby="nav-teams" hidden>
+<div><span class="smx-kicker">2027 teams</span></div>
+<p class="lede">Pick a team or a rider to see their 2027 line-up, profile, signings and latest news. Confirmed signings only, and more are still to come.</p>
+<div class="smx-tlayout">
+<nav class="smx-tpick" aria-label="Pick a team">
+<div class="smx-tmode" role="group" aria-label="Pick by">
+<button type="button" class="smx-tmodebtn" data-mode="team" aria-pressed="true">Teams</button>
+<button type="button" class="smx-tmodebtn" data-mode="rider" aria-pressed="false">Riders</button>
+</div>
+<label class="smx-tsel-wrap" data-for="team"><span class="smx-vh">Team</span><select class="smx-tsel" id="team-sel" data-draw="team-sel" data-source="teams"></select></label>
+<label class="smx-tsel-wrap" data-for="rider" hidden><span class="smx-vh">Rider</span><select class="smx-tsel" id="rider-sel" data-draw="rider-sel" data-source="teams"></select></label>
+<div class="smx-tlist" data-for="team" data-draw="team-pick" data-source="teams"></div>
+<div class="smx-tlist" data-for="rider" data-draw="rider-pick" data-source="teams" hidden></div>
+</nav>
+<div class="smx-tmain" id="rider-view" hidden>
+<div class="smx-tbanner" data-draw="rider-banner" data-source="teams">—</div>
+<div class="smx-fav-row">
+<button type="button" class="smx-fav" id="rider-fav" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"></path></svg><span id="rider-fav-lbl">Follow this rider</span></button>
+<span class="smx-fav-note" id="rider-fav-note">Follow one 450 and one 250 rider.</span>
+</div>
+<section class="smx-box">
+<h2>Profile</h2>
+<dl class="smx-dl smx-rprof" data-draw="rider-prof" data-source="rider_profiles"></dl>
+<p class="sub smx-rprof-note">"From" is the hometown on the official 2026 SMX entry lists, which isn't always where a rider was born. Birth year and previous teams were compiled by Claude and are left as "Not confirmed" where unsure.</p>
+</section>
+<section class="smx-box">
+<h2>Signings</h2>
+<p class="sub">His confirmed moves for 2027.</p>
+<ul class="smx-moves" data-draw="rider-moves" data-source="signings"></ul>
+</section>
+<section class="smx-box">
+<h2>Latest news</h2>
+<p class="sub">Stories that name him.</p>
+<ul class="smx-news" data-draw="rider-news" data-source="news"></ul>
+</section>
+</div>
+<div class="smx-tmain" id="team-view">
+<div class="smx-tbanner" data-draw="team-banner" data-source="teams">—</div>
+<div class="smx-fav-row">
+<button type="button" class="smx-fav" id="team-fav" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"></path></svg><span id="team-fav-lbl">Make this my team</span></button>
+<span class="smx-fav-note" id="team-fav-note">The Teams page opens on your team each time you visit, on this device.</span>
+</div>
+<section class="smx-box">
+<h2>2027 riders</h2>
+<p class="sub">Tap a rider for his profile. Under each name is how he finished in 2026.</p>
+<div data-draw="team-riders" data-source="teams"></div>
+</section>
+<section class="smx-box">
+<h2>Signings</h2>
+<p class="sub">Every confirmed move to, from or within this team for 2027, newest first.</p>
+<ul class="smx-moves" data-draw="team-moves" data-source="signings"></ul>
+</section>
+<section class="smx-box">
+<h2>Latest news</h2>
+<p class="sub">Stories that name this team or one of its riders.</p>
+<ul class="smx-news" data-draw="team-news" data-source="news"></ul>
+</section>
+</div>
+</div>
+</div>
+
+<div class="smx-pane" id="ladder" role="tabpanel" aria-labelledby="nav-ladder" hidden>
+<div><span class="smx-kicker">2027 ladders</span></div>
+<div data-draw="l27" data-source="teams signings"></div>
 </div>
 
 <div class="smx-pane" id="news" role="tabpanel" aria-labelledby="nav-news" hidden>
@@ -612,7 +614,7 @@
 </button>
 <button type="button" class="smx-mlink" data-go="last">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2"/><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 4v4.5H8"/></svg>
-<span class="ml-txt"><b>2026 season</b><span>Every round of last season: qualifiers, heats, mains and motos, with graphics.</span></span>
+<span class="ml-txt"><b>2026 season</b><span>Every round of last season, plus the final 2026 ladders.</span></span>
 <i aria-hidden="true">›</i>
 </button>
 <button type="button" class="smx-mlink" data-go="format">

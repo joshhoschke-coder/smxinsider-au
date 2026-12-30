@@ -579,6 +579,40 @@ window.insTeamImage({ mark: document.querySelector('.smx-mark svg'), brand: ['SM
 });
 })();
 
+
+/* ---------- 2027 ladder: every announced rider, A to Z, until the first points are scored ---------- */
+(() => {
+let cls = '450';
+dash.draw('l27', (root) => {
+root.replaceChildren();
+const rows = teamRows().filter((r) => r.rider && r.cls === cls);
+const sw = el('div', 'smx-league'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Class');
+['450', '250'].forEach((c) => { const b = el('button', 'smx-pick', c); b.type = 'button'; b.setAttribute('aria-pressed', c === cls ? 'true' : 'false'); b.addEventListener('click', () => { cls = c; dash.draw('l27'); }); sw.append(b); });
+const wrapSw = el('div', 'smx-switches'); wrapSw.append(sw); root.append(wrapSw);
+root.append(el('p', 'lede', 'The 2027 season starts at Anaheim 1. Until the first points are scored, every announced 2027 rider is listed here in alphabetical order on 0 points. Last season’s final ladders are under More › 2026 season.'));
+const box = el('section', 'smx-box');
+box.append(el('h2', null, cls + ' riders'));
+const div = (r) => (/250SX West/i.test(r.note || '') ? 'West' : /250SX East/i.test(r.note || '') ? 'East' : 'TBA');
+box.append(el('p', 'sub', `${rows.length} announced riders, sorted by surname.` + (cls === '250' ? ' Division is their 250SX region, where it has been announced.' : '')));
+if (!rows.length) { box.append(el('p', 'sub', MX.ok('teams') ? 'No riders announced yet.' : 'Loading the 2027 riders…')); root.append(box); return; }
+const last = (n) => n.split(' ').slice(-1)[0];
+const list = rows.slice().sort((a, b) => last(a.rider).localeCompare(last(b.rider)) || a.rider.localeCompare(b.rider));
+const wrap = el('div', 'smx-wrap'); const t = el('table', 'smx-l27');
+const hr = el('tr'); ['#', 'Rider', 'Team'].concat(cls === '250' ? ['Division'] : []).concat(['Pts']).forEach((h) => { hr.append(el('th', h === '#' || h === 'Pts' ? 'n' : null, h)); });
+const th = el('thead'); th.append(hr); t.append(th);
+const tb = el('tbody');
+list.forEach((r) => {
+const tr = el('tr');
+const nm = el('td'); const w = el('span', 'l27-rider'); if (r.manufacturer && window.SMX.mfr[r.manufacturer]) w.append(window.SMX.badge(r.manufacturer)); w.append(window.SMX.nameBtn ? window.SMX.nameBtn(r.rider) : el('span', null, r.rider)); nm.append(w);
+tr.append(el('td', 'n', '–'), nm, el('td', 'l27-team', shortTeam(r.team)));
+if (cls === '250') { const d = div(r); tr.append(el('td', null, d === 'TBA' ? 'Not announced' : d)); }
+tr.append(el('td', 'n', '0'));
+tb.append(tr);
+});
+t.append(tb); wrap.append(t); box.append(wrap); root.append(box);
+});
+})();
+
 })();
 
 /* Share to story: a 1080×1920 picture of a finished daily game. Coloured squares and arrows only, so it never gives away the answer. */

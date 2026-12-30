@@ -1386,3 +1386,7 @@ table[data-source="schedule"] th:nth-child(4), table[data-source="schedule"] td:
 .tm-foot { margin-top: 10px; }
 @media (max-width: 640px) { .tm-line { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .tm-field { padding: 10px; } }
 @media (max-width: 640px) { .tm-line > .tm-slot:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+.smx-l27 .l27-rider { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.smx-l27 .l27-team { color: var(--smx-muted); font-size: 13px; }
+.smx-last-lad { margin-top: 28px; }
