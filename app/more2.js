@@ -429,11 +429,15 @@ st.done = p.name === a.name ? 'won' : 'lost'; st.stats.played++;
 if (st.done === 'won') { st.stats.won++; st.stats.streak = st.stats.last === gameNo(st.day) - 1 ? st.stats.streak + 1 : 1; st.stats.best = Math.max(st.stats.best, st.stats.streak); } else st.stats.streak = 0;
 st.stats.last = gameNo(st.day);
 }
-save(); q.value = ''; dash.draw('gr-board');
+save(); q.value = ''; dash.draw('gr-board'); dash.draw('gr-home-status');
 };
 go.addEventListener('click', guess);
 q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); guess(); } });
 q.addEventListener('input', () => { err.textContent = ''; });
+dash.draw('gr-home-status', (elx) => {
+fresh(); const n = (st.guesses || []).length;
+elx.textContent = st.done === 'won' ? 'Solved today in ' + n + (n === 1 ? ' guess' : ' guesses') + (st.stats.streak > 1 ? ' · ' + st.stats.streak + '-day streak' : '') + '. Back tomorrow!' : st.done ? 'Today’s rider beat you. A new one at midnight.' : n ? 'Keep going: ' + (MAX - n) + ' guesses left today ›' : 'Play today’s game ›';
+});
 dash.draw('gr-names', (dl) => { dl.replaceChildren(); const P = pool(); if (!P) return; P.all.forEach((p) => { const o = new Option(p.name, p.name); o.label = shortTeam(p.team) + ' · ' + p.cls; dl.append(o); }); });
 dash.draw('gr-board', (root) => {
 fresh(); root.replaceChildren();
@@ -463,7 +467,14 @@ const t = 'SMXInsider.au Guess the rider #' + gameNo(st.day) + ' ' + (st.done ==
 if (navigator.share) navigator.share({ text: t }).catch(() => {});
 else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { note.textContent = 'Copied. Paste it anywhere.'; }, () => { note.textContent = 'Could not copy here.'; });
 });
-const row = el('div', 'gp-share'); row.append(sh, note); res.append(row); root.append(res);
+const story = el('button', 'pk-share tm-ghost', 'Share to story'); story.type = 'button';
+story.addEventListener('click', () => {
+const [y, m, d] = st.day.split('-').map(Number);
+window.insStory({ mark: document.querySelector('.smx-mark svg'), brand: ['SMX', 'Insider'], tag: 'SUPERMOTOCROSS  ·  DAILY GAME', title: 'GUESS THE RIDER', sub: '#' + gameNo(st.day) + '  ·  ' + new Date(y, m - 1, d).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }), won: st.done === 'won', n, max: MAX,
+cols: ['Team', 'Class', 'From', 'Podiums', 'Wins'], rows: st.guesses.map((g) => score(P.byName.get(g.toLowerCase()), a)), stats: [['PLAYED', st.stats.played], ['WON', st.stats.won], ['STREAK', st.stats.streak], ['BEST', st.stats.best]],
+cta: 'Can you beat me? Play at smxinsider.au', handle: '@smxinsider.au', file: 'smxinsider-guess-' + gameNo(st.day) + '.png', note });
+});
+const row = el('div', 'gp-share'); row.append(sh, story, note); res.append(row); root.append(res);
 }
 if (!n) { root.append(el('p', 'gp-empty', 'Start typing a name above. Every rider on a 2027 team counts as a guess.')); return; }
 const LAB = ['Team', 'Class', 'From', '2026 podiums', '2026 wins'];
@@ -482,4 +493,214 @@ root.append(row);
 });
 });
 })();
+
+/* ---------- Pick your team: a dream team of three 450 riders and three 250 riders ---------- */
+(() => {
+const field = document.getElementById('tm-field'), msg = document.getElementById('tm-msg');
+if (!field) return;
+const KEY = 'smxinsider-pickteam';
+const SLOTS = [['450', 1], ['450', 2], ['450', 3], ['250', 1], ['250', 2], ['250', 3]];
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { st = {}; }
+st.picks = st.picks || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage blocked */ } };
+const pool = () => {
+const seen = new Set(), out = [];
+teamRows().forEach((r) => { if (!r.rider || (r.cls !== '450' && r.cls !== '250') || seen.has(r.rider)) return; seen.add(r.rider); out.push({ name: r.rider, team: r.team, mfr: r.manufacturer, cls: r.cls, pts: both(r.rider).pts }); });
+return out.sort((a, b) => a.name.localeCompare(b.name));
+};
+const keyOf = (c, n) => c + '-' + n;
+const mfr = (m) => window.SMX.mfr && window.SMX.mfr[m];
+dash.draw('tm-field', (root) => {
+root.replaceChildren();
+const P = pool();
+if (!P.length) { root.append(el('p', 'sub', 'Loading the 2027 riders…')); return; }
+const by = new Map(P.map((p) => [p.name, p]));
+Object.keys(st.picks).forEach((k) => { if (!by.has(st.picks[k])) delete st.picks[k]; });
+['450', '250'].forEach((cls) => {
+root.append(el('h3', 'tm-h', cls + ' class'));
+const line = el('div', 'tm-line');
+SLOTS.filter((s) => s[0] === cls).forEach(([c, n]) => {
+const k = keyOf(c, n), cur = st.picks[k] ? by.get(st.picks[k]) : null;
+const card = el('label', 'tm-slot'); const m = cur && mfr(cur.mfr);
+if (m) card.style.setProperty('--tc', m[1]);
+const top = el('span', 'tm-top'); top.append(el('b', 'tm-no', String(n)), el('span', 'tm-pos', c + ' rider ' + n));
+const s = document.createElement('select'); s.className = 'smx-tsel tm-sel'; s.dataset.ddMin = '330'; s.setAttribute('aria-label', c + ' rider ' + n);
+s.append(new Option('Pick a rider', ''));
+// this class's riders first, then the other class; each rider tagged with his bike
+[c, c === '450' ? '250' : '450'].forEach((g) => {
+const list = P.filter((p) => p.cls === g); if (!list.length) return;
+const og = document.createElement('optgroup'); og.label = g + ' riders';
+list.forEach((p) => {
+const o = new Option(p.name + ' · ' + shortTeam(p.team) + (p.mfr ? ' · ' + p.mfr : ''), p.name);
+o.dataset.label = p.name + ' · ' + shortTeam(p.team);
+const mm = mfr(p.mfr); if (p.mfr) { o.dataset.tag = mm ? mm[0] : p.mfr; if (mm) { o.dataset.tagBg = mm[1]; o.dataset.tagFg = mm[2]; } }
+og.append(o);
+});
+s.append(og);
+});
+s.value = cur ? cur.name : '';
+s.addEventListener('change', () => {
+const v = s.value;
+if (v) Object.keys(st.picks).forEach((x) => { if (st.picks[x] === v && x !== k) { delete st.picks[x]; msg.textContent = v + ' moved to ' + c + ' rider ' + n + '.'; } });
+if (v) st.picks[k] = v; else delete st.picks[k];
+save(); dash.draw('tm-field');
+});
+card.append(top, s);
+if (cur) { const t = el('span', 'tm-team'); if (m) t.append(window.SMX.badge(cur.mfr)); t.append(' ' + shortTeam(cur.team) + (cur.cls !== c ? ' · races ' + cur.cls : '')); card.append(t); }
+line.append(card);
+});
+root.append(line);
+});
+});
+document.getElementById('tm-fill').addEventListener('click', () => {
+const P = pool(); if (!P.length) return;
+const used = new Set(Object.values(st.picks)); let filled = 0;
+SLOTS.forEach(([c, n]) => {
+const k = keyOf(c, n); if (st.picks[k]) return;
+const p = P.filter((x) => x.cls === c && !used.has(x.name)).sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name))[0];
+if (p) { st.picks[k] = p.name; used.add(p.name); filled++; }
+});
+save(); msg.textContent = filled ? 'Filled ' + filled + (filled === 1 ? ' spot' : ' spots') + ' with the riders who scored the most points in 2026. Change any of them.' : 'Every spot is already picked.';
+dash.draw('tm-field');
+});
+document.getElementById('tm-clear').addEventListener('click', () => { st.picks = {}; save(); msg.textContent = 'Cleared.'; dash.draw('tm-field'); });
+document.getElementById('tm-save').addEventListener('click', () => {
+const P = pool(), by = new Map(P.map((p) => [p.name, p]));
+const n = SLOTS.filter(([c, i]) => st.picks[keyOf(c, i)]).length;
+if (n < SLOTS.length) { msg.textContent = 'Pick all 6 riders first (' + n + ' of 6 so far). "Fill empty spots" can do the rest.'; return; }
+const rows = [];
+['450', '250'].forEach((cls) => {
+rows.push({ head: cls + ' class' });
+SLOTS.filter((s) => s[0] === cls).forEach(([c, i]) => { const p = by.get(st.picks[keyOf(c, i)]), m = mfr(p.mfr); rows.push({ no: i, name: p.name, sub: shortTeam(p.team) + (p.mfr ? ' · ' + p.mfr : ''), color: m ? m[1] : '#12804A' }); });
+});
+window.insTeamImage({ mark: document.querySelector('.smx-mark svg'), brand: ['SMX', 'Insider'], tag: 'SUPERMOTOCROSS  ·  PICK YOUR TEAM', kicker: 'MY 2027 TEAM', title: 'Dream team', rows, cta: 'Pick yours at smxinsider.au', handle: '@smxinsider.au', file: 'my-smx-dream-team.png', note: msg });
+});
 })();
+
+})();
+
+/* Share to story: a 1080×1920 picture of a finished daily game. Coloured squares and arrows only, so it never gives away the answer. */
+window.insStory = function (o) {
+  var W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var x = cv.getContext('2d'), F = getComputedStyle(document.body).fontFamily || 'sans-serif';
+  function rr(px, py, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(px, py, w, h, r); else x.rect(px, py, w, h); }
+  function paint(logo) {
+    x.fillStyle = '#0A1A2F'; x.fillRect(0, 0, W, H);
+    var g = x.createRadialGradient(W, 160, 0, W, 160, 900); g.addColorStop(0, 'rgba(18,128,74,.34)'); g.addColorStop(1, 'rgba(18,128,74,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    g = x.createLinearGradient(0, H - 700, 0, H); g.addColorStop(0, 'rgba(12,54,54,0)'); g.addColorStop(1, '#0C3636'); x.fillStyle = g; x.fillRect(0, H - 700, W, 700);
+    [['#F5B800', 783, 385], ['#12804A', 839, 302], ['#F5B800', 895, 219]].forEach(function (s) { x.fillStyle = s[0]; x.globalAlpha = .92; x.beginPath(); x.moveTo(s[1], 0); x.lineTo(s[1] + 37, 0); x.lineTo(W, s[2]); x.lineTo(W, s[2] + 55); x.closePath(); x.fill(); });
+    x.globalAlpha = 1;
+    if (logo) x.drawImage(logo, 88, 110, 106, 125);
+    x.font = '800 58px ' + F; x.fillStyle = '#F4F6F8'; x.fillText(o.brand[0], 224, 182); var w = x.measureText(o.brand[0]).width;
+    x.fillStyle = '#F5B800'; x.fillText(o.brand[1], 224 + w, 182); w += x.measureText(o.brand[1]).width;
+    x.fillStyle = '#12804A'; rr(224 + w + 14, 146, 64, 44, 10); x.fill(); x.fillStyle = '#FFFFFF'; x.font = '800 30px ' + F; x.fillText('.au', 224 + w + 26, 178);
+    x.fillStyle = '#DCE4EE'; x.font = '600 24px ' + F; x.fillText(o.tag, 226, 220);
+    x.font = '800 30px ' + F; var tw = x.measureText(o.title).width;
+    x.fillStyle = '#F5B800'; rr(88, 330, tw + 44, 58, 29); x.fill();
+    x.fillStyle = '#0A1A2F'; x.fillText(o.title, 110, 370);
+    x.fillStyle = '#A9B8CC'; x.font = '700 32px ' + F; x.fillText(o.sub, 88 + tw + 70, 370);
+    x.fillStyle = o.won ? '#F5B800' : '#F4F6F8'; x.font = 'italic 900 170px ' + F; x.fillText((o.won ? o.n : 'X') + '/' + o.max, 80, 560);
+    x.fillStyle = '#F4F6F8'; x.font = 'italic 900 56px ' + F;
+    x.fillText(o.won ? (o.n <= 2 ? 'Genius!' : o.n <= 4 ? 'Got him!' : o.n <= 6 ? 'Nice work!' : 'Phew, just!') : 'Stumped me today', 88, 640);
+    var cols = o.cols.length, gap = 12, sz = Math.min(92, Math.floor((W - 176 - (cols - 1) * gap) / cols)), gw = cols * sz + (cols - 1) * gap, gx = (W - gw) / 2, gy = 724;
+    x.font = '800 16px ' + F; x.fillStyle = '#A9B8CC'; x.textAlign = 'center';
+    o.cols.forEach(function (h, i) { x.fillText(h.toUpperCase(), gx + i * (sz + gap) + sz / 2, gy - 18); });
+    for (var r = 0; r < o.max; r++) for (var c = 0; c < cols; c++) {
+      var cell = o.rows[r] && o.rows[r][c], v = cell ? cell[0] : '', px = gx + c * (sz + gap), py = gy + r * (sz + gap);
+      rr(px, py, sz, sz, 16);
+      if (v) { x.fillStyle = v === 'g' ? '#12804A' : v === 'y' ? '#F5B800' : '#1B3355'; x.fill(); if (v === 'n') { x.strokeStyle = '#2C4A75'; x.lineWidth = 2; x.stroke(); } }
+      else { x.strokeStyle = 'rgba(169,184,204,.22)'; x.lineWidth = 2; x.setLineDash([8, 8]); x.stroke(); x.setLineDash([]); }
+      if (v && cell[1]) { x.fillStyle = v === 'y' ? '#3A2A00' : '#FFFFFF'; x.font = '900 ' + Math.round(sz * .46) + 'px ' + F; x.fillText(cell[1], px + sz / 2, py + sz / 2 + sz * .16); }
+      if (v === 'g') { var k = sz / 92; x.strokeStyle = '#FFFFFF'; x.lineWidth = 9 * k; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(px + 28 * k, py + 48 * k); x.lineTo(px + 41 * k, py + 61 * k); x.lineTo(px + 66 * k, py + 35 * k); x.stroke(); }
+    }
+    x.textAlign = 'left';
+    var by = gy + o.max * (sz + gap) + 24;
+    o.stats.forEach(function (s, i) {
+      var bx = 88 + i * 232; x.fillStyle = '#10243F'; x.strokeStyle = '#24406A'; x.lineWidth = 2; rr(bx, by, 212, 104, 20); x.fill(); x.stroke();
+      x.fillStyle = '#F5B800'; x.font = 'italic 900 54px ' + F; x.fillText(String(s[1]), bx + 24, by + 58); x.fillStyle = '#A9B8CC'; x.font = '800 20px ' + F; x.fillText(s[0], bx + 24, by + 88);
+    });
+    if (!o.stats.length) by -= 128;
+    x.strokeStyle = '#24406A'; x.lineWidth = 2; x.beginPath(); x.moveTo(88, by + 136); x.lineTo(W - 88, by + 136); x.stroke();
+    x.fillStyle = '#F4F6F8'; x.font = '800 36px ' + F; x.fillText(o.cta, 88, by + 196);
+    x.fillStyle = '#F5B800'; x.font = '800 30px ' + F; x.fillText(o.handle, 88, by + 242);
+    cv.toBlob(function (b) {
+      if (!b) { o.note.textContent = 'Could not make the image here.'; return; }
+      var file = new File([b], o.file, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(function () {}); return; }
+      var plain = function () {
+        var ln = document.createElement('a'); ln.href = URL.createObjectURL(b); ln.download = o.file; document.body.append(ln); ln.click(); ln.remove();
+        setTimeout(function () { URL.revokeObjectURL(ln.href); }, 4000);
+        o.note.textContent = 'Saved ' + o.file + '. Add it to your story from your photos.';
+      };
+      if (typeof claude !== 'undefined' && claude.use) claude.use('downloads').then(function (dl) {
+        if (!dl) { plain(); return; }
+        return dl.save({ filename: o.file, data: b }).then(function () { o.note.textContent = 'Saved ' + o.file + '. Add it to your story from your photos.'; }, function (e) { o.note.textContent = e && e.code === 'declined' ? 'Not saved.' : 'Could not save here.'; });
+      }).catch(plain);
+      else plain();
+    }, 'image/png');
+  }
+  var svg = o.mark && o.mark.cloneNode(true);
+  if (!svg) { paint(null); return; }
+  svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', '132'); svg.setAttribute('height', '156');
+  var img = new Image();
+  img.onload = function () { paint(img); };
+  img.onerror = function () { paint(null); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+};
+
+/* Pick your team: a 1080×1350 picture of a picked team, to save or share */
+window.insTeamImage = function (o) {
+  var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var x = cv.getContext('2d'), F = getComputedStyle(document.body).fontFamily || 'sans-serif';
+  function rr(px, py, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(px, py, w, h, r); else x.rect(px, py, w, h); }
+  function ink(hex) { var m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#FFFFFF'; var n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 > 0.6 ? '#0A1A2F' : '#FFFFFF'; }
+  function paint(logo) {
+    x.fillStyle = '#0A1A2F'; x.fillRect(0, 0, W, H);
+    var g = x.createRadialGradient(W, 130, 0, W, 130, 780); g.addColorStop(0, 'rgba(18,128,74,.31)'); g.addColorStop(1, 'rgba(18,128,74,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    g = x.createLinearGradient(0, 1000, 0, 1240); g.addColorStop(0, 'rgba(12,54,54,0)'); g.addColorStop(1, '#0C3636'); x.fillStyle = g; x.fillRect(0, 1000, W, H - 1000);
+    [['#F5B800', 783, 385], ['#12804A', 839, 302], ['#F5B800', 895, 219]].forEach(function (s) { x.fillStyle = s[0]; x.globalAlpha = .92; x.beginPath(); x.moveTo(s[1], 0); x.lineTo(s[1] + 37, 0); x.lineTo(W, s[2]); x.lineTo(W, s[2] + 55); x.closePath(); x.fill(); });
+    x.globalAlpha = 1;
+    if (logo) x.drawImage(logo, 88, 53, 106, 125);
+    x.font = '800 58px ' + F; x.fillStyle = '#F4F6F8'; x.fillText(o.brand[0], 224, 125); var w = x.measureText(o.brand[0]).width;
+    x.fillStyle = '#F5B800'; x.fillText(o.brand[1], 224 + w, 125); w += x.measureText(o.brand[1]).width;
+    x.fillStyle = '#12804A'; rr(224 + w + 14, 89, 64, 44, 10); x.fill(); x.fillStyle = '#FFFFFF'; x.font = '800 30px ' + F; x.fillText('.au', 224 + w + 26, 121);
+    x.fillStyle = '#DCE4EE'; x.font = '600 24px ' + F; x.fillText(o.tag, 226, 163);
+    x.fillStyle = '#F5B800'; x.font = '800 30px ' + F; x.fillText(o.kicker, 88, 262);
+    x.fillStyle = '#F4F6F8'; x.font = 'italic 900 76px ' + F; x.fillText(String(o.title).toUpperCase(), 84, 338);
+    var y = 392, heads = o.rows.filter(function (r) { return r.head; }).length, rh = Math.min(110, Math.floor((808 - heads * 46) / Math.max(1, o.rows.length - heads)));
+    o.rows.forEach(function (r) {
+      if (r.head) { x.fillStyle = '#F5B800'; x.font = '800 24px ' + F; x.fillText(r.head.toUpperCase(), 88, y + 30); y += 46; return; }
+      x.fillStyle = r.color || '#12804A'; x.beginPath(); x.arc(114, y + rh / 2 - 4, 26, 0, Math.PI * 2); x.fill();
+      x.fillStyle = ink(r.color || '#12804A'); x.font = '800 24px ' + F; x.textAlign = 'center'; x.fillText(String(r.no), 114, y + rh / 2 + 4); x.textAlign = 'left';
+      x.fillStyle = '#F4F6F8'; x.font = '800 32px ' + F; x.fillText(r.name, 160, y + rh / 2 - 6);
+      x.fillStyle = '#A9B8CC'; x.font = '600 21px ' + F; x.fillText(r.sub, 160, y + rh / 2 + 22);
+      y += rh;
+    });
+    x.strokeStyle = '#24406A'; x.lineWidth = 2; x.beginPath(); x.moveTo(88, 1250); x.lineTo(992, 1250); x.stroke();
+    x.fillStyle = '#A9B8CC'; x.font = '600 28px ' + F; x.fillText(o.cta, 88, 1300);
+    x.fillStyle = '#F5B800'; x.font = '800 28px ' + F; x.textAlign = 'right'; x.fillText(o.handle, 992, 1300); x.textAlign = 'left';
+    cv.toBlob(function (b) {
+      if (!b) { o.note.textContent = 'Could not make the image here.'; return; }
+      var file = new File([b], o.file, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(function () {}); return; }
+      var plain = function () {
+        var ln = document.createElement('a'); ln.href = URL.createObjectURL(b); ln.download = o.file; document.body.append(ln); ln.click(); ln.remove();
+        setTimeout(function () { URL.revokeObjectURL(ln.href); }, 4000);
+        o.note.textContent = 'Saved ' + o.file + '.';
+      };
+      if (typeof claude !== 'undefined' && claude.use) claude.use('downloads').then(function (dl) {
+        if (!dl) { plain(); return; }
+        return dl.save({ filename: o.file, data: b }).then(function () { o.note.textContent = 'Saved ' + o.file + '.'; }, function (e) { o.note.textContent = e && e.code === 'declined' ? 'Not saved.' : 'Could not save here.'; });
+      }).catch(plain);
+      else plain();
+    }, 'image/png');
+  }
+  var svg = o.mark && o.mark.cloneNode(true);
+  if (!svg) { paint(null); return; }
+  svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', '132'); svg.setAttribute('height', '156');
+  var img = new Image();
+  img.onload = function () { paint(img); };
+  img.onerror = function () { paint(null); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+};

@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="site.css?v=bf7d701f62">
 <link rel="stylesheet" href="insider-banner.css?v=1255989a91">
 <link rel="stylesheet" href="socials.css?v=ca11da4b4f">
-<link rel="stylesheet" href="style.css?v=5b82927303">
+<link rel="stylesheet" href="style.css?v=e1a1fc1d67">
 <script src="d3.min.js?v=f2094bbf61"></script>
 <script src="dash-shim.js?v=1b6f336c54" data-base="data/"></script>
 </head>
@@ -89,6 +89,15 @@
 <ul class="smx-news" data-draw="home-follow-news" data-source="news"></ul>
 </div>
 </div>
+</section>
+
+<section class="smx-box" id="home-game">
+<h2>Daily game</h2>
+<button type="button" class="smx-mlink hm-game" data-go="guess">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.5"/></svg>
+<span class="ml-txt"><b>Guess the rider</b><span>A new mystery rider every day. Type any rider on a 2027 team, and each guess tells you how close you are on team, class, where he’s from and his 2026 podiums and wins. You get 8 guesses, a clue after guess 5, and a result to share.</span><span class="hm-game-st" data-draw="gr-home-status" data-source="teams riders">Play today’s game ›</span></span>
+<i aria-hidden="true">›</i>
+</button>
 </section>
 
 <section class="smx-box">
@@ -560,6 +569,17 @@
 <div class="gp-key"><span><i class="is-g"></i>Match</span><span><i class="is-y"></i>Close: same bike brand, or within 2 podiums or wins</span><span>↑ ↓ The answer is higher or lower</span></div>
 </section>
 </div>
+<div class="smx-pane" id="pickteam" role="tabpanel" aria-labelledby="nav-more" hidden>
+<button type="button" class="smx-back" data-go="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>More</button>
+<section class="smx-box" id="tm">
+<h2>Pick your team</h2>
+<p class="sub">Build your dream team for 2027: three 450 riders and three 250 riders from this year’s teams. Your team stays on this device, and you can save it as an image to share.</p>
+<div class="tm-bar"><button type="button" class="pk-share tm-ghost" id="tm-fill">Fill empty spots</button><button type="button" class="pk-share tm-ghost" id="tm-clear">Clear</button><button type="button" class="pk-share" id="tm-save">Save as image</button></div>
+<p class="tm-msg" id="tm-msg" aria-live="polite"></p>
+<div class="tm-field" id="tm-field" data-draw="tm-field" data-source="teams riders"></div>
+<p class="sub tm-foot">The tag by each name is his bike. "Fill empty spots" picks the riders who scored the most points in 2026.</p>
+</section>
+</div>
 <div class="smx-pane" id="more" role="tabpanel" aria-labelledby="nav-more" hidden>
 <section class="smx-box" id="more-menu">
 <h2>More</h2>
@@ -567,6 +587,11 @@
 <button type="button" class="smx-mlink" data-go="guess">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.5"/></svg>
 <span class="ml-txt"><b>Guess the rider</b><span>A new mystery rider every day. Eight guesses, with clues as you go.</span></span>
+<i aria-hidden="true">›</i>
+</button>
+<button type="button" class="smx-mlink" data-go="pickteam">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 12h16M12 4v4M12 16v4"/><circle cx="12" cy="12" r="2.5"/></svg>
+<span class="ml-txt"><b>Pick your team</b><span>Your dream team of three 450 riders and three 250 riders, saved as an image to share.</span></span>
 <i aria-hidden="true">›</i>
 </button>
 <button type="button" class="smx-mlink" data-go="compare">
@@ -795,7 +820,7 @@
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
 <span>Info</span>
 </button>
-<button type="button" class="smx-nav" role="tab" id="nav-compare" data-tab="compare" aria-selected="false" hidden><span>compare</span></button><button type="button" class="smx-nav" role="tab" id="nav-tracks" data-tab="tracks" aria-selected="false" hidden><span>tracks</span></button><button type="button" class="smx-nav" role="tab" id="nav-brands" data-tab="brands" aria-selected="false" hidden><span>brands</span></button><button type="button" class="smx-nav" role="tab" id="nav-picks" data-tab="picks" aria-selected="false" hidden><span>picks</span></button><button type="button" class="smx-nav" role="tab" id="nav-tcompare" data-tab="tcompare" aria-selected="false" hidden><span>tcompare</span></button><button type="button" class="smx-nav" role="tab" id="nav-rankings" data-tab="rankings" aria-selected="false" hidden><span>rankings</span></button><button type="button" class="smx-nav" role="tab" id="nav-calc" data-tab="calc" aria-selected="false" hidden><span>calc</span></button><button type="button" class="smx-nav" role="tab" id="nav-records" data-tab="records" aria-selected="false" hidden><span>records</span></button><button type="button" class="smx-nav" role="tab" id="nav-guess" data-tab="guess" aria-selected="false" hidden><span>guess</span></button>
+<button type="button" class="smx-nav" role="tab" id="nav-compare" data-tab="compare" aria-selected="false" hidden><span>compare</span></button><button type="button" class="smx-nav" role="tab" id="nav-tracks" data-tab="tracks" aria-selected="false" hidden><span>tracks</span></button><button type="button" class="smx-nav" role="tab" id="nav-brands" data-tab="brands" aria-selected="false" hidden><span>brands</span></button><button type="button" class="smx-nav" role="tab" id="nav-picks" data-tab="picks" aria-selected="false" hidden><span>picks</span></button><button type="button" class="smx-nav" role="tab" id="nav-tcompare" data-tab="tcompare" aria-selected="false" hidden><span>tcompare</span></button><button type="button" class="smx-nav" role="tab" id="nav-rankings" data-tab="rankings" aria-selected="false" hidden><span>rankings</span></button><button type="button" class="smx-nav" role="tab" id="nav-calc" data-tab="calc" aria-selected="false" hidden><span>calc</span></button><button type="button" class="smx-nav" role="tab" id="nav-records" data-tab="records" aria-selected="false" hidden><span>records</span></button><button type="button" class="smx-nav" role="tab" id="nav-guess" data-tab="guess" aria-selected="false" hidden><span>guess</span></button><button type="button" class="smx-nav" role="tab" id="nav-pickteam" data-tab="pickteam" aria-selected="false" hidden><span>pickteam</span></button>
 <button type="button" class="smx-nav" role="tab" id="nav-more" data-tab="more" aria-selected="false">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
 <span>More</span>
@@ -867,7 +892,7 @@ document.querySelectorAll('.smx-nav').forEach((btn) => {
 btn.addEventListener('click', () => {
 const tab = btn.dataset.tab;
 document.querySelectorAll('.smx-pane').forEach((p) => { p.hidden = p.id !== tab; });
-const inMore = ['more', 'last', 'format', 'compare', 'tracks', 'brands', 'picks', 'tcompare', 'rankings', 'calc', 'records', 'guess'].includes(tab);
+const inMore = ['more', 'last', 'format', 'compare', 'tracks', 'brands', 'picks', 'tcompare', 'rankings', 'calc', 'records', 'guess', 'pickteam'].includes(tab);
 document.querySelectorAll('.smx-nav').forEach((b) => b.setAttribute('aria-selected', (b === btn || (inMore && b.id === 'nav-more')) ? 'true' : 'false'));
 dash.setLink(tab);
 });
@@ -2891,6 +2916,14 @@ window.scrollTo({ top: 0 });
 .ins-dd-opt.is-active { background: rgba(255,255,255,0.07); }
 .ins-dd-opt[aria-selected="true"] { color: #F5B800; font-weight: 700; }
 .ins-dd-opt[aria-selected="true"]::after { content: ""; flex: none; width: 6px; height: 11px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); }
+.ins-dd-grp { position: sticky; top: -6px; z-index: 1; margin: 0 -6px; padding: 9px 18px 6px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #F5B800; background: #10243F; border-bottom: 1px solid #24406A; }
+.ins-dd-opt:has(.ins-dd-tag) { gap: 10px; }
+.ins-dd-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ins-dd-tag { flex: none; min-width: 30px; text-align: center; padding: 2px 6px; border-radius: 6px; font-size: 11px; font-weight: 900; letter-spacing: .04em; font-style: normal; background: rgba(43,168,224,.22); color: #8FD3F2; }
+.ins-dd-tag.is-wk { background: rgba(167,139,250,.24); color: #C9B8FF; }
+.ins-dd-tag.is-ar { background: rgba(245,184,0,.22); color: #FFD866; }
+.ins-dd-tag.is-bwl, .ins-dd-tag.is-fwd { background: rgba(18,128,74,.34); color: #7FE0A8; }
+.ins-dd-opt[aria-selected="true"]:has(.ins-dd-tag)::after { display: none; }
 .ins-dd-opt[aria-disabled="true"] { opacity: .45; cursor: default; }
 select[data-dd-open] { border-color: #F5B800 !important; }
 details > summary { -webkit-tap-highlight-color: transparent; }
@@ -2995,9 +3028,13 @@ close(false);
 var menu = document.createElement('div'); menu.className = 'ins-dd'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1;
 menu.setAttribute('aria-label', sel.getAttribute('aria-label') || 'Options');
 var active = Math.max(0, sel.selectedIndex);
-var items = [].map.call(sel.options, function (o, i) {
+var grp = null;
+    var items = [].map.call(sel.options, function (o, i) {
+      var g = o.parentElement && o.parentElement.tagName === 'OPTGROUP' ? o.parentElement : null;
+      if (g && g !== grp) { var hd = document.createElement('div'); hd.className = 'ins-dd-grp'; hd.setAttribute('role', 'presentation'); hd.textContent = g.label; menu.append(hd); }
+      grp = g;
 var it = document.createElement('div'); it.className = 'ins-dd-opt'; it.setAttribute('role', 'option'); it.id = 'ins-dd-' + i;
-it.textContent = o.textContent; it.setAttribute('aria-selected', String(i === sel.selectedIndex)); if (o.disabled) it.setAttribute('aria-disabled', 'true');
+if (o.dataset.tag) { var nm = document.createElement('span'); nm.className = 'ins-dd-txt'; nm.textContent = o.dataset.label || o.textContent; var tg = document.createElement('span'); tg.className = 'ins-dd-tag' + (o.dataset.tagKind ? ' is-' + o.dataset.tagKind : ''); tg.textContent = o.dataset.tag; if (o.dataset.tagBg) { tg.style.background = o.dataset.tagBg; tg.style.color = o.dataset.tagFg || '#fff'; } it.append(nm, tg); it.setAttribute('aria-label', o.textContent); } else it.textContent = o.textContent; it.setAttribute('aria-selected', String(i === sel.selectedIndex)); if (o.disabled) it.setAttribute('aria-disabled', 'true');
 it.addEventListener('click', function () { if (!o.disabled) pick(sel, o.value); });
 it.addEventListener('pointermove', function () { setActive(i, false); });
 menu.append(it); return it;
@@ -3010,7 +3047,7 @@ var floor = nav ? Math.min(vh, nav.getBoundingClientRect().top) : vh, ceil = 0;
 for (var n = document.elementFromPoint(vw / 2, 4); n && n !== document.body; n = n.parentElement) { var ps = getComputedStyle(n).position; if ((ps === 'sticky' || ps === 'fixed') && n !== menu) { ceil = Math.max(0, n.getBoundingClientRect().bottom); break; } }
 var below = floor - r.bottom - gap - pad, above = r.top - gap - pad - ceil;
 var natural = Math.min(menu.scrollHeight, 380), down = below >= natural || below >= above;
-var h = Math.max(120, Math.min(natural, down ? below : above)), w = Math.min(vw - 2 * pad, Math.max(r.width, 200)), left = Math.max(pad, Math.min(r.left, vw - pad - w));
+var h = Math.max(120, Math.min(natural, down ? below : above)), w = Math.min(vw - 2 * pad, Math.max(r.width, +sel.dataset.ddMin || 200)), left = Math.max(pad, Math.min(r.left, vw - pad - w));
 Object.assign(menu.style, { left: left + 'px', width: w + 'px', maxHeight: h + 'px', top: down ? (r.bottom + gap) + 'px' : '', bottom: down ? '' : (vh - r.top + gap) + 'px' });
 menu.style.transformOrigin = Math.max(12, Math.min(w - 12, r.left + r.width / 2 - left)) + 'px ' + (down ? 'top' : 'bottom');
 menu.dataset.side = down ? 'below' : 'above';
@@ -3088,7 +3125,7 @@ document.addEventListener('cancel', function (e) { var d = e.target; if (d && d.
 })();
 })();</script>
 <script src="more.js?v=9ae58a5a2c"></script>
-<script src="more2.js?v=fb5447ca57"></script>
+<script src="more2.js?v=acf530f8a1"></script>
 
 </div>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9d67c3f35c604fb88806b0571bb1052e"}'></script><!-- End Cloudflare Web Analytics -->

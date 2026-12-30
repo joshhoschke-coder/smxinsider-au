@@ -1365,3 +1365,24 @@ table[data-source="schedule"] th:nth-child(4), table[data-source="schedule"] td:
 .gp-key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .gp-key i.is-g { background: #1E9E5A; } .gp-key i.is-y { background: #F5B800; }
 @media (max-width: 560px) { .gp-c { font-size: 11.5px; min-height: 48px; } .gp-head span { font-size: 9.5px; letter-spacing: .02em; } }
+
+/* Home: Daily game link */
+.hm-game { width: 100%; margin-top: 10px; align-items: flex-start; }
+.hm-game .ml-txt { display: flex; flex-direction: column; gap: 6px; }
+.hm-game .hm-game-st { font-weight: 800; color: #F5B800; }
+/* Pick your team */
+.tm-ghost { background: rgba(255,255,255,0.06); color: var(--smx-fg, #F4F6F8); border: 1px solid var(--smx-line); }
+.tm-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.tm-msg { min-height: 18px; margin: 8px 0; font-size: 13px; color: var(--smx-muted, #A9B8CC); }
+.tm-field { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; border: 1px solid var(--smx-line); background: linear-gradient(180deg, rgba(18,128,74,.18), rgba(0,0,0,.15)); }
+.tm-h { margin: 4px 0 0; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #F5B800; text-align: center; }
+.tm-line { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.tm-slot { --tc: var(--smx-line); flex: 0 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 14px; border: 1px solid var(--smx-line); border-top: 4px solid var(--tc); background: rgba(0,0,0,.25); }
+.tm-top { display: flex; align-items: center; gap: 8px; }
+.tm-no { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #F5B800; color: #0A1A2F; font-size: 13px; font-weight: 900; flex: none; }
+.tm-pos { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--smx-muted, #A9B8CC); }
+.tm-sel { width: 100%; min-width: 0; }
+.tm-team { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--smx-muted, #A9B8CC); }
+.tm-foot { margin-top: 10px; }
+@media (max-width: 640px) { .tm-line { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .tm-field { padding: 10px; } }
+@media (max-width: 640px) { .tm-line > .tm-slot:last-child:nth-child(odd) { grid-column: 1 / -1; } }
