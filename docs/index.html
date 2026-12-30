@@ -3081,6 +3081,7 @@ for (var i = 0; i < all.length; i++) { var s = all[i]; if (s.tagName !== 'SELECT
 return null;
 };
 document.addEventListener('mousedown', function (e) { var s = target(e); if (s && e.button === 0) { e.preventDefault(); open(s); } }, true);
+document.addEventListener('click', function (e) { if (target(e)) e.preventDefault(); }, true);
 var tStart = null;
 document.addEventListener('touchstart', function (e) { lastTouch = Date.now(); var s = target(e); if (!s) return; e.preventDefault(); var t = e.touches[0]; tStart = { s: s, x: t.clientX, y: t.clientY }; }, { capture: true, passive: false });
 document.addEventListener('touchend', function (e) { if (!tStart) return; var t = e.changedTouches[0], s = tStart.s, moved = Math.abs(t.clientX - tStart.x) > 10 || Math.abs(t.clientY - tStart.y) > 10; tStart = null; if (!moved) { e.preventDefault(); open(s); } }, { capture: true, passive: false });
@@ -3125,7 +3126,7 @@ document.addEventListener('cancel', function (e) { var d = e.target; if (d && d.
 })();
 })();</script>
 <script src="more.js?v=9ae58a5a2c"></script>
-<script src="more2.js?v=acf530f8a1"></script>
+<script src="more2.js?v=4ccf7965d0"></script>
 
 </div>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9d67c3f35c604fb88806b0571bb1052e"}'></script><!-- End Cloudflare Web Analytics -->

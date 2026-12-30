@@ -534,6 +534,7 @@ const og = document.createElement('optgroup'); og.label = g + ' riders';
 list.forEach((p) => {
 const o = new Option(p.name + ' · ' + shortTeam(p.team) + (p.mfr ? ' · ' + p.mfr : ''), p.name);
 o.dataset.label = p.name + ' · ' + shortTeam(p.team);
+const at = Object.keys(st.picks).find((x) => st.picks[x] === p.name && x !== k); if (at) { o.disabled = true; o.dataset.label += ' · picked (' + at.replace('-', ' rider ') + ')'; }
 const mm = mfr(p.mfr); if (p.mfr) { o.dataset.tag = mm ? mm[0] : p.mfr; if (mm) { o.dataset.tagBg = mm[1]; o.dataset.tagFg = mm[2]; } }
 og.append(o);
 });
