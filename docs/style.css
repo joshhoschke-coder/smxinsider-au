@@ -1543,3 +1543,6 @@ table[data-source="schedule"] th:nth-child(4), table[data-source="schedule"] td:
 @media (max-width: 700px) { .smx::after { width: 5px; } }
 .smx::after { top: 8px; height: min(36vh, 280px) !important; border-bottom-right-radius: 4px; }
 @media (max-width: 700px) { .smx::after { height: min(26vh, 170px) !important; } }
+/* floats mid-left like CricketInsider.au's edge bar */
+.smx::after { top: 22vh !important; height: 56vh !important; width: clamp(5px, .9vw, 10px) !important; z-index: -1 !important; border-radius: 0 3px 3px 0; }
+@media (max-width: 700px) { .smx::after { height: 56vh !important; } }
