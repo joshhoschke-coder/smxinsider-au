@@ -615,6 +615,109 @@ t.append(tb); wrap.append(t); box.append(wrap); root.append(box);
 
 
 
+
+/* ---------- Career path: a daily game — name the rider from the teams he's raced for ---------- */
+(() => {
+const q = document.getElementById('cp-q'), btn = document.getElementById('cp-go'), err = document.getElementById('cp-err');
+if (!q || !btn) return;
+const KEY = 'smxinsider-career', MAX = 6, START = Date.UTC(2026, 11, 31);
+/* each stint: [team, first season, last season]. US race seasons, compiled from Wikipedia and team announcements */
+const CAREERS = {
+'Ken Roczen': [['Red Bull KTM', 2011, 2014], ['RCH Suzuki', 2015, 2016], ['Team Honda HRC', 2017, 2022], ['HEP / Progressive Suzuki', 2023, 2026]],
+'Cooper Webb': [['Yamaha (Star Racing, then factory)', 2013, 2018], ['Red Bull KTM', 2019, 2023], ['Star Racing Yamaha', 2024, 2026]],
+'Aaron Plessinger': [['Star Racing Yamaha', 2015, 2021], ['Red Bull KTM', 2022, 2026]],
+'Chase Sexton': [['GEICO Honda / Team Honda HRC', 2017, 2023], ['Red Bull KTM', 2024, 2025], ['Monster Energy Kawasaki', 2026, 2026]],
+'Justin Hill': [['Pro Circuit Kawasaki', 2013, 2014], ['Red Bull KTM', 2015, 2015], ['Troy Lee Designs KTM', 2016, 2016], ['Pro Circuit Kawasaki', 2017, 2017], ['JGR Suzuki', 2018, 2019], ['MotoConcepts Honda', 2020, 2020], ['Team Tedder', 2023, 2026]],
+'Joey Savatgy': [['JDR / FMF KTM', 2013, 2013], ['Rockstar Energy Racing', 2014, 2014], ['Pro Circuit Kawasaki', 2015, 2018], ['Monster Energy Kawasaki', 2019, 2019], ['JGR Suzuki', 2020, 2020], ['Rocky Mountain ATV/MC KTM', 2021, 2022], ['Rick Ware Racing', 2023, 2023], ['Triumph / Fire Power Honda', 2024, 2024], ['Quad Lock Honda', 2025, 2026]],
+'Dean Wilson': [['Pro Circuit Kawasaki', 2010, 2014], ['Red Bull KTM', 2015, 2016], ['Rockstar Energy Husqvarna', 2017, 2022], ['Fire Power Honda', 2023, 2024], ['Honda HRC (fill-in), then Quad Lock Honda', 2025, 2026]],
+'RJ Hampshire': [['GEICO Honda', 2014, 2019], ['Rockstar Energy Husqvarna', 2020, 2026]],
+'Malcolm Stewart': [['ARMA Suzuki', 2011, 2011], ['GEICO Honda', 2014, 2016], ['MotoConcepts Honda', 2017, 2019], ['Star Racing Yamaha', 2020, 2021], ['Rockstar Energy Husqvarna', 2022, 2026]],
+'Jason Anderson': [['Rockstar Energy (Suzuki, then KTM)', 2011, 2014], ['Rockstar Energy Husqvarna', 2015, 2020], ['Monster Energy Kawasaki', 2021, 2025], ['Twisted Tea Suzuki', 2026, 2026]],
+'Justin Barcia': [['Honda (GEICO, then factory)', 2009, 2014], ['JGR (Yamaha, then Suzuki)', 2015, 2017], ['Star Racing Yamaha', 2018, 2020], ['Troy Lee Designs GasGas', 2021, 2025], ['Troy Lee Designs Ducati', 2026, 2026]],
+'Levi Kitchen': [['Star Racing Yamaha', 2021, 2023], ['Pro Circuit Kawasaki', 2024, 2026]],
+'Jo Shimoda': [['GEICO Honda', 2019, 2020], ['Pro Circuit Kawasaki', 2021, 2023], ['Honda HRC', 2024, 2026]],
+'Seth Hammaker': [['GEICO Honda', 2021, 2022], ['Pro Circuit Kawasaki', 2023, 2026]],
+'Haiden Deegan': [['Star Racing Yamaha', 2022, 2026]],
+'Justin Cooper': [['Star Racing Yamaha', 2017, 2026]]
+};
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const gameNo = (day) => Math.round((Date.parse(day + 'T00:00:00Z') - START) / 86400000) + 1;
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { st = {}; }
+st.stats = st.stats || { played: 0, won: 0, streak: 0, best: 0 };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage blocked */ } };
+const fresh = () => { const d = today(); if (st.day !== d) { st.day = d; st.guesses = []; st.done = ''; save(); } };
+fresh();
+const names = Object.keys(CAREERS);
+const answer = () => { let h = 2166136261; const s = 'smx-career-' + st.day; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return names[h % names.length]; };
+const all = () => Array.from(new Set(teamRows().filter((r) => r.rider && (r.cls === '450' || r.cls === '250')).map((r) => r.rider))).sort();
+const yrs = (a, b) => b - a + 1;
+const guess = () => {
+if (st.done) return;
+const v = q.value.trim(); const list = all(); const p = list.find((n) => n.toLowerCase() === v.toLowerCase());
+if (!v) { err.textContent = 'Type a rider first.'; return; }
+if (!p) { err.textContent = 'Pick a rider from the list: they need to be on a 2027 team.'; return; }
+if (st.guesses.includes(p)) { err.textContent = 'You’ve already guessed ' + p + '.'; return; }
+err.textContent = ''; st.guesses.push(p);
+const a = answer();
+if (p === a || st.guesses.length >= MAX) {
+st.done = p === a ? 'won' : 'lost'; st.stats.played++;
+if (st.done === 'won') { st.stats.won++; st.stats.streak = st.stats.last === gameNo(st.day) - 1 ? st.stats.streak + 1 : 1; st.stats.best = Math.max(st.stats.best, st.stats.streak); } else st.stats.streak = 0;
+st.stats.last = gameNo(st.day);
+}
+save(); q.value = ''; dash.draw('cp-board'); dash.draw('home-game');
+};
+btn.addEventListener('click', guess);
+q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); guess(); } });
+q.addEventListener('input', () => { err.textContent = ''; });
+dash.draw('cp-names', (dl) => { dl.replaceChildren(); all().forEach((n) => dl.append(new Option(n, n))); });
+dash.draw('cp-board', (root) => {
+fresh(); root.replaceChildren();
+if (!teamRows().length) { root.append(el('p', 'sub', 'Loading the 2027 riders…')); return; }
+const a = answer(), C = CAREERS[a], n = st.guesses.length, done = !!st.done;
+q.disabled = btn.disabled = done;
+const t27 = teamRows().find((r) => r.rider === a);
+const total = C.reduce((s, c) => s + yrs(c[1], c[2]), 0);
+const head = el('div', 'gp-top');
+const myst = el('div', 'gp-myst'); const face = el('div', 'gp-face', done ? a.split(' ').map((w) => w[0]).join('').slice(0, 2) : '?');
+const txt = el('div', 'gp-myst-txt'); txt.append(el('b', null, done ? a : 'Whose career is this?'), el('span', null, `${C.length} team${C.length === 1 ? '' : 's'} · ${total} season${total === 1 ? '' : 's'} up to 2026`));
+myst.append(face, txt);
+const cnt = el('div', 'gp-count'); cnt.append(el('span', null, '#' + gameNo(st.day)), el('b', null, done ? (st.done === 'won' ? 'Got it in ' + n : 'Out of guesses') : 'Guess ' + Math.min(n + 1, MAX) + ' of ' + MAX));
+head.append(myst, cnt); root.append(head);
+const path = el('ol', 'cp-path');
+C.forEach(([team, y1, y2], i) => {
+const li = el('li', 'cp-stint');
+li.append(el('span', 'cp-n', String(i + 1)));
+const body = el('div', 'cp-body'); body.append(el('b', null, team));
+const showYears = done || n >= 2;
+body.append(el('span', 'cp-yrs', `${yrs(y1, y2)} season${yrs(y1, y2) === 1 ? '' : 's'}` + (showYears ? ` · ${y1 === y2 ? y1 : y1 + '–' + y2}` : '')));
+li.append(body); path.append(li);
+});
+const next = el('li', 'cp-stint is-next'); next.append(el('span', 'cp-n', '27'));
+const nb = el('div', 'cp-body'); nb.append(el('b', null, done || n >= 4 ? (t27 ? shortTeam(t27.team) : '—') : '2027 team hidden'), el('span', 'cp-yrs', done || n >= 4 ? 'His 2027 ride' : 'Shown after guess 4'));
+next.append(nb); path.append(next);
+root.append(path);
+const clues = el('div', 'cp-clues');
+const clue = (on, lab, val) => { const c = el('div', 'cp-clue' + (on ? ' is-on' : '')); c.append(el('span', null, lab), el('b', null, on ? val : 'Locked')); clues.append(c); };
+clue(done || n >= 2, 'After guess 2', 'Years shown');
+clue(done || n >= 3, 'After guess 3', t27 ? t27.cls + ' class in 2027' : '—');
+clue(done || n >= 4, 'After guess 4', '2027 team shown');
+clue(done || n >= 5, 'After guess 5', 'Starts with ' + a.split(' ').slice(-1)[0][0] + '…');
+root.append(clues);
+if (done) {
+const res = el('div', 'gp-result ' + (st.done === 'won' ? 'is-won' : 'is-lost'));
+res.append(el('b', null, st.done === 'won' ? `Nice one! It’s ${a}, in ${n} ${n === 1 ? 'guess' : 'guesses'}.` : `Unlucky. It was ${a}.`));
+res.append(el('span', null, `Played ${st.stats.played} · Won ${st.stats.won} · Streak ${st.stats.streak} · Best ${st.stats.best}. A new career at midnight, Sydney time.`));
+const sh = el('button', 'pk-share', 'Share result'); sh.type = 'button'; const note = el('span', 'gp-copied'); note.setAttribute('aria-live', 'polite');
+sh.addEventListener('click', () => {
+const t = `SMXInsider.au Career path #${gameNo(st.day)} ${st.done === 'won' ? n : 'X'}/${MAX}\n` + st.guesses.map((g) => (g === a ? '🟩' : '⬛')).join('') + '\nsmxinsider.au';
+if (navigator.share) navigator.share({ text: t }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { note.textContent = 'Copied. Paste it anywhere.'; }, () => { note.textContent = 'Could not copy here.'; });
+});
+const row = el('div', 'gp-share'); row.append(sh, note); res.append(row); root.append(res);
+}
+if (n) { const g = el('div', 'cp-guesses'); g.append(el('span', null, 'Your guesses:')); st.guesses.forEach((x) => g.append(el('span', 'cp-g' + (x === a ? ' is-right' : ''), x))); root.append(g); }
+});
+})();
+
 /* ---------- Home: last finishes for the riders you follow, one card per rider ---------- */
 (() => {
 const ser = { Supercross: 'SX', Motocross: 'MX', 'SMX Playoffs': 'SMX' };
@@ -671,26 +774,29 @@ dash.draw('home-follow-results');
 const go = (k) => { const nav = document.getElementById('nav-' + k); if (nav) { nav.click(); window.scrollTo({ top: 0 }); } };
 dash.draw('home-game', (box) => {
 box.replaceChildren();
-let st = {}; try { st = JSON.parse(localStorage.getItem('smxinsider-guess') || '{}') || {}; } catch (e) { st = {}; }
 const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-const no = Math.round((Date.parse(day + 'T00:00:00Z') - Date.UTC(2026, 11, 29)) / 86400000) + 1;
+const grid = el('div', 'hm-games');
+[{ key: 'smxinsider-guess', start: Date.UTC(2026, 11, 29), max: 8, title: 'Guess the rider', go: 'guess', blurb: 'A new mystery rider every day. 8 guesses, with a clue after guess 5.' },
+{ key: 'smxinsider-career', start: Date.UTC(2026, 11, 31), max: 6, title: 'Career path', go: 'career', blurb: 'Name the rider from the teams he’s raced for and how long he was there. 6 guesses.' }].forEach((g) => {
+let st = {}; try { st = JSON.parse(localStorage.getItem(g.key) || '{}') || {}; } catch (e) { st = {}; }
+const no = Math.round((Date.parse(day + 'T00:00:00Z') - g.start) / 86400000) + 1;
 const today = st.day === day; const n = today ? (st.guesses || []).length : 0; const done = today ? st.done : '';
 const stats = st.stats || {};
 const card = el('div', 'hm-game2');
-const ico = el('div', 'hm-g-ico' + (done === 'won' ? ' is-won' : ''), done === 'won' ? '✓' : '?');
+card.append(el('div', 'hm-g-ico' + (done === 'won' ? ' is-won' : ''), done === 'won' ? '✓' : g.go === 'career' ? '⇢' : '?'));
 const txt = el('div', 'hm-g-txt');
-txt.append(el('span', 'hm-g-k', 'Daily game · #' + no), el('b', 'hm-g-t', 'Guess the rider'));
-const line = done === 'won' ? `Solved in ${n} ${n === 1 ? 'guess' : 'guesses'}. A new rider at midnight.` : done ? 'Today’s rider beat you. A new one at midnight.' : n ? `${8 - n} of 8 guesses left. Keep going.` : 'A new mystery rider every day. 8 guesses, with a clue after guess 5.';
-txt.append(el('span', 'hm-g-s', line));
-const dots = el('div', 'hm-g-dots'); dots.setAttribute('aria-label', `${n} of 8 guesses used`);
-for (let i = 0; i < 8; i++) dots.append(el('i', i < n ? (done === 'won' && i === n - 1 ? 'is-win' : 'is-used') : null));
+txt.append(el('span', 'hm-g-k', 'Daily game · #' + no), el('b', 'hm-g-t', g.title));
+txt.append(el('span', 'hm-g-s', done === 'won' ? `Solved in ${n} ${n === 1 ? 'guess' : 'guesses'}. A new one at midnight.` : done ? 'It beat you today. A new one at midnight.' : n ? `${g.max - n} of ${g.max} guesses left. Keep going.` : g.blurb));
+const dots = el('div', 'hm-g-dots'); dots.setAttribute('aria-label', `${n} of ${g.max} guesses used`);
+for (let i = 0; i < g.max; i++) dots.append(el('i', i < n ? (done === 'won' && i === n - 1 ? 'is-win' : 'is-used') : null));
 txt.append(dots);
 const side = el('div', 'hm-g-side');
-if (stats.played) { const s = el('div', 'hm-g-stats'); [['Played', stats.played], ['Won', stats.won || 0], ['Streak', stats.streak || 0]].forEach(([l, v]) => { const d = el('div'); d.append(el('b', null, String(v)), el('span', null, l)); s.append(d); }); side.append(s); }
-const btn = el('button', 'pk-share hm-g-btn', done ? 'See your result' : n ? 'Keep playing' : 'Play today’s game'); btn.type = 'button';
-btn.addEventListener('click', () => go('guess'));
-side.append(btn);
-card.append(ico, txt, side); box.append(card);
+if (stats.played) { const s2 = el('div', 'hm-g-stats'); [['Played', stats.played], ['Won', stats.won || 0], ['Streak', stats.streak || 0]].forEach(([l, v]) => { const d = el('div'); d.append(el('b', null, String(v)), el('span', null, l)); s2.append(d); }); side.append(s2); }
+const b = el('button', 'pk-share hm-g-btn', done ? 'See your result' : n ? 'Keep playing' : 'Play'); b.type = 'button';
+b.addEventListener('click', () => go(g.go)); side.append(b);
+card.append(txt, side); grid.append(card);
+});
+box.append(grid);
 });
 dash.draw('home-tools', (grid) => {
 grid.replaceChildren();
