@@ -49,6 +49,9 @@ def main():
             open(p, 'w', encoding='utf-8').write(unblob(text))
     if os.path.isdir(BLOB):
         shutil.copytree(BLOB, os.path.join(OUT, 'blob'))
+    # images for the Instagram posts gallery on the More page
+    if os.path.isdir(os.path.join(ROOT, 'ig')):
+        shutil.copytree(os.path.join(ROOT, 'ig'), os.path.join(OUT, 'ig'))
     body = open(os.path.join(APP, 'index.html'), encoding='utf-8').read()
     body = re.sub(r'<meta name="dash-[^"]*"[^>]*>\s*', '', body)
     body = re.sub(r'<link rel="stylesheet" href="style.css">\s*', '', body)

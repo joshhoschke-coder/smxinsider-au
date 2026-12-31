@@ -974,3 +974,186 @@ window.insTeamImage = function (o) {
   if (grid && window.MutationObserver) new MutationObserver(paint).observe(grid, { childList: true, subtree: true });
   window.SMX.paintStripe = paint;
 })();
+
+/* Instagram posts gallery for the Insider.au sites.
+   insIG(el, { posts, url, handle }) draws every saved post, newest first,
+   with its slides, the date it was made, its caption and a copy button. */
+(function () {
+  if (window.insIG) return;
+  var CSS = '\
+.igp{display:flex;flex-direction:column;gap:14px}\
+.igp-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}\
+.igp-head p{margin:0;color:#A9B8CC;font-size:13.5px;line-height:1.45}\
+.igp-head a{color:#F5B800;font-weight:700;text-decoration:none}\
+.igp-filt{display:flex;flex-wrap:wrap;gap:6px}\
+.igp-filt button{font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#DCE4EE;cursor:pointer}\
+.igp-filt button[aria-pressed="true"]{background:#F5B800;border-color:#F5B800;color:#0A1A2F}\
+.igp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}\
+.igp-card{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:#0F2238;border:1px solid rgba(255,255,255,.09)}\
+.igp-media{position:relative;aspect-ratio:4/5;background:#061222;overflow:hidden}\
+.igp-track{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}\
+.igp-track::-webkit-scrollbar{display:none}\
+.igp-track img,.igp-media video{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:start;display:block;background:#061222}\
+.igp-nav{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:rgba(10,26,47,.78);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}\
+.igp-nav[disabled]{opacity:0;pointer-events:none}\
+.igp-prev{left:8px}.igp-next{right:8px}\
+.igp-count{position:absolute;top:8px;right:8px;padding:3px 8px;border-radius:999px;background:rgba(10,26,47,.8);color:#fff;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}\
+.igp-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:5px;pointer-events:none}\
+.igp-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}\
+.igp-dots i.on{background:#F5B800}\
+.igp-body{display:flex;flex-direction:column;gap:7px;padding:12px 14px 14px;flex:1}\
+.igp-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#A9B8CC}\
+.igp-tag{padding:2px 8px;border-radius:6px;background:rgba(245,184,0,.14);color:#F5B800;font-weight:800;font-size:11px;letter-spacing:.04em;text-transform:uppercase}\
+.igp-date{font-weight:600;font-variant-numeric:tabular-nums}\
+.igp-title{margin:0;font-size:16px;font-weight:800;line-height:1.25;color:#F4F6F8}\
+.igp-cap{margin:0;font-size:13.5px;line-height:1.5;color:#DCE4EE;white-space:pre-line;overflow-wrap:anywhere}\
+.igp-cap.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}\
+.igp-cap .ht{color:#F5B800}\
+.igp-acts{display:flex;gap:8px;margin-top:auto;padding-top:4px}\
+.igp-acts button{font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#F4F6F8;cursor:pointer}\
+.igp-acts .igp-copy{background:#F5B800;border-color:#F5B800;color:#0A1A2F}\
+.igp-more{align-self:center;font:inherit;font-size:13.5px;font-weight:700;padding:10px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#0F2238;color:#F4F6F8;cursor:pointer}\
+@media(max-width:600px){.igp-grid{grid-template-columns:1fr}}';
+
+  var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var KIND = { post: 'Post', carousel: 'Carousel', story: 'Story', reel: 'Reel' };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtDate(at) {
+    var p = at.split(/[- :]/).map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    return DAYS[d.getUTCDay()] + ' ' + p[2] + ' ' + MONTHS[p[1] - 1] + ' ' + p[0];
+  }
+  function capHTML(c) {
+    return esc(c).replace(/(^|\s)(#[A-Za-z0-9_]+)/g, '$1<span class="ht">$2</span>');
+  }
+  function copyText(t) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+    return new Promise(function (res, rej) {
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy') ? res() : rej(); } catch (e) { rej(e); }
+      ta.remove();
+    });
+  }
+
+  function card(p, url) {
+    var el = document.createElement('article');
+    el.className = 'igp-card';
+    var n = p.slides ? p.slides.length : 1;
+    var tag = KIND[p.kind] + (p.kind === 'carousel' ? ' · ' + n : '');
+    var media;
+    if (p.video) {
+      media = '<video controls playsinline preload="none" poster="' + esc(url(p.poster)) + '" src="' + esc(url(p.video)) + '" aria-label="' + esc(p.title) + '"></video>';
+    } else {
+      media = '<div class="igp-track">' + p.slides.map(function (s, i) {
+        return '<img loading="lazy" decoding="async" src="' + esc(url(s)) + '" alt="' + esc(p.title + (n > 1 ? ', slide ' + (i + 1) + ' of ' + n : '')) + '">';
+      }).join('') + '</div>';
+      if (n > 1) {
+        media += '<button type="button" class="igp-nav igp-prev" aria-label="Previous slide" disabled>‹</button>' +
+          '<button type="button" class="igp-nav igp-next" aria-label="Next slide">›</button>' +
+          '<span class="igp-count">1/' + n + '</span>' +
+          '<span class="igp-dots" aria-hidden="true">' + p.slides.map(function (_, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</span>';
+      }
+    }
+    el.innerHTML = '<div class="igp-media">' + media + '</div>' +
+      '<div class="igp-body">' +
+      '<div class="igp-meta"><span class="igp-tag">' + tag + '</span><span class="igp-date">Made ' + fmtDate(p.at) + '</span></div>' +
+      '<h4 class="igp-title">' + esc(p.title) + '</h4>' +
+      '<p class="igp-cap clamp">' + capHTML(p.caption) + '</p>' +
+      '<div class="igp-acts"><button type="button" class="igp-copy">Copy caption</button><button type="button" class="igp-full" hidden>Show all</button></div>' +
+      '</div>';
+
+    var track = el.querySelector('.igp-track');
+    if (track && n > 1) {
+      var prev = el.querySelector('.igp-prev'), next = el.querySelector('.igp-next');
+      var count = el.querySelector('.igp-count'), dots = el.querySelectorAll('.igp-dots i');
+      var cur = 0;
+      var go = function (i) { track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }); };
+      prev.addEventListener('click', function () { go(Math.max(0, cur - 1)); });
+      next.addEventListener('click', function () { go(Math.min(n - 1, cur + 1)); });
+      track.addEventListener('scroll', function () {
+        var i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+        if (i === cur) return;
+        cur = i;
+        count.textContent = (i + 1) + '/' + n;
+        prev.disabled = i === 0; next.disabled = i === n - 1;
+        for (var k = 0; k < dots.length; k++) dots[k].className = k === i ? 'on' : '';
+      }, { passive: true });
+    }
+    var cap = el.querySelector('.igp-cap'), full = el.querySelector('.igp-full');
+    // long captions start folded to four lines, with a button to open them
+    if (p.caption.length > 150 || p.caption.split('\n').length > 4) full.hidden = false;
+    else cap.classList.remove('clamp');
+    full.addEventListener('click', function () {
+      var open = cap.classList.toggle('clamp');
+      full.textContent = open ? 'Show all' : 'Show less';
+    });
+    var cp = el.querySelector('.igp-copy');
+    cp.addEventListener('click', function () {
+      copyText(p.caption).then(function () { cp.textContent = 'Copied ✓'; }, function () { cp.textContent = 'Copy failed'; });
+      setTimeout(function () { cp.textContent = 'Copy caption'; }, 1800);
+    });
+    return el;
+  }
+
+  window.insIG = function (el, opt) {
+    if (!el || el.dataset.igpReady) return;
+    el.dataset.igpReady = '1';
+    if (!document.getElementById('igp-css')) {
+      var st = document.createElement('style'); st.id = 'igp-css'; st.textContent = CSS;
+      document.head.appendChild(st);
+    }
+    var posts = opt.posts.slice(), url = opt.url, STEP = 9, shown = 0, filter = 'all';
+    var kinds = ['all'].concat(['post', 'carousel', 'story', 'reel'].filter(function (k) {
+      return posts.some(function (p) { return p.kind === k; });
+    }));
+    el.classList.add('igp');
+    el.innerHTML = '<div class="igp-head"><p>Every post made for <a href="https://www.instagram.com/' + esc(opt.handle) + '/" target="_blank" rel="noopener">@' + esc(opt.handle) + '</a>, newest first, with the date it was made and its caption.</p>' +
+      '<div class="igp-filt" role="group" aria-label="Show">' + kinds.map(function (k) {
+        return '<button type="button" data-k="' + k + '" aria-pressed="' + (k === 'all') + '">' + (k === 'all' ? 'All ' + posts.length : KIND[k] + 's') + '</button>';
+      }).join('') + '</div></div>' +
+      '<div class="igp-grid"></div><button type="button" class="igp-more" hidden>Show more posts</button>';
+    var grid = el.querySelector('.igp-grid'), more = el.querySelector('.igp-more');
+    var list = function () { return posts.filter(function (p) { return filter === 'all' || p.kind === filter; }); };
+    var draw = function () {
+      var l = list(), upto = Math.min(l.length, shown + STEP);
+      for (var i = shown; i < upto; i++) grid.appendChild(card(l[i], url));
+      shown = upto;
+      more.hidden = shown >= l.length;
+      more.textContent = 'Show more posts (' + (l.length - shown) + ' more)';
+    };
+    more.addEventListener('click', draw);
+    el.querySelector('.igp-filt').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-k]');
+      if (!b) return;
+      filter = b.dataset.k;
+      el.querySelectorAll('.igp-filt button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      grid.innerHTML = ''; shown = 0; draw();
+    });
+    draw();
+  };
+})();
+
+/* the Instagram posts section at the bottom of the More page */
+(function () {
+  var D = {"handle":"smxinsider.au","posts":[{"id":"ages-450","title":"2027 450 class: ages and seasons","kind":"carousel","at":"2026-12-29 16:56","slides":["ages-450-1.jpg","ages-450-2.jpg","ages-450-3.jpg"],"tall":false,"caption":"Age vs mileage. Justin Barcia is 34 and Lucas Coenen 20, and they line up on the same gate at Anaheim 1. Barcia starts his 15th 450 season, the most in the field.\n\nExperience or youth in 2027?\n\n#Supercross #SMX #Anaheim1 #Motocross #SMXInsider"},{"id":"davies-season","title":"Cole Davies: 2026 season","kind":"carousel","at":"2026-12-27 18:35","slides":["davies-season-1.jpg","davies-season-2.jpg","davies-season-3.jpg","davies-season-4.jpg"],"tall":false,"caption":"Cole Davies, every race of 2026 🏆 250SX East champion and 250 Motocross champion, with 11 wins and 17 podiums from 24 races.\n\nSwipe for every finish 👉\n\n#Supercross #SMX #ColeDavies #Motocross #SMXInsider"},{"id":"davies-last5","title":"Cole Davies: last 5 races","kind":"post","at":"2026-12-27 18:32","slides":["davies-last5-1.jpg"],"tall":false,"caption":"How Cole Davies finished 2026: four moto wins from his last 10, ending with a 1-1 at the SMX Final in Ridgedale.\n\n#Supercross #SMX #ColeDavies #Motocross #SMXInsider"},{"id":"hunter","title":"Hunter Lawrence: 2026 by the numbers","kind":"carousel","at":"2026-12-23 15:26","slides":["hunter-1.jpg","hunter-2.jpg","hunter-3.jpg","hunter-4.jpg"],"tall":false,"caption":"11 wins. 23 podiums. 0 SMX titles. Hunter Lawrence was on the 450 podium in 23 of 31 rounds in 2026, and won more rounds than Ken Roczen and Eli Tomac combined.\n\nIs 2027 finally his year?\n\n#Supercross #SMX #HunterLawrence #Motocross #SMXInsider"},{"id":"lineups-2027","title":"2027 line-ups confirmed","kind":"carousel","at":"2026-12-22 15:10","slides":["lineups-2027-1.jpg","lineups-2027-2.jpg","lineups-2027-3.jpg","lineups-2027-4.jpg","lineups-2027-5.jpg","lineups-2027-6.jpg","lineups-2027-7.jpg","lineups-2027-8.jpg"],"tall":false,"caption":"Confirmed ✅ Six teams named their 2027 line-ups this week: Star Yamaha, Suzuki / PMG, Triumph, Kawasaki, Honda HRC and Ducati.\n\nSwipe for every rider 👉 Which team looks strongest?\n\n#Supercross #SMX #Motocross #SMX2027 #SMXInsider"},{"id":"cooper","title":"Justin Cooper: every finish","kind":"carousel","at":"2026-12-21 15:50","slides":["cooper-1.jpg","cooper-2.jpg","cooper-3.jpg","cooper-4.jpg"],"tall":false,"caption":"Justin Cooper, every finish since his 2017 pro debut. The 2021 250SX West title, eight AMA wins and a Motocross of Nations win with Team USA.\n\nIs 2027 the year he wins in the 450 class?\n\n#Supercross #SMX #JustinCooper #Motocross #SMXInsider"},{"id":"deegan","title":"Haiden Deegan: every finish","kind":"carousel","at":"2026-12-20 13:20","slides":["deegan-1.jpg","deegan-2.jpg","deegan-3.jpg","deegan-4.jpg"],"tall":false,"caption":"Haiden Deegan, every finish since 2022 🏁 Six titles and 28 AMA wins, and in 2027 he starts his first 450 Supercross season.\n\nSwipe for every Supercross, Motocross and SMX finish 👉\n\n#Supercross #SMX #HaidenDeegan #Motocross #SMXInsider"}],"blobs":{"ages-450-1.jpg":"c30f02afbafd54448eaca4a50c0b4590","ages-450-2.jpg":"5400c47358e3cfd003e2121d071e8d1a","ages-450-3.jpg":"4059029f47e8bc1cd5857d125e504dd4","cooper-1.jpg":"7cd6a90990d4474ce2f5dd7902d5a3c2","cooper-2.jpg":"dd2f63785bb9720133c089e7672b4c06","cooper-3.jpg":"ad61b4cae57e94b252bcf14da54ebe8e","cooper-4.jpg":"2b148f6ffcc4e9ddffa3047e3ca0c651","davies-last5-1.jpg":"27f02f960d3ca0640ee84f40fc1d2eb9","davies-season-1.jpg":"92240696751e7aa7f83e0df8ced371ff","davies-season-2.jpg":"1c09f3d118d76e0ed338cf088eeaed13","davies-season-3.jpg":"f7690b771a4dabf1a54fa597db34b31b","davies-season-4.jpg":"8fcd5cbee59bb7449be9d62e0721599e","deegan-1.jpg":"ab73c4426a2507360982c17b8af3ee64","deegan-2.jpg":"fa69d8e7d47d10ece6681ad8b028172a","deegan-3.jpg":"360453cb377426ba5115d539cf0de0c1","deegan-4.jpg":"c27cd7be51bea2b524a94824c6f827bf","hunter-1.jpg":"851216b66ef0173a851fff84ba6044ee","hunter-2.jpg":"c757de5e972763cb0a51887c900d0067","hunter-3.jpg":"7442efaa4c2422af8d58e8cffa60c270","hunter-4.jpg":"b6666a6ff43dacf9c58fc8b2aace86ba","lineups-2027-1.jpg":"875142859b45d9791ba196beb262dab1","lineups-2027-2.jpg":"d3844bfbb2d05f999dfdf11b0bd453ca","lineups-2027-3.jpg":"4a64f8d908c65ac6153f7d1216a79f35","lineups-2027-4.jpg":"4f7e2bd1212532010fbe0f048c097c7b","lineups-2027-5.jpg":"1a9488c41303235d1426a35ecb397838","lineups-2027-6.jpg":"c952fcb5b5835db4b5af2cdfa150f660","lineups-2027-7.jpg":"522fbf1b9fbbf4d4d47d1830cd9f4faf","lineups-2027-8.jpg":"4af40f7e0b11a1e170e97fd1d94b0fb7"}};
+  var art = /claude/i.test(location.hostname);
+  var url = function (n) { return art && D.blobs && D.blobs[n] ? '/_blob/' + D.blobs[n] : "/ig/" + n; };
+  var start = function () {
+    var menu = document.querySelector("#more-menu");
+    if (!menu || document.getElementById('igp-feed')) return;
+    var h = document.createElement('h3');
+    h.className = "smx-mhead"; h.id = 'igp-head'; h.textContent = 'Instagram posts';
+    var box = document.createElement('div'); box.id = 'igp-feed';
+    menu.appendChild(h); menu.appendChild(box);
+    window.insIG(box, { posts: D.posts, url: url, handle: D.handle });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
