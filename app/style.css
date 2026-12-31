@@ -1450,3 +1450,29 @@ table[data-source="schedule"] th:nth-child(4), table[data-source="schedule"] td:
 
 /* hash links (#home etc.) open each page at the very top, not tucked under the header */
 .smx-pane { scroll-margin-top: 100vh; }
+
+/* Home: last finishes grid for followed riders */
+@media (min-width: 1000px) { #home > .smx-follow { grid-column: 1 / -1; } #home .smx-follow-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#home .smx-follow-more { grid-template-columns: 1fr !important; }
+.fr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.fr-card { --fr-c: #F5B800; border-radius: 16px; border: 1px solid var(--smx-line); background: rgba(0,0,0,0.22); padding: 12px; box-shadow: inset 0 3px 0 var(--fr-c); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.fr-head { display: flex; flex-direction: column; gap: 2px; }
+.fr-name { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; }
+.fr-tag { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--smx-muted); }
+.fr-none { margin: 0; font-size: 13px; color: var(--smx-muted); }
+.fr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fr-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.04); }
+.fr-ev { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fr-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fr-date { font-size: 11.5px; color: var(--smx-muted); font-weight: 600; }
+.fr-track { font-size: 14.5px; line-height: 1.2; }
+.fr-stad { font-size: 12px; color: var(--smx-muted); }
+.fr-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.fr-chip { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--smx-line); background: rgba(255,255,255,0.06); }
+.fr-chip.is-win { background: #F5B800; color: #0A1A2F; border-color: #F5B800; }
+.fr-chip.is-pod { border-color: #2FBF71; color: #7BE3A8; }
+.fr-chip.is-out { color: var(--smx-muted); font-style: italic; }
+.fr-pos { flex: none; width: 52px; display: flex; flex-direction: column; align-items: center; }
+.fr-pos b { font-size: 21px; font-weight: 900; font-style: italic; line-height: 1; }
+.fr-pos span { font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--smx-muted); }
+.fr-pos.is-win b { color: #F5B800; } .fr-pos.is-pod b { color: #2FBF71; }

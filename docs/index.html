@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="site.css?v=bf7d701f62">
 <link rel="stylesheet" href="insider-banner.css?v=1255989a91">
 <link rel="stylesheet" href="socials.css?v=ca11da4b4f">
-<link rel="stylesheet" href="style.css?v=49b2a0fdbe">
+<link rel="stylesheet" href="style.css?v=b49ab588e7">
 <script src="d3.min.js?v=f2094bbf61"></script>
 <script src="dash-shim.js?v=1b6f336c54" data-base="data/"></script>
 </head>
@@ -83,7 +83,7 @@
 <div class="smx-follow-grid" data-draw="home-follow" data-source="teams"></div>
 <div class="smx-follow-more is-off" data-follow-more>
 <div>
-<h3 class="smx-follow-h">Recent results</h3>
+<h3 class="smx-follow-h">Last finishes</h3>
 <div data-draw="home-follow-results" data-source="sx450"></div>
 </div>
 <div>
@@ -94,12 +94,6 @@
 </section>
 
 
-<section class="smx-box">
-<h2>2026 champions</h2>
-<p class="sub">Every title from last season. Tap a name for the rider's profile.</p>
-<div class="smx-champs-grid" data-draw="home-champs" data-source="sx450"></div>
-<button type="button" class="smx-golink" data-go="last">2026 ladders →</button>
-</section>
 </div>
 
 <div class="smx-pane" id="season" role="tabpanel" aria-labelledby="nav-season" hidden>
@@ -2472,27 +2466,7 @@ const rows = s.data.filter((r) => { const t = r.headline + ' ' + r.summary; retu
 if (!rows.length) { const li = document.createElement('li'); li.className = 'smx-news-empty'; li.textContent = 'No stories about your team or riders yet.'; ul.append(li); return; }
 rows.forEach((r) => ul.append(window.SMX.storyLi(r, false)));
 });
-dash.draw('home-follow-results', (el) => {
-['riders', 's450', 's250', 'sx450', 'sx250e', 'sx250w', 'mx450', 'mx250'].forEach((id) => dash.data(id));
-el.replaceChildren();
-const f = window.SMX.followSets();
-const list = f.riders.map((n) => ({ n, tag: 'Your ' + window.SMX.riderClass(n) + ' rider' }))
-.concat(f.teamRiders.filter((n) => !f.riders.some((x) => window.SMX.normName(x) === window.SMX.normName(n))).map((n) => ({ n, tag: f.team })));
-if (!list.length) return;
-const ul = document.createElement('ul'); ul.className = 'smx-troster smx-follow-res';
-list.forEach(({ n, tag }) => {
-const li = document.createElement('li');
-const top = document.createElement('div'); top.className = 'smx-troster-top';
-const nm = document.createElement('span'); nm.className = 'smx-team-rider'; nm.append(window.SMX.nameBtn(n));
-const tg = document.createElement('span'); tg.className = 'smx-team-note'; tg.textContent = tag;
-top.append(nm, tg);
-const prof = window.SMX.riderProfile(n);
-const res = (prof && prof.results_2026) || window.SMX.results2026(n);
-const r = document.createElement('div'); r.className = 'smx-troster-r'; r.textContent = res ? '2026: ' + res : '2026: no US championship finish';
-li.append(top, r); ul.append(li);
-});
-el.append(ul);
-});
+dash.draw('home-follow-results', (el) => { ['riders', 'sx450'].forEach((id) => dash.data(id)); if (window.SMX.followResults) window.SMX.followResults(el); });
 ['team-fav', 'rider-fav'].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener('click', () => { dash.draw('home-follow'); dash.draw('home-follow-news'); dash.draw('home-follow-results'); }); });
 
 /* Signings tracker */
@@ -3122,7 +3096,7 @@ document.addEventListener('cancel', function (e) { var d = e.target; if (d && d.
 })();
 })();</script>
 <script src="more.js?v=9ae58a5a2c"></script>
-<script src="more2.js?v=bfdab5588f"></script>
+<script src="more2.js?v=5c43a4b6fb"></script>
 
 </div>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9d67c3f35c604fb88806b0571bb1052e"}'></script><!-- End Cloudflare Web Analytics -->

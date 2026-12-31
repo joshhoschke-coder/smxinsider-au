@@ -614,6 +614,58 @@ t.append(tb); wrap.append(t); box.append(wrap); root.append(box);
 })();
 
 
+
+/* ---------- Home: last finishes for the riders you follow, one card per rider ---------- */
+(() => {
+const ser = { Supercross: 'SX', Motocross: 'MX', 'SMX Playoffs': 'SMX' };
+const lastFor = (name) => {
+const L = window.SMX.last5 || {}; const k = norm(name);
+const key = Object.keys(L).find((x) => norm(x) === k); if (!key) return [];
+return L[key].map((t) => { const [rd, c, kind, m, p] = t.split('|'); const R = (window.SMX.last2026 || []).find((x) => x.rd === +rd) || {};
+const stadium = R.series === 'Motocross' ? '' : String(R.place || '').split(' · ')[0];
+return { rd: +rd, d: R.date, ev: R.venue || ('Round ' + rd), track: stadium, s: ser[R.series] || '', c, k: kind, m: m ? m.split('-') : [], p: +p }; }).reverse();
+};
+const fmtDate = (d) => (d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '');
+window.SMX.followResults = (root) => {
+root.replaceChildren();
+const f = window.SMX.followSets ? window.SMX.followSets() : { riders: [], teamRiders: [] };
+const list = f.riders.map((n) => ({ n, tag: 'Your ' + window.SMX.riderClass(n) + ' rider' }))
+.concat((f.teamRiders || []).filter((n) => !f.riders.some((x) => norm(x) === norm(n))).map((n) => ({ n, tag: shortTeam(f.team) })));
+if (!list.length) return;
+const grid = el('div', 'fr-grid');
+const on = new Map(teamRows().filter((r) => r.rider).map((r) => [norm(r.rider), r]));
+list.forEach(({ n, tag }) => {
+const card = el('article', 'fr-card');
+const t = on.get(norm(n)); const mfr = t ? t.manufacturer : window.SMX.riderMfr(n, window.SMX.profileOf(n));
+const m = mfr && window.SMX.mfr[mfr]; if (m) card.style.setProperty('--fr-c', m[1]);
+const head = el('div', 'fr-head'); const nm = el('div', 'fr-name'); if (m) nm.append(window.SMX.badge(mfr)); nm.append(window.SMX.nameBtn(n));
+head.append(nm, el('span', 'fr-tag', tag)); card.append(head);
+const rows = lastFor(n);
+if (!rows.length) { card.append(el('p', 'fr-none', 'No 2026 race results to show.')); grid.append(card); return; }
+const ul = el('ol', 'fr-list');
+rows.forEach((r) => {
+const li = el('li', 'fr-row');
+const ev = el('div', 'fr-ev');
+const top = el('div', 'fr-top'); top.append(el('span', 'smx-l5-tag is-' + r.s.toLowerCase(), r.s + ' · Rd ' + r.rd), el('span', 'fr-date', fmtDate(r.d) + ' · ' + r.c));
+ev.append(top, el('b', 'fr-track', r.ev));
+if (r.track) ev.append(el('span', 'fr-stad', r.track));
+const chips = el('div', 'fr-chips');
+const chip = (lab, v) => chips.append(el('span', 'fr-chip' + (v === '1' ? ' is-win' : (+v > 0 && +v <= 3 ? ' is-pod' : '')) + (v === 'DNS' ? ' is-out' : ''), lab + ' ' + (v === 'DNS' ? 'DNS' : ord(+v))));
+if (r.k === 'm') r.m.forEach((v, i) => chip('M' + (i + 1), v));
+else if (r.k === 't') r.m.forEach((v, i) => chip('R' + (i + 1), v));
+else if (r.k === 'l') chips.append(el('span', 'fr-chip is-out', 'LCQ ' + ord(+r.m[0])));
+if (chips.childNodes.length) ev.append(chips);
+const pos = el('div', 'fr-pos' + (r.p === 1 ? ' is-win' : r.p <= 3 ? ' is-pod' : ''));
+pos.append(el('b', null, r.k === 'l' ? '—' : ord(r.p)), el('span', null, r.k === 'l' ? 'DNQ' : 'Overall'));
+li.append(ev, pos); ul.append(li);
+});
+card.append(ul); grid.append(card);
+});
+root.append(grid);
+};
+dash.draw('home-follow-results');
+})();
+
 /* ---------- Home: today's game card and the Play and explore tools ---------- */
 (() => {
 const go = (k) => { const nav = document.getElementById('nav-' + k); if (nav) { nav.click(); window.scrollTo({ top: 0 }); } };
