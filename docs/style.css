@@ -1530,3 +1530,6 @@ table[data-source="schedule"] th:nth-child(4), table[data-source="schedule"] td:
 .gp-next { font-size: 12px; color: var(--smx-muted); }
 .hm-game2.is-done .hm-g-dots { display: none; }
 .hm-game2.is-done .hm-g-s { font-weight: 800; color: var(--smx-fg); }
+
+.smx-homelink { cursor: pointer; }
+#top .smx-brand h1.smx-homelink:focus-visible { outline: 2px solid #F5B800; outline-offset: 4px; border-radius: 6px; }

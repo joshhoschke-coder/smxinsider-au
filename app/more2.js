@@ -936,3 +936,15 @@ window.insTeamImage = function (o) {
   img.onerror = function () { paint(null); };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
 };
+
+/* Logo and site name take you to the Home page */
+(function () {
+  var goHome = function () { var n = document.getElementById('nav-home'); if (n) n.click(); window.scrollTo({ top: 0 }); };
+  var mark = document.querySelector('#top .smx-mark'), h1 = document.querySelector('#top .smx-brand h1');
+  if (mark) { mark.classList.add('smx-homelink'); mark.addEventListener('click', goHome); }
+  if (h1) {
+    h1.classList.add('smx-homelink'); h1.setAttribute('role', 'link'); h1.tabIndex = 0; h1.setAttribute('aria-label', 'SMXInsider.au, go to the Home page');
+    h1.addEventListener('click', goHome);
+    h1.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHome(); } });
+  }
+})();
