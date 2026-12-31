@@ -777,16 +777,19 @@ box.replaceChildren();
 const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const grid = el('div', 'hm-games');
 [{ key: 'smxinsider-guess', start: Date.UTC(2026, 11, 29), max: 8, title: 'Guess the rider', go: 'guess', blurb: 'A new mystery rider every day. 8 guesses, with a clue after guess 5.' },
-{ key: 'smxinsider-career', start: Date.UTC(2026, 11, 31), max: 6, title: 'Career path', go: 'career', blurb: 'Name the rider from the teams he’s raced for and how long he was there. 6 guesses.' }].forEach((g) => {
+{ key: 'smxinsider-career', start: Date.UTC(2026, 11, 31), max: 6, title: 'Career path', go: 'career', blurb: 'Name the rider from the teams he’s raced for and how long he was there. 6 guesses.' },
+{ key: 'smxinsider-hilo', start: Date.UTC(2026, 11, 31), max: 10, title: 'Higher or lower', go: 'hilo', ico: '⇅', blurb: 'Ten match-ups: who had more 2026 podiums, top 10s or wins?' },
+{ key: 'smxinsider-track', start: Date.UTC(2026, 11, 31), max: 5, title: 'Name the track', go: 'track', ico: '⌁', blurb: 'One Supercross track map a day. Name the round in 5 guesses.' }].forEach((g) => {
 let st = {}; try { st = JSON.parse(localStorage.getItem(g.key) || '{}') || {}; } catch (e) { st = {}; }
 const no = Math.round((Date.parse(day + 'T00:00:00Z') - g.start) / 86400000) + 1;
-const today = st.day === day; const n = today ? (st.guesses || []).length : 0; const done = today ? st.done : '';
+const today = st.day === day; const n = today ? (st.guesses || st.picks || []).length : 0; let done = today ? st.done : ''; let hiloTxt = '';
+if (g.go === 'hilo' && done && window.SMX.hiloState) { const hs = window.SMX.hiloState(); hiloTxt = `${hs.score}/10 right`; done = hs.score >= 7 ? 'won' : 'lost'; }
 const stats = st.stats || {};
 const card = el('div', 'hm-game2');
-card.append(el('div', 'hm-g-ico' + (done === 'won' ? ' is-won' : ''), done === 'won' ? '✓' : g.go === 'career' ? '⇢' : '?'));
+card.append(el('div', 'hm-g-ico' + (done === 'won' ? ' is-won' : ''), done === 'won' ? '✓' : g.ico || (g.go === 'career' ? '⇢' : '?')));
 const txt = el('div', 'hm-g-txt');
 txt.append(el('span', 'hm-g-k', 'Daily game · #' + no), el('b', 'hm-g-t', g.title));
-txt.append(el('span', 'hm-g-s', done === 'won' ? `✓ Solved in ${n}` : done ? '✗ Not today' : n ? `${g.max - n} of ${g.max} guesses left` : g.blurb));
+txt.append(el('span', 'hm-g-s', hiloTxt ? (done === 'won' ? '✓ ' : '✗ ') + hiloTxt : done === 'won' ? `✓ Solved in ${n}` : done ? '✗ Not today' : n ? (g.go === 'hilo' ? `${n} of ${g.max} answered` : `${g.max - n} of ${g.max} guesses left`) : g.blurb));
 if (done) card.classList.add('is-done');
 const dots = el('div', 'hm-g-dots'); dots.setAttribute('aria-label', `${n} of ${g.max} guesses used`);
 for (let i = 0; i < g.max; i++) dots.append(el('i', i < n ? (done === 'won' && i === n - 1 ? 'is-win' : 'is-used') : null));

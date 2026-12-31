@@ -1546,3 +1546,41 @@ table[data-source="schedule"] th:nth-child(4), table[data-source="schedule"] td:
 /* floats mid-left like CricketInsider.au's edge bar */
 .smx::after { top: 22vh !important; height: 56vh !important; width: clamp(5px, .9vw, 10px) !important; z-index: -1 !important; border-radius: 0 3px 3px 0; }
 @media (max-width: 700px) { .smx::after { height: 56vh !important; } }
+
+/* Higher or lower */
+.hl-dots { display: flex; gap: 6px; margin: 0 0 14px; max-width: 620px; }
+.hl-dots i { flex: 1; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.1); }
+.hl-dots i.is-right { background: #2FBF71; } .hl-dots i.is-wrong { background: #E5484D; } .hl-dots i.is-now { background: #F5B800; }
+.hl-q { max-width: 620px; margin-bottom: 12px; }
+.hl-q.is-prev { opacity: .6; transform: scale(.97); transform-origin: top left; }
+.hl-ask { margin: 0 0 10px; font-size: 17px; font-weight: 800; }
+.hl-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: stretch; }
+.hl-vs { align-self: center; font-size: 15px; font-weight: 900; font-style: italic; color: var(--smx-muted); text-transform: uppercase; }
+.hl-card { --hl-c: #24406A; font: inherit; color: var(--smx-fg); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: 14px; min-height: 120px; border-radius: 16px; border: 2px solid var(--smx-line); background: rgba(0,0,0,0.25); box-shadow: inset 0 5px 0 var(--hl-c); }
+.hl-card:hover:not(:disabled) { border-color: #F5B800; }
+.hl-card:disabled { cursor: default; }
+.hl-name { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 900; }
+.hl-team { font-size: 12px; color: var(--smx-muted); font-weight: 600; }
+.hl-val { margin-top: auto; font-size: 34px; font-weight: 900; font-style: italic; line-height: 1; }
+.hl-card.is-win { border-color: #2FBF71; } .hl-card.is-win .hl-val { color: #2FBF71; }
+.hl-card.is-lose .hl-val { color: var(--smx-muted); }
+.hl-card.is-picked.is-lose { border-color: #E5484D; }
+.hl-verdict { margin: 8px 0 0; font-weight: 900; } .hl-verdict.is-right { color: #2FBF71; } .hl-verdict.is-wrong { color: #E5484D; }
+.hl-recap { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-width: 620px; }
+.hl-recap li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,0.2); font-size: 13.5px; font-weight: 700; }
+.hl-recap li.is-right > span:first-child { color: #2FBF71; } .hl-recap li.is-wrong > span:first-child { color: #E5484D; }
+.hl-recap small { color: var(--smx-muted); font-size: 11.5px; }
+@media (max-width: 560px) { .hl-card { padding: 12px 10px; min-height: 110px; } .hl-name { font-size: 14px; } .hl-val { font-size: 28px; } }
+/* Name the track */
+.nt-map { margin: 0 0 14px; max-width: 620px; aspect-ratio: 4 / 3; border-radius: 18px; border: 1px solid var(--smx-line); background: #F4F6F8; display: grid; place-items: center; overflow: hidden; }
+.nt-map img { width: 100%; height: 100%; object-fit: contain; }
+/* four daily games on Home */
+.hm-games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hm-games .hm-game2 { border-top: 1px solid rgba(245,184,0,0.25); }
+.hm-games .hm-game2:nth-child(-n+2) { border-top: 0; }
+.hm-games .hm-game2:nth-child(even) { border-left: 1px solid rgba(245,184,0,0.35); }
+@media (max-width: 900px) { .hm-games .hm-game2:nth-child(even) { border-left: 0; } .hm-games .hm-game2:nth-child(2) { border-top: 1px solid rgba(245,184,0,0.25); } }
+/* the official maps carry the round name across the top: show only the track */
+.nt-map { position: relative; display: block; aspect-ratio: 810 / 750; background: #D9DCDF; }
+.nt-map img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; object-fit: initial; }
+.smx-box.is-done .nt-map { aspect-ratio: 810 / 1080; }
