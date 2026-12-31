@@ -1533,3 +1533,11 @@ table[data-source="schedule"] th:nth-child(4), table[data-source="schedule"] td:
 
 .smx-homelink { cursor: pointer; }
 #top .smx-brand h1.smx-homelink:focus-visible { outline: 2px solid #F5B800; outline-offset: 4px; border-radius: 6px; }
+
+/* left-edge stripe in thirds: followed team, 450 rider, 250 rider */
+.smx::after {
+  content: ""; position: fixed; left: 0; top: 0; width: 8px; height: 100vh; height: 100lvh; z-index: 40; pointer-events: none;
+  background: linear-gradient(180deg, var(--fl-team, #12804A) 0 33.34%, var(--fl-450, #F5B800) 33.34% 66.67%, var(--fl-250, #5B6B7E) 66.67% 100%);
+  transition: background .3s;
+}
+@media (max-width: 700px) { .smx::after { width: 5px; } }

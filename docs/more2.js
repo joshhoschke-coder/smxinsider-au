@@ -950,4 +950,30 @@ window.insTeamImage = function (o) {
   }
 })();
 
+/* Stripe down the left edge in thirds: your team, your 450 rider and your 250 rider (bike colours) */
+(function () {
+  var root = document.documentElement;
+  var colOf = function (mfr) { var m = mfr && window.SMX.mfr && window.SMX.mfr[mfr]; return m ? m[1] : null; };
+  var paint = function () {
+    var rows = []; try { var d = dash.data('teams'); rows = d.status === 'ok' ? d.data : []; } catch (e) { rows = []; }
+    var norm = window.SMX.normName || function (s) { return String(s || '').toLowerCase(); };
+    var team = window.SMX.myTeam;
+    var tRow = team ? rows.find(function (r) { return r.team === team; }) : null;
+    var my = (window.SMX.myRiders) || {};
+    var rc = function (n) {
+      if (!n) return null;
+      var r = rows.find(function (x) { return x.rider && norm(x.rider) === norm(n); });
+      var mf = r ? r.manufacturer : (window.SMX.riderMfr ? window.SMX.riderMfr(n, window.SMX.profileOf && window.SMX.profileOf(n)) : null);
+      return colOf(mf);
+    };
+    root.style.setProperty('--fl-team', colOf(tRow && tRow.manufacturer) || '#12804A');
+    root.style.setProperty('--fl-450', rc(my['450']) || '#F5B800');
+    root.style.setProperty('--fl-250', rc(my['250']) || '#5B6B7E');
+  };
+  paint();
+  var grid = document.querySelector('.smx-follow-grid');
+  if (grid && window.MutationObserver) new MutationObserver(paint).observe(grid, { childList: true, subtree: true });
+  window.SMX.paintStripe = paint;
+})();
+
 })();
