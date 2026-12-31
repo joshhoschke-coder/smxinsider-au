@@ -695,7 +695,7 @@ card.append(ico, txt, side); box.append(card);
 dash.draw('home-tools', (grid) => {
 grid.replaceChildren();
 document.querySelectorAll('#more .smx-mlink').forEach((m) => {
-const k = m.dataset.go; if (['guess', 'last', 'format'].includes(k)) return;
+const k = m.dataset.go; if (!['pickteam', 'pick', 'compare', 'tcompare', 'calc', 'picks'].includes(k)) return;
 const b = m.cloneNode(true); b.classList.add('hm-tool');
 b.addEventListener('click', () => go(k));
 grid.append(b);
