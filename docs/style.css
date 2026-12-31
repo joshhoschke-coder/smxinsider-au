@@ -1518,3 +1518,15 @@ table[data-source="schedule"] th:nth-child(4), table[data-source="schedule"] td:
 .cp-src { margin-top: 16px; font-size: 12px; }
 .smx-mhead { margin: 20px 0 0; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #F5B800; }
 #more-menu > h2 + .smx-mhead { margin-top: 8px; }
+
+/* Finished daily games: fewer words */
+.smx-box.is-done > p.sub, .smx-box.is-done .gp-form, .smx-box.is-done .gp-err, .smx-box.is-done .gp-key, .smx-box.is-done .cp-clues, .smx-box.is-done .cp-src { display: none !important; }
+.gp-result { gap: 10px; }
+.gp-result > b { font-size: 18px !important; }
+.gp-stats { display: flex; gap: 18px; }
+.gp-stats div { display: flex; flex-direction: column; align-items: flex-start; }
+.gp-stats b { font-size: 20px; font-weight: 900; font-style: italic; color: var(--smx-fg); line-height: 1.1; }
+.gp-stats span { font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--smx-muted); }
+.gp-next { font-size: 12px; color: var(--smx-muted); }
+.hm-game2.is-done .hm-g-dots { display: none; }
+.hm-game2.is-done .hm-g-s { font-weight: 800; color: var(--smx-fg); }

@@ -445,7 +445,7 @@ fresh(); root.replaceChildren();
 const P = pool();
 if (!P || !P.answers.length) { root.append(el('p', 'sub', 'Loading the 2027 riders…')); return; }
 const a = answer(P), n = st.guesses.length;
-q.disabled = go.disabled = !!st.done;
+q.disabled = go.disabled = !!st.done; { const sec = root.closest('section'); if (sec) sec.classList.toggle('is-done', !!st.done); }
 const top = el('div', 'gp-top'); const myst = el('div', 'gp-myst');
 const face = el('div', 'gp-face', st.done ? '' : '?');
 if (st.done) { const m = window.SMX.mfr[a.mfr]; face.style.background = m ? m[1] : '#24406A'; face.style.color = m ? m[2] : '#fff'; face.textContent = a.name.split(' ').map((w) => w[0]).join('').slice(0, 2); }
@@ -458,8 +458,8 @@ const cnt = el('div', 'gp-count'); cnt.append(el('span', null, '#' + gameNo(st.d
 top.append(myst, cnt); root.append(top);
 if (st.done) {
 const res = el('div', 'gp-result ' + (st.done === 'won' ? 'is-won' : 'is-lost'));
-res.append(el('b', null, st.done === 'won' ? 'Nice one! You got ' + a.name + ' in ' + n + (n === 1 ? ' guess.' : ' guesses.') : 'Unlucky. It was ' + a.name + '.'));
-res.append(el('span', null, 'Played ' + st.stats.played + ' · Won ' + st.stats.won + ' · Streak ' + st.stats.streak + ' · Best ' + st.stats.best + '. A new rider at midnight, Sydney time.'));
+res.append(el('b', null, st.done === 'won' ? '✓ ' + a.name + ', in ' + n : '✗ It was ' + a.name));
+const sl = el('div', 'gp-stats'); [['Played', st.stats.played], ['Won', st.stats.won], ['Streak', st.stats.streak], ['Best', st.stats.best]].forEach(([l, v]) => { const d = el('div'); d.append(el('b', null, String(v)), el('span', null, l)); sl.append(d); }); res.append(sl, el('span', 'gp-next', 'Next one at midnight (Sydney).'));
 const sh = el('button', 'pk-share', 'Share result'); sh.type = 'button';
 const note = el('span', 'gp-copied'); note.setAttribute('aria-live', 'polite');
 sh.addEventListener('click', () => {
@@ -675,7 +675,7 @@ dash.draw('cp-board', (root) => {
 fresh(); root.replaceChildren();
 if (!teamRows().length) { root.append(el('p', 'sub', 'Loading the 2027 riders…')); return; }
 const a = answer(), C = CAREERS[a], n = st.guesses.length, done = !!st.done;
-q.disabled = btn.disabled = done;
+q.disabled = btn.disabled = done; { const sec = root.closest('section'); if (sec) sec.classList.toggle('is-done', done); }
 const t27 = teamRows().find((r) => r.rider === a);
 const total = C.reduce((s, c) => s + yrs(c[1], c[2]), 0);
 const head = el('div', 'gp-top');
@@ -706,8 +706,8 @@ clue(done || n >= 5, 'After guess 5', 'Starts with ' + a.split(' ').slice(-1)[0]
 root.append(clues);
 if (done) {
 const res = el('div', 'gp-result ' + (st.done === 'won' ? 'is-won' : 'is-lost'));
-res.append(el('b', null, st.done === 'won' ? `Nice one! It’s ${a}, in ${n} ${n === 1 ? 'guess' : 'guesses'}.` : `Unlucky. It was ${a}.`));
-res.append(el('span', null, `Played ${st.stats.played} · Won ${st.stats.won} · Streak ${st.stats.streak} · Best ${st.stats.best}. A new career at midnight, Sydney time.`));
+res.append(el('b', null, st.done === 'won' ? `✓ ${a}, in ${n}` : `✗ It was ${a}`));
+const sl = el('div', 'gp-stats'); [['Played', st.stats.played], ['Won', st.stats.won], ['Streak', st.stats.streak], ['Best', st.stats.best]].forEach(([l, v]) => { const d = el('div'); d.append(el('b', null, String(v)), el('span', null, l)); sl.append(d); }); res.append(sl, el('span', 'gp-next', 'Next one at midnight (Sydney).'));
 const sh = el('button', 'pk-share', 'Share result'); sh.type = 'button'; const note = el('span', 'gp-copied'); note.setAttribute('aria-live', 'polite');
 sh.addEventListener('click', () => {
 const t = `SMXInsider.au Career path #${gameNo(st.day)} ${st.done === 'won' ? n : 'X'}/${MAX}\n` + st.guesses.map((g) => (g === a ? '🟩' : '⬛')).join('') + '\nsmxinsider.au';
@@ -787,13 +787,14 @@ const card = el('div', 'hm-game2');
 card.append(el('div', 'hm-g-ico' + (done === 'won' ? ' is-won' : ''), done === 'won' ? '✓' : g.go === 'career' ? '⇢' : '?'));
 const txt = el('div', 'hm-g-txt');
 txt.append(el('span', 'hm-g-k', 'Daily game · #' + no), el('b', 'hm-g-t', g.title));
-txt.append(el('span', 'hm-g-s', done === 'won' ? `Solved in ${n} ${n === 1 ? 'guess' : 'guesses'}. A new one at midnight.` : done ? 'It beat you today. A new one at midnight.' : n ? `${g.max - n} of ${g.max} guesses left. Keep going.` : g.blurb));
+txt.append(el('span', 'hm-g-s', done === 'won' ? `✓ Solved in ${n}` : done ? '✗ Not today' : n ? `${g.max - n} of ${g.max} guesses left` : g.blurb));
+if (done) card.classList.add('is-done');
 const dots = el('div', 'hm-g-dots'); dots.setAttribute('aria-label', `${n} of ${g.max} guesses used`);
 for (let i = 0; i < g.max; i++) dots.append(el('i', i < n ? (done === 'won' && i === n - 1 ? 'is-win' : 'is-used') : null));
 txt.append(dots);
 const side = el('div', 'hm-g-side');
 if (stats.played) { const s2 = el('div', 'hm-g-stats'); [['Played', stats.played], ['Won', stats.won || 0], ['Streak', stats.streak || 0]].forEach(([l, v]) => { const d = el('div'); d.append(el('b', null, String(v)), el('span', null, l)); s2.append(d); }); side.append(s2); }
-const b = el('button', 'pk-share hm-g-btn', done ? 'See your result' : n ? 'Keep playing' : 'Play'); b.type = 'button';
+const b = el('button', 'pk-share hm-g-btn', done ? 'Result' : n ? 'Keep playing' : 'Play'); b.type = 'button';
 b.addEventListener('click', () => go(g.go)); side.append(b);
 card.append(txt, side); grid.append(card);
 });
