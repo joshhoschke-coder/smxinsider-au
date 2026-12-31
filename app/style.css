@@ -1516,3 +1516,5 @@ table[data-source="schedule"] th:nth-child(4), table[data-source="schedule"] td:
 .cp-g { padding: 3px 9px; border-radius: 999px; background: rgba(255,90,90,0.12); border: 1px solid rgba(255,90,90,0.4); color: var(--smx-fg); font-weight: 700; text-decoration: line-through; }
 .cp-g.is-right { background: rgba(47,191,113,0.18); border-color: #2FBF71; text-decoration: none; }
 .cp-src { margin-top: 16px; font-size: 12px; }
+.smx-mhead { margin: 20px 0 0; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #F5B800; }
+#more-menu > h2 + .smx-mhead { margin-top: 8px; }
