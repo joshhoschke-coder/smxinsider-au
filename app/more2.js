@@ -696,7 +696,7 @@ dash.draw('home-tools', (grid) => {
 grid.replaceChildren();
 document.querySelectorAll('#more .smx-mlink').forEach((m) => {
 const k = m.dataset.go; if (!['pickteam', 'pick', 'compare', 'tcompare', 'calc', 'picks'].includes(k)) return;
-const b = m.cloneNode(true); b.classList.add('hm-tool');
+const b = m.cloneNode(true); b.classList.add('hm-tool'); if (k === 'calc') { const t = b.querySelector('.ml-txt b'); if (t) t.textContent = 'Title calculator'; }
 b.addEventListener('click', () => go(k));
 grid.append(b);
 });

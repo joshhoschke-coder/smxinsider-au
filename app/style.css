@@ -1476,3 +1476,18 @@ table[data-source="schedule"] th:nth-child(4), table[data-source="schedule"] td:
 .fr-pos b { font-size: 21px; font-weight: 900; font-style: italic; line-height: 1; }
 .fr-pos span { font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--smx-muted); }
 .fr-pos.is-win b { color: #F5B800; } .fr-pos.is-pod b { color: #2FBF71; }
+
+/* Home tools: five across, big icon, small title */
+#home-tools .hm-tools { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 10px; }
+#home-tools .hm-tool { flex-direction: column !important; align-items: center !important; justify-content: flex-start; text-align: center; gap: 10px !important; padding: 16px 8px !important; min-height: 0 !important; }
+#home-tools .hm-tool > svg { width: 64px !important; height: 64px !important; padding: 15px !important; border-radius: 18px !important; stroke-width: 1.8; }
+#home-tools .hm-tool > i, #home-tools .hm-tool .ml-txt span { display: none !important; }
+#home-tools .hm-tool .ml-txt { align-items: center; }
+#home-tools .hm-tool .ml-txt b { font-size: 13px !important; line-height: 1.25; font-weight: 800; }
+@media (max-width: 700px) {
+  #home-tools .hm-tools { gap: 6px; }
+  #home-tools .hm-tool { padding: 10px 2px !important; gap: 7px !important; border-radius: 12px; }
+  #home-tools .hm-tool > svg { width: 44px !important; height: 44px !important; padding: 10px !important; border-radius: 13px !important; }
+  #home-tools .hm-tool .ml-txt b { font-size: 10.5px !important; }
+}
+@media (max-width: 700px) { #home-tools .hm-tool .ml-txt b { font-size: 9.6px !important; letter-spacing: -0.02em; } #home-tools .hm-tool { padding: 10px 1px !important; } }
