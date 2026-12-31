@@ -429,7 +429,7 @@ st.done = p.name === a.name ? 'won' : 'lost'; st.stats.played++;
 if (st.done === 'won') { st.stats.won++; st.stats.streak = st.stats.last === gameNo(st.day) - 1 ? st.stats.streak + 1 : 1; st.stats.best = Math.max(st.stats.best, st.stats.streak); } else st.stats.streak = 0;
 st.stats.last = gameNo(st.day);
 }
-save(); q.value = ''; dash.draw('gr-board'); dash.draw('gr-home-status');
+save(); q.value = ''; dash.draw('gr-board'); dash.draw('gr-home-status'); dash.draw('home-game');
 };
 go.addEventListener('click', guess);
 q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); guess(); } });
@@ -610,6 +610,44 @@ tr.append(el('td', 'n', '0'));
 tb.append(tr);
 });
 t.append(tb); wrap.append(t); box.append(wrap); root.append(box);
+});
+})();
+
+
+/* ---------- Home: today's game card and the Play and explore tools ---------- */
+(() => {
+const go = (k) => { const nav = document.getElementById('nav-' + k); if (nav) { nav.click(); window.scrollTo({ top: 0 }); } };
+dash.draw('home-game', (box) => {
+box.replaceChildren();
+let st = {}; try { st = JSON.parse(localStorage.getItem('smxinsider-guess') || '{}') || {}; } catch (e) { st = {}; }
+const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const no = Math.round((Date.parse(day + 'T00:00:00Z') - Date.UTC(2026, 11, 29)) / 86400000) + 1;
+const today = st.day === day; const n = today ? (st.guesses || []).length : 0; const done = today ? st.done : '';
+const stats = st.stats || {};
+const card = el('div', 'hm-game2');
+const ico = el('div', 'hm-g-ico' + (done === 'won' ? ' is-won' : ''), done === 'won' ? '✓' : '?');
+const txt = el('div', 'hm-g-txt');
+txt.append(el('span', 'hm-g-k', 'Daily game · #' + no), el('b', 'hm-g-t', 'Guess the rider'));
+const line = done === 'won' ? `Solved in ${n} ${n === 1 ? 'guess' : 'guesses'}. A new rider at midnight.` : done ? 'Today’s rider beat you. A new one at midnight.' : n ? `${8 - n} of 8 guesses left. Keep going.` : 'A new mystery rider every day. 8 guesses, with a clue after guess 5.';
+txt.append(el('span', 'hm-g-s', line));
+const dots = el('div', 'hm-g-dots'); dots.setAttribute('aria-label', `${n} of 8 guesses used`);
+for (let i = 0; i < 8; i++) dots.append(el('i', i < n ? (done === 'won' && i === n - 1 ? 'is-win' : 'is-used') : null));
+txt.append(dots);
+const side = el('div', 'hm-g-side');
+if (stats.played) { const s = el('div', 'hm-g-stats'); [['Played', stats.played], ['Won', stats.won || 0], ['Streak', stats.streak || 0]].forEach(([l, v]) => { const d = el('div'); d.append(el('b', null, String(v)), el('span', null, l)); s.append(d); }); side.append(s); }
+const btn = el('button', 'pk-share hm-g-btn', done ? 'See your result' : n ? 'Keep playing' : 'Play today’s game'); btn.type = 'button';
+btn.addEventListener('click', () => go('guess'));
+side.append(btn);
+card.append(ico, txt, side); box.append(card);
+});
+dash.draw('home-tools', (grid) => {
+grid.replaceChildren();
+document.querySelectorAll('#more .smx-mlink').forEach((m) => {
+const k = m.dataset.go; if (['guess', 'last', 'format'].includes(k)) return;
+const b = m.cloneNode(true); b.classList.add('hm-tool');
+b.addEventListener('click', () => go(k));
+grid.append(b);
+});
 });
 })();
 

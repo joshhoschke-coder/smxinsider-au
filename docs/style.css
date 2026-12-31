@@ -1390,3 +1390,63 @@ table[data-source="schedule"] th:nth-child(4), table[data-source="schedule"] td:
 .smx-l27 .l27-rider { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
 .smx-l27 .l27-team { color: var(--smx-muted); font-size: 13px; }
 .smx-last-lad { margin-top: 28px; }
+
+/* ===== Home: daily game card, Play and explore tools, tighter fit ===== */
+#home-game.hm-gamebox { padding: 0; overflow: hidden; border-color: rgba(245,184,0,0.55); background: linear-gradient(110deg, rgba(245,184,0,0.16), rgba(47,191,113,0.08) 60%, rgba(0,0,0,0.1)); }
+.hm-game2 { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 20px; }
+.hm-g-ico { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; font-size: 30px; font-weight: 900; color: #0E1E35; background: #F5B800; box-shadow: 0 6px 18px rgba(245,184,0,0.35); }
+.hm-g-ico.is-won { background: #2FBF71; color: #fff; }
+.hm-g-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hm-g-k { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #F5B800; }
+.hm-g-t { font-size: 22px; font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 1.1; }
+.hm-g-s { font-size: 13.5px; color: var(--smx-muted); }
+.hm-g-dots { display: flex; gap: 5px; margin-top: 6px; }
+.hm-g-dots i { width: 22px; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.12); }
+.hm-g-dots i.is-used { background: #8A97A8; } .hm-g-dots i.is-win { background: #2FBF71; }
+.hm-g-side { display: flex; align-items: center; gap: 16px; }
+.hm-g-stats { display: flex; gap: 14px; text-align: center; }
+.hm-g-stats b { display: block; font-size: 20px; font-weight: 900; font-style: italic; }
+.hm-g-stats span { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--smx-muted); }
+.hm-g-btn { white-space: nowrap; min-height: 44px; }
+#home-tools .hm-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; margin-top: 10px; }
+#home-tools .hm-tool { min-height: 0; padding: 12px 14px; gap: 12px; }
+#home-tools .hm-tool > svg { width: 36px; height: 36px; padding: 8px; }
+#home-tools .hm-tool .ml-txt b { font-size: 15px; }
+#home-tools .hm-tool .ml-txt span { font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#home-tools .hm-tool > i { font-size: 20px; }
+#home .smx-follow-card { min-height: 0; padding: 12px 14px; }
+@media (min-width: 1000px) {
+  #home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  #home > * { grid-column: 1 / -1; }
+  #home > .smx-follow { grid-column: 1; }
+  #home > .smx-follow + section { grid-column: 2; }
+  #home .smx-follow-grid { grid-template-columns: 1fr; }
+  #home .smx-follow-more { grid-template-columns: 1fr; }
+  #home .smx-champs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .hm-game2 { grid-template-columns: auto minmax(0, 1fr); padding: 14px; gap: 12px; }
+  .hm-g-ico { width: 46px; height: 46px; font-size: 24px; border-radius: 13px; }
+  .hm-g-t { font-size: 19px; }
+  .hm-g-side { grid-column: 1 / -1; justify-content: space-between; }
+  .hm-g-btn { flex: 1 1 auto; }
+  #home-tools .hm-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #home-tools .hm-tool { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+  #home-tools .hm-tool > i, #home-tools .hm-tool .ml-txt span { display: none; }
+  #home-tools .hm-tool .ml-txt b { font-size: 14px; line-height: 1.2; }
+  #home .smx-follow-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #home .smx-follow-card { padding: 10px; border-radius: 12px; }
+  #home .smx-follow-k { font-size: 9.5px; letter-spacing: .06em; }
+  #home .smx-follow-n { font-size: 14px; }
+  #home .smx-follow-card.is-empty .smx-follow-n { font-size: 13px; }
+  #home .smx-follow-t { font-size: 11.5px; }
+}
+@media (max-width: 700px) {
+  #home-tools .hm-tool { flex-direction: row; align-items: center; gap: 10px; padding: 10px; min-height: 56px; }
+  #home-tools .hm-tool > svg { width: 30px; height: 30px; padding: 6px; border-radius: 9px; }
+  #home-tools .hm-tool .ml-txt b { font-size: 13.5px; }
+  #home .smx-next .sub { font-size: 12px; }
+}
+
+/* hash links (#home etc.) open each page at the very top, not tucked under the header */
+.smx-pane { scroll-margin-top: 100vh; }
