@@ -713,7 +713,9 @@ sh.addEventListener('click', () => {
 const t = `SMXInsider.au Career path #${gameNo(st.day)} ${st.done === 'won' ? n : 'X'}/${MAX}\n` + st.guesses.map((g) => (g === a ? '🟩' : '⬛')).join('') + '\nsmxinsider.au';
 if (navigator.share) navigator.share({ text: t }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { note.textContent = 'Copied. Paste it anywhere.'; }, () => { note.textContent = 'Could not copy here.'; });
 });
-const row = el('div', 'gp-share'); row.append(sh, note); res.append(row); root.append(res);
+const sb = el('button', 'pk-share tm-ghost', 'Share to story'); sb.type = 'button';
+sb.addEventListener('click', () => window.SMX.textStory(`SMXInsider.au Career path #${gameNo(st.day)} ${st.done === 'won' ? n : 'X'}/${MAX}\n` + st.guesses.map((g) => (g === a ? '🟩' : '⬛')).join('') + '⬜'.repeat(Math.max(0, MAX - n)), st.done === 'won' ? 'Got him from his career!' : 'Stumped me today', note));
+const row = el('div', 'gp-share'); row.append(sh, sb, note); res.append(row); root.append(res);
 }
 if (n) { const g = el('div', 'cp-guesses'); g.append(el('span', null, 'Your guesses:')); st.guesses.forEach((x) => g.append(el('span', 'cp-g' + (x === a ? ' is-right' : ''), x))); root.append(g); }
 });

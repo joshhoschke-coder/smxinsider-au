@@ -1,4 +1,116 @@
 (function () {
+/* Story graphic for any daily game: a 1080×1920 picture built from the game's share text.
+   Coloured squares only, so it never gives the answer away. Shared by all three Insider sites. */
+window.insStoryText = function (o) {
+  var TILE = { '🟩': 'g', '🟨': 'y', '🟥': 'r', '⬛': 'n', '⬜': 'e', '🟦': 'b', '🟪': 'p' };
+  var FILL = { g: '#12804A', y: '#F5B800', r: '#C23B3B', n: '#1B3355', b: '#3B82F6', p: '#9B5DE5' };
+  // ---- read the share text ----
+  var lines = String(o.text || '').replace(/\uFE0F/g, '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+  var head = (lines.shift() || '').replace(/^[A-Za-z]+Insider\.au\s*(·\s*)?/i, '');
+  var title = head, sub = o.sub || '', big = null, m;
+  if (head.indexOf(' · ') > 0) { var parts = head.split(' · '); title = parts[0]; if (!sub && /^\d{4}-\d{2}-\d{2}$/.test(parts[1] || '')) { var d = parts[1].split('-').map(Number); sub = new Date(d[0], d[1] - 1, d[2]).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }); } }
+  else if ((m = /^(.*?)\s+#(\d+)\s*(.*)$/.exec(head))) { title = m[1]; sub = sub || ('#' + m[2] + '  ·  ' + new Date().toLocaleDateString('en-AU', { timeZone: 'Australia/Sydney', day: 'numeric', month: 'short', year: 'numeric' })); if (/^(X|\d+)\/\d+$/.test(m[3])) big = m[3]; else if (m[3]) lines.unshift(m[3]); }
+  var rows = [];
+  lines.forEach(function (l) {
+    if (/^[a-z]+insider\.au$/i.test(l)) return;
+    l = l.replace(/\s*·?\s*[a-z]+insider\.au$/i, '').trim(); if (!l) return;
+    if (!big && (m = /^((?:X|\d+)\/\d+)(?:\s+(.*))?$/.exec(l)) && (!m[2] || Array.from(m[2].replace(/\s/g, '')).every(function (c) { return TILE[c]; }))) { big = m[1]; l = m[2] || ''; if (!l) return; }
+    var ch = Array.from(l.replace(/\s/g, ''));
+    if (ch.length && ch.every(function (c) { return TILE[c]; })) rows.push({ t: ch.map(function (c) { return TILE[c]; }) });
+    else rows.push({ s: l });
+  });
+  if (!big) rows.some(function (r) { var k = r.s && (/((?:X|\d+)\/\d+)/.exec(r.s) || /(\d+) in a row/.exec(r.s)); if (k) { big = k[1]; return true; } return false; });
+  var won = o.won != null ? o.won : big ? !/^X/.test(big) : true;
+  // ---- draw ----
+  var W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var x = cv.getContext('2d'), F = getComputedStyle(document.body).fontFamily || 'sans-serif';
+  function rr(px, py, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(px, py, w, h, r); else x.rect(px, py, w, h); }
+  function wrap(txt, max) { var out = [], cur = ''; String(txt).split(/\s+/).forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > max && cur) { out.push(cur); cur = w; } else cur = t; }); if (cur) out.push(cur); return out; }
+  function paint(logo) {
+    x.fillStyle = '#0A1A2F'; x.fillRect(0, 0, W, H);
+    var g = x.createRadialGradient(W, 160, 0, W, 160, 900); g.addColorStop(0, 'rgba(18,128,74,.34)'); g.addColorStop(1, 'rgba(18,128,74,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    g = x.createLinearGradient(0, H - 700, 0, H); g.addColorStop(0, 'rgba(12,54,54,0)'); g.addColorStop(1, '#0C3636'); x.fillStyle = g; x.fillRect(0, H - 700, W, 700);
+    [['#F5B800', 783, 385], ['#12804A', 839, 302], ['#F5B800', 895, 219]].forEach(function (s) { x.fillStyle = s[0]; x.globalAlpha = .92; x.beginPath(); x.moveTo(s[1], 0); x.lineTo(s[1] + 37, 0); x.lineTo(W, s[2]); x.lineTo(W, s[2] + 55); x.closePath(); x.fill(); });
+    x.globalAlpha = 1;
+    if (logo) x.drawImage(logo, 88, 110, 106, 125);
+    x.font = '800 58px ' + F; x.fillStyle = '#F4F6F8'; x.fillText(o.brand[0], 224, 182); var w = x.measureText(o.brand[0]).width;
+    x.fillStyle = '#F5B800'; x.fillText(o.brand[1], 224 + w, 182); w += x.measureText(o.brand[1]).width;
+    x.fillStyle = '#12804A'; rr(224 + w + 14, 146, 64, 44, 10); x.fill(); x.fillStyle = '#FFFFFF'; x.font = '800 30px ' + F; x.fillText('.au', 224 + w + 26, 178);
+    x.fillStyle = '#DCE4EE'; x.font = '600 24px ' + F; x.fillText(o.tag, 226, 220);
+    // game name pill and date
+    var T = title.toUpperCase(); x.font = '800 30px ' + F; var tw = Math.min(x.measureText(T).width, 560);
+    x.fillStyle = '#F5B800'; rr(88, 330, tw + 44, 58, 29); x.fill();
+    x.fillStyle = '#0A1A2F'; x.fillText(T, 110, 370, 560);
+    x.fillStyle = '#A9B8CC'; x.font = '700 32px ' + F; x.fillText(sub, 88 + tw + 70, 370, W - 88 - (88 + tw + 70));
+    // score and headline
+    var y = 470;
+    if (big) { x.fillStyle = won ? '#F5B800' : '#F4F6F8'; x.font = 'italic 900 170px ' + F; x.fillText(big, 80, 560); y = 640; }
+    var hs = big ? 56 : 72; x.fillStyle = '#F4F6F8'; x.font = 'italic 900 ' + hs + 'px ' + F;
+    var hl = wrap(o.headline || '', W - 176);
+    while (hl.length > 3 && hs > 40) { hs -= 4; x.font = 'italic 900 ' + hs + 'px ' + F; hl = wrap(o.headline || '', W - 176); }
+    if (!big) y = 470 + hs;
+    hl.slice(0, 3).forEach(function (l, i) { x.fillText(l, 88, y + i * hs * 1.15); });
+    y += (Math.min(hl.length, 3) - 1) * hs * 1.15 + 90;
+    // rows of squares and lines of text, centred, scaled to fit above the footer
+    var cols = Math.max.apply(null, rows.map(function (r) { return r.t ? r.t.length : 0; }).concat([1])), gap = 14;
+    var sz = Math.min(120, Math.floor((W - 176 - (cols - 1) * gap) / cols)), TS = rows.some(function (r) { return r.t; }) ? 44 : 56;
+    var room = H - 330 - y, need = function () { return rows.reduce(function (a, r) { return a + (r.t ? sz + gap : TS * 1.5); }, 0); };
+    while (need() > room && sz > 36) { sz -= 4; gap = Math.max(8, Math.round(sz * .12)); TS = Math.max(30, TS - 1); }
+    y += Math.max(0, (room - need()) / 2 - 40);
+    rows.forEach(function (r) {
+      if (r.s) {
+        x.font = '800 ' + TS + 'px ' + F; x.fillStyle = '#F4F6F8'; x.textAlign = 'center';
+        wrap(r.s, W - 176).slice(0, 2).forEach(function (l, i) { x.fillText(l, W / 2, y + TS + i * TS * 1.2); if (i) y += TS * 1.2; });
+        x.textAlign = 'left'; y += TS * 1.5; return;
+      }
+      var gw = r.t.length * sz + (r.t.length - 1) * gap, gx = (W - gw) / 2;
+      r.t.forEach(function (v, c) {
+        var px = gx + c * (sz + gap); rr(px, y, sz, sz, Math.round(sz * .17));
+        if (v === 'e') { x.strokeStyle = 'rgba(169,184,204,.35)'; x.lineWidth = 3; x.setLineDash([10, 9]); x.stroke(); x.setLineDash([]); return; }
+        x.fillStyle = FILL[v]; x.fill(); if (v === 'n') { x.strokeStyle = '#2C4A75'; x.lineWidth = 2; x.stroke(); }
+        var k = sz / 92; x.lineCap = 'round'; x.lineJoin = 'round';
+        if (v === 'g') { x.strokeStyle = '#FFFFFF'; x.lineWidth = 9 * k; x.beginPath(); x.moveTo(px + 28 * k, y + 48 * k); x.lineTo(px + 41 * k, y + 61 * k); x.lineTo(px + 66 * k, y + 35 * k); x.stroke(); }
+        if (v === 'r') { x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 8 * k; x.beginPath(); x.moveTo(px + 32 * k, y + 32 * k); x.lineTo(px + 60 * k, y + 60 * k); x.moveTo(px + 60 * k, y + 32 * k); x.lineTo(px + 32 * k, y + 60 * k); x.stroke(); }
+      });
+      y += sz + gap;
+    });
+    // footer
+    var fy = H - 290;
+    x.strokeStyle = '#24406A'; x.lineWidth = 2; x.beginPath(); x.moveTo(88, fy); x.lineTo(W - 88, fy); x.stroke();
+    x.fillStyle = '#F4F6F8'; x.font = '800 38px ' + F; x.fillText(o.cta, 88, fy + 66, W - 176);
+    x.fillStyle = '#F5B800'; x.font = '800 32px ' + F; x.fillText(o.handle, 88, fy + 116);
+    x.fillStyle = '#A9B8CC'; x.font = '700 26px ' + F; x.fillText('A new game every day at midnight, Sydney time.', 88, fy + 164);
+    cv.toBlob(function (b) {
+      var say = function (t) { if (o.note) o.note.textContent = t; };
+      if (!b) { say('Could not make the image here.'); return; }
+      var file = new File([b], o.file, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(function () {}); return; }
+      var plain = function () {
+        var ln = document.createElement('a'); ln.href = URL.createObjectURL(b); ln.download = o.file; document.body.append(ln); ln.click(); ln.remove();
+        setTimeout(function () { URL.revokeObjectURL(ln.href); }, 4000);
+        say('Saved ' + o.file + '. Add it to your story from your photos.');
+      };
+      if (typeof claude !== 'undefined' && claude.use) claude.use('downloads').then(function (dl) {
+        if (!dl) { plain(); return; }
+        return dl.save({ filename: o.file, data: b }).then(function () { say('Saved ' + o.file + '. Add it to your story from your photos.'); }, function (e) { say(e && e.code === 'declined' ? 'Not saved.' : 'Could not save here.'); });
+      }).catch(plain);
+      else plain();
+    }, 'image/png');
+  }
+  var svg = o.mark && o.mark.cloneNode(true);
+  if (!svg) { paint(null); return; }
+  svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', '132'); svg.setAttribute('height', '156');
+  var img = new Image();
+  img.onload = function () { paint(img); };
+  img.onerror = function () { paint(null); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+};
+
+window.SMX = window.SMX || {};
+window.SMX.textStory = function (text, headline, note) {
+  var slug = String(text).split('\n')[0].replace(/^SMXInsider\.au\s*/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  window.insStoryText({ mark: document.querySelector('.smx-mark svg'), brand: ['SMX', 'Insider'], tag: 'SUPERMOTOCROSS  ·  DAILY GAME', text: text, headline: String(headline || '').replace(/^[✓✗]\s*/, ''), cta: 'Can you beat me? Play at smxinsider.au', handle: '@smxinsider.au', file: 'smxinsider-' + (slug || 'daily-game') + '.png', note: note });
+};
 /* More pages, part 3: two more daily games — Higher or Lower, Name the track */
 (() => {
 const MX = window.SMX.more;
@@ -10,10 +122,12 @@ const seeded = (seed) => { let h = 2166136261; for (let i = 0; i < seed.length; 
 const load = (key) => { let s = {}; try { s = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { s = {}; } s.stats = s.stats || { played: 0, won: 0, streak: 0, best: 0 }; return s; };
 const store = (key, s) => { try { localStorage.setItem(key, JSON.stringify(s)); } catch (e) { /* storage blocked */ } };
 const teamRows = () => MX.ok('teams') || [];
-const shareBtn = (text, root) => {
+const shareBtn = (text, root, headline) => {
 const sh = el('button', 'pk-share', 'Share result'); sh.type = 'button'; const note = el('span', 'gp-copied'); note.setAttribute('aria-live', 'polite');
+const sb = el('button', 'pk-share tm-ghost', 'Share to story'); sb.type = 'button';
+sb.addEventListener('click', () => window.SMX.textStory(text(), typeof headline === 'function' ? headline() : (headline || (root.querySelector('b') || {}).textContent || ''), note));
 sh.addEventListener('click', () => { const t = text(); if (navigator.share) navigator.share({ text: t }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { note.textContent = 'Copied. Paste it anywhere.'; }, () => { note.textContent = 'Could not copy here.'; }); });
-const row = el('div', 'gp-share'); row.append(sh, note); root.append(row);
+const row = el('div', 'gp-share'); row.append(sh, sb, note); root.append(row);
 };
 const statsRow = (st) => { const sl = el('div', 'gp-stats'); [['Played', st.stats.played], ['Won', st.stats.won], ['Streak', st.stats.streak], ['Best', st.stats.best]].forEach(([l, v]) => { const d = el('div'); d.append(el('b', null, String(v)), el('span', null, l)); sl.append(d); }); return sl; };
 const finish = (st, won, start) => {
@@ -90,7 +204,7 @@ root.append(showQ(Q[n], n, true));
 } else {
 const res = el('div', 'gp-result ' + (score >= PASS ? 'is-won' : 'is-lost'));
 res.append(el('b', null, (score >= PASS ? '✓ ' : '✗ ') + score + '/' + N), statsRow(st), el('span', 'gp-next', 'New match-ups at midnight (Sydney).'));
-shareBtn(() => `SMXInsider.au Higher or lower #${gameNo(st.day, START)} ${score}/${N}\n` + Q.map((q, i) => (st.picks[i] === (q.va > q.vb ? 'a' : 'b') ? '🟩' : '🟥')).join('') + '\nsmxinsider.au', res);
+shareBtn(() => `SMXInsider.au Higher or lower #${gameNo(st.day, START)} ${score}/${N}\n` + Q.map((q, i) => (st.picks[i] === (q.va > q.vb ? 'a' : 'b') ? '🟩' : '🟥')).join('') + '\nsmxinsider.au', res, score >= PASS ? (score === N ? 'Perfect run!' : 'Great run!') : 'Tough one');
 root.append(res);
 const list = el('ol', 'hl-recap'); Q.forEach((q, i) => { const ok = st.picks[i] === (q.va > q.vb ? 'a' : 'b'); const li = el('li', ok ? 'is-right' : 'is-wrong'); li.append(el('span', null, ok ? '✓' : '✗'), el('span', null, `${q.a} ${q.va} v ${q.vb} ${q.b}`), el('small', null, q.lab)); list.append(li); }); root.append(list);
 }
@@ -153,7 +267,7 @@ root.append(clues);
 if (done) {
 const res = el('div', 'gp-result ' + (st.done === 'won' ? 'is-won' : 'is-lost'));
 res.append(el('b', null, st.done === 'won' ? `✓ ${a.venue}, in ${n}` : `✗ It was ${a.venue}`), statsRow(st), el('span', 'gp-next', 'A new track at midnight (Sydney).'));
-shareBtn(() => `SMXInsider.au Name the track #${gameNo(st.day, START)} ${st.done === 'won' ? n : 'X'}/${MAX}\n` + st.guesses.map((g) => (g === a.venue || sameStadium(g, a) ? '🟩' : '⬛')).join('') + '\nsmxinsider.au', res);
+shareBtn(() => `SMXInsider.au Name the track #${gameNo(st.day, START)} ${st.done === 'won' ? n : 'X'}/${MAX}\n` + st.guesses.map((g) => (g === a.venue || sameStadium(g, a) ? '🟩' : '⬛')).join('') + '\nsmxinsider.au', res, st.done === 'won' ? (n <= 2 ? 'Genius! Named the track.' : 'Named the track!') : 'Stumped me today');
 root.append(res);
 }
 if (n) { const g = el('div', 'cp-guesses'); g.append(el('span', null, 'Your guesses:')); st.guesses.forEach((x) => g.append(el('span', 'cp-g' + (x === a.venue || sameStadium(x, a) ? ' is-right' : ''), x))); root.append(g); }
