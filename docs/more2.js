@@ -790,14 +790,14 @@ const card = el('div', 'hm-game2');
 card.append(el('div', 'hm-g-ico' + (done === 'won' ? ' is-won' : ''), done === 'won' ? '✓' : g.ico || (g.go === 'career' ? '⇢' : '?')));
 const txt = el('div', 'hm-g-txt');
 txt.append(el('span', 'hm-g-k', 'Daily game · #' + no), el('b', 'hm-g-t', g.title));
-txt.append(el('span', 'hm-g-s', hiloTxt ? (done === 'won' ? '✓ ' : '✗ ') + hiloTxt : done === 'won' ? `✓ Solved in ${n}` : done ? '✗ Not today' : n ? (g.go === 'hilo' ? `${n} of ${g.max} answered` : `${g.max - n} of ${g.max} guesses left`) : g.blurb));
+txt.append(el('span', 'hm-g-s' + (n || done ? ' is-status' : ''), hiloTxt ? (done === 'won' ? '✓ ' : '✗ ') + hiloTxt : done === 'won' ? `✓ Solved in ${n}` : done ? '✗ Not today' : n ? (g.go === 'hilo' ? `${n} of ${g.max} answered` : `${g.max - n} of ${g.max} guesses left`) : g.blurb));
 if (done) card.classList.add('is-done');
 const dots = el('div', 'hm-g-dots'); dots.setAttribute('aria-label', `${n} of ${g.max} guesses used`);
 for (let i = 0; i < g.max; i++) dots.append(el('i', i < n ? (done === 'won' && i === n - 1 ? 'is-win' : 'is-used') : null));
 txt.append(dots);
 const side = el('div', 'hm-g-side');
 if (stats.played) { const s2 = el('div', 'hm-g-stats'); [['Played', stats.played], ['Won', stats.won || 0], ['Streak', stats.streak || 0]].forEach(([l, v]) => { const d = el('div'); d.append(el('b', null, String(v)), el('span', null, l)); s2.append(d); }); side.append(s2); }
-const b = el('button', 'pk-share hm-g-btn', done ? 'Result' : n ? 'Keep playing' : 'Play'); b.type = 'button';
+const b = el('button', 'pk-share hm-g-btn', done ? 'Result' : n ? 'Continue' : 'Play'); b.type = 'button';
 b.addEventListener('click', () => go(g.go)); side.append(b);
 card.append(txt, side); grid.append(card);
 });

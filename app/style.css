@@ -1584,3 +1584,19 @@ table[data-source="schedule"] th:nth-child(4), table[data-source="schedule"] td:
 .nt-map { position: relative; display: block; aspect-ratio: 810 / 750; background: #D9DCDF; }
 .nt-map img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; object-fit: initial; }
 .smx-box.is-done .nt-map { aspect-ratio: 810 / 1080; }
+
+/* Daily games on phones: one tidy row per game */
+@media (max-width: 700px) {
+  .hm-games { grid-template-columns: 1fr !important; }
+  .hm-games .hm-game2 { grid-template-columns: auto minmax(0, 1fr) auto !important; gap: 12px !important; padding: 11px 14px !important; border-left: 0 !important; border-top: 1px solid rgba(245,184,0,0.25) !important; }
+  .hm-games .hm-game2:first-child { border-top: 0 !important; }
+  .hm-games .hm-g-ico { width: 40px; height: 40px; font-size: 20px; border-radius: 12px; box-shadow: none; }
+  .hm-games .hm-g-txt { gap: 1px; }
+  .hm-games .hm-g-k { font-size: 10px; letter-spacing: .1em; }
+  .hm-games .hm-g-t { font-size: 17px; }
+  .hm-games .hm-g-s { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hm-games .hm-game2:not(.is-done) .hm-g-s:not(.is-status) { display: none; }
+  .hm-games .hm-g-dots, .hm-games .hm-g-stats { display: none !important; }
+  .hm-games .hm-g-side { grid-column: auto !important; gap: 0; }
+  .hm-games .hm-g-btn { flex: none !important; min-height: 38px; padding: 0 16px; font-size: 14px; }
+}
