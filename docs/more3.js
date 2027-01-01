@@ -161,4 +161,189 @@ if (n) { const g = el('div', 'cp-guesses'); g.append(el('span', null, 'Your gues
 })();
 })();
 
+/* Birthdays: this week on each team page, today on Home (hidden when none), with Story / Post / Caption on the dashboard only */
+(() => {
+// riders' dates of birth, from their Racer X profiles
+const DOB = {"Julien Beaumer": "2006-05-12", "Jorge Prado": "2001-01-05", "Lucas Coenen": "2006-11-09", "Ryder DiFrancesco": "2005-03-28", "Daxton Bennick": "2006-01-12", "Sacha Coenen": "2006-11-09", "Levi Kitchen": "2001-02-16", "Seth Hammaker": "2000-09-29", "Drew Adams": "2008-03-31", "Nick Romano": "2005-03-09", "Nate Thrasher": "2002-12-09", "Aaron Plessinger": "1996-01-25", "Cooper Webb": "1995-11-10", "Haiden Deegan": "2006-01-10", "Jordon Smith": "1995-02-05", "RJ Hampshire": "1996-01-26", "Joey Savatgy": "1994-02-19", "Justin Cooper": "1997-08-31", "Cole Davies": "2007-08-28", "Pierce Brown": "2002-06-03", "Casey Cochran": "2006-06-24", "Caden Dudney": "2009-07-24", "Landen Gordon": "2007-03-29", "Jett Lawrence": "2003-08-07", "Hunter Lawrence": "1999-08-01", "Chance Hymas": "2005-05-25", "Jo Shimoda": "2002-05-16", "Malcolm Stewart": "1992-10-27", "Garrett Marchbanks": "2001-08-26", "Shane McElrath": "1994-08-11", "Benny Bloss": "1997-03-27", "Derek Kelley": "1998-11-18", "Gage Linville": "2003-03-10", "Justin Hill": "1995-05-07", "Ken Roczen": "1994-04-29", "Justin Barcia": "1992-03-25", "Jason Anderson": "1993-02-17", "Jeremy Seewer": "1994-07-18", "Cullin Park": "2001-06-13", "Chase Sexton": "1999-09-23", "Christian Craig": "1991-07-19", "Dean Wilson": "1991-12-28", "Cameron McAdoo": "1997-12-16", "Michael Mosiman": "1999-07-16", "Max Anstie": "1993-04-25", "Devin Simonson": "2001-06-20", "Max Vohland": "2003-03-16", "Keegan Rowley": "2003-10-15", "Coty Schock": "1997-10-12", "Ryder Malinoski": "2007-05-27", "Colt Nichols": "1994-03-22", "Mitchell Harrison": "1998-01-27", "Evan Ferry": "2004-10-12", "Gavin Towers": "2004-05-25", "Jack Chambers": "2002-10-30", "Hamden Hudson": "2004-05-22", "Luke Fauser": "2007-03-09", "Trevor Colip": "2004-01-15", "CJ Benard": "2006-01-18", "Leum Oehlhof": "2006-09-15", "Jaxen Driskell": "2005-05-10", "Carson Mumford": "2001-12-22", "Leo Tucker": "2006-05-04", "Lux Turner": "2005-05-24", "Enzo Temmerman": "2007-01-20", "Dilan Schwartz": "2002-05-08", "Parker Ross": "2005-09-15", "Avery Long": "2005-01-05", "Jalek Swoll": "2000-04-16", "Vince Friese": "1990-10-19", "Mitchell Oldenburg": "1994-07-13"};
+const css = document.createElement('style');
+css.textContent = `
+.smx-bd-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.smx-bd-list li{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--smx-panel);border:1px solid var(--smx-line);border-radius:12px;padding:10px 12px}
+.smx-bd-list li.is-none{display:block;color:var(--smx-muted)}
+.smx-bd-list li.is-today{border-color:var(--smx-accent)}
+.smx-bd-when{font-size:13px;font-weight:800;color:var(--smx-muted)}.smx-bd-list li.is-today .smx-bd-when{color:var(--smx-accent)}
+.smx-bd-who{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:4px 8px;font-weight:700;font-size:15px;min-width:0;text-align:left}
+.smx-bd-cls{padding:2px 8px;border-radius:999px;border:1px solid var(--smx-line);font-size:11.5px;font-weight:700;color:var(--smx-muted)}
+.smx-bd-age{font-size:13px;font-weight:700;color:var(--smx-muted);white-space:nowrap}
+#home-bday.is-none{display:none}
+#home-bday h2{display:flex;align-items:center;gap:10px}
+#home-bday h2 svg{width:24px;height:24px;fill:none;stroke:var(--smx-accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.smx-bd-today{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.smx-bd-today li{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:12px;background:var(--smx-panel);border:1px solid var(--smx-line)}
+.smx-bd-today b{font-size:15px;font-weight:800}.smx-bd-today span{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--smx-muted)}
+.smx-bd-today i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.25)}
+.smx-bd-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.smx-bd-cap{width:100%;box-sizing:border-box;min-height:220px;font:inherit;font-size:14px;color:var(--smx-fg);background:var(--smx-panel);border:1px solid var(--smx-line);border-radius:12px;padding:10px 12px}
+`;
+document.head.append(css);
+const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const today = () => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2])); };
+const next = (d, t) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); if (!m) return null; const y = +m[1], mo = +m[2] - 1, dd = +m[3]; let yr = t.getUTCFullYear();
+  const on = (Y) => { const lp = (Y % 4 === 0 && Y % 100 !== 0) || Y % 400 === 0; return new Date(Date.UTC(Y, mo, mo === 1 && dd === 29 && !lp ? 28 : dd)); };
+  let n = on(yr); if (n < t) n = on(++yr); return { date: n, days: Math.round((n - t) / 864e5), age: yr - y }; };
+const clsOf = (r) => r.cls === 'TBA' ? '' : r.cls + (r.note && /250SX (East|West)/.test(r.note) ? ' ' + r.note.replace('250SX ', '') : '');
+const fmt = new Intl.DateTimeFormat('en-AU', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
+
+// ---- team page: birthdays in the next 7 days ----
+const tv = document.getElementById('team-view'), fav = tv && tv.querySelector('.smx-fav-row');
+const tsec = mk('section', 'smx-box'); tsec.id = 'team-bday';
+tsec.append(mk('h2', null, 'Birthdays this week'), mk('p', 'sub', 'Riders with a birthday today or in the next 6 days, in Sydney time.'));
+const tul = mk('ul', 'smx-bd-list'); tsec.append(tul);
+if (fav) fav.after(tsec);
+function drawTeam() {
+  tul.replaceChildren();
+  if (dash.data('teams').status !== 'ok') { tul.append(mk('li', 'is-none', 'Loading…')); return; }
+  const t = window.SMX.curTeam(); if (!t) return;
+  const d0 = today(), list = [];
+  t.riders.forEach((r) => { const b = next(DOB[r.rider], d0); if (b && b.days < 7) list.push({ ...b, r }); });
+  if (!list.length) { tul.append(mk('li', 'is-none', 'No birthdays in the next 7 days.')); return; }
+  list.sort((a, b) => a.days - b.days || a.r.rider.localeCompare(b.r.rider)).forEach((b) => {
+    const li = mk('li', b.days === 0 ? 'is-today' : null);
+    const who = mk('span', 'smx-bd-who'); who.append(window.SMX.nameBtn(b.r.rider)); if (clsOf(b.r)) who.append(mk('span', 'smx-bd-cls', clsOf(b.r)));
+    li.append(mk('span', 'smx-bd-when', b.days === 0 ? 'Today' : b.days === 1 ? 'Tomorrow' : fmt.format(b.date)), who, mk('span', 'smx-bd-age', (b.days === 0 ? 'Turns ' : 'Turning ') + b.age));
+    tul.append(li);
+  });
+}
+
+// ---- Home: every rider whose birthday is today ----
+const hg = document.getElementById('home-game');
+const hsec = mk('section', 'smx-box smx-nofold is-none'); hsec.id = 'home-bday'; hsec.setAttribute('aria-labelledby', 'home-bday-h');
+const hh = mk('h2'); hh.id = 'home-bday-h';
+hh.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16c1.2 1 2.4 1 3.5 0s2.3-1 3.5 0 2.3 1 3.5 0 2.3-1 3.5 0M12 12V8M12 5.5c.9-.9.9-1.9 0-2.5-.9.6-.9 1.6 0 2.5z"/></svg>';
+hh.append('Birthdays today');
+const hul = mk('ul', 'smx-bd-today'), acts = mk('div', 'smx-bd-acts'), panel = mk('div', 'smx-ig-panel'); panel.hidden = true;
+hsec.append(hh, hul, acts, panel);
+if (hg) hg.after(hsec);
+let TODAY = [];
+function drawHome() {
+  hul.replaceChildren(); TODAY = [];
+  if (dash.data('teams').status === 'ok') {
+    const d0 = today();
+    window.SMX.teamList().forEach((t) => t.riders.forEach((r) => { const b = next(DOB[r.rider], d0); if (b && b.days === 0) TODAY.push({ ...b, r, t }); }));
+  }
+  TODAY.sort((a, b) => a.r.rider.localeCompare(b.r.rider));
+  hsec.classList.toggle('is-none', !TODAY.length);
+  TODAY.forEach((b) => {
+    const li = mk('li'), nm = mk('b'); nm.append(window.SMX.nameBtn(b.r.rider));
+    const c = (window.SMX.mfr[b.t.mfr] || [])[1] || '#A9B8CC', dot = mk('i'); dot.style.background = c;
+    const line = mk('span'); line.append(dot, b.t.team + (clsOf(b.r) ? ' · ' + clsOf(b.r) : '') + ' · turns ' + b.age);
+    li.append(nm, line); hul.append(li);
+  });
+}
+
+// ---- Story / Post graphics and a caption (the website hides .smx-ig-btn and .smx-ig-panel) ----
+const NAVY = '#0A1A2F', PANEL = '#10243F', LINE = '#24406A', FG = '#F4F6F8', MUTED = '#A9B8CC', GOLD = '#F5B800', GREEN = '#12804A';
+const SHIELD = 'M66 4 L124 22 V78 C124 114 98 138 66 152 C34 138 8 114 8 78 V22 Z';
+const rr = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+function logo(ctx, x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const p = new Path2D(SHIELD); ctx.fillStyle = GREEN; ctx.fill(p);
+  ctx.save(); ctx.clip(p); for (let r = 0; r < 2; r++) for (let i = 0; i < 13; i++) { ctx.fillStyle = (i + r) % 2 ? NAVY : '#FFFFFF'; ctx.fillRect(8 + i * 9, 22 + r * 7, 9, 7); } ctx.restore();
+  ctx.fillStyle = GOLD; ctx.fillRect(33, 80, 18, 38); ctx.fillRect(81, 92, 18, 26); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(57, 58, 18, 60); ctx.fillRect(28, 118, 76, 5);
+  ctx.lineWidth = 7; ctx.strokeStyle = GOLD; ctx.stroke(p); ctx.restore();
+}
+const fitF = (ctx, text, style, start, min, maxW, fam) => { for (let s = start; s > min; s -= 2) { ctx.font = `${style} ${s}px ${fam}`; if (ctx.measureText(text).width <= maxW) return s; } ctx.font = `${style} ${min}px ${fam}`; return min; };
+async function render(kind) {
+  const W = 1080, H = kind === 'story' ? 1920 : 1350, S = kind === 'story', X = 88, MAXW = W - X * 2;
+  const fam = getComputedStyle(document.getElementById('smx')).fontFamily || 'system-ui, sans-serif';
+  try { await document.fonts.ready; } catch (e) { /* ok */ }
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(W * 0.85, H * 0.12, 40, W * 0.85, H * 0.12, 1100); g.addColorStop(0, GOLD + '55'); g.addColorStop(1, GOLD + '00'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const g2 = ctx.createLinearGradient(0, H * 0.55, 0, H); g2.addColorStop(0, 'rgba(18,128,74,0)'); g2.addColorStop(1, 'rgba(18,128,74,0.28)'); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = GREEN; ctx.fillRect(0, 0, W / 2, 12); ctx.fillStyle = GOLD; ctx.fillRect(W / 2, 0, W / 2, 12);
+  // brand
+  const by = S ? 200 : 60; logo(ctx, X, by, 0.8);
+  ctx.font = `800 58px ${fam}`; ctx.fillStyle = FG; ctx.fillText('SMX', X + 141, by + 67); let bx = X + 141 + ctx.measureText('SMX').width;
+  ctx.fillStyle = GOLD; ctx.fillText('Insider', bx, by + 67); bx += ctx.measureText('Insider').width + 14;
+  ctx.font = `800 30px ${fam}`; const aw = ctx.measureText('.au').width + 24; rr(ctx, bx, by + 31, aw, 44, 10); ctx.fillStyle = GREEN; ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.fillText('.au', bx + 12, by + 64);
+  ctx.font = `600 24px ${fam}`; ctx.fillStyle = MUTED; ctx.fillText('SUPERMOTOCROSS 2027 · BIRTHDAYS', X + 142, by + 109);
+  // kicker + date
+  let y = S ? 470 : 300;
+  ctx.font = `800 30px ${fam}`; const kw = ctx.measureText('BIRTHDAYS TODAY').width + 40; rr(ctx, X, y - 38, kw, 54, 27); ctx.fillStyle = GOLD; ctx.fill(); ctx.fillStyle = NAVY; ctx.fillText('BIRTHDAYS TODAY', X + 20, y - 1);
+  const dstr = new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).replace(',', '').toUpperCase();
+  ctx.font = `700 30px ${fam}`; ctx.fillStyle = MUTED; ctx.fillText(dstr, X + kw + 22, y - 1);
+  // headline
+  y += S ? 60 : 40;
+  if (S) { ctx.font = `italic 900 150px ${fam}`; ctx.fillStyle = FG; ctx.fillText('HAPPY', X, y + 130); ctx.fillStyle = GOLD; ctx.fillText('BIRTHDAY', X, y + 260); y += 300; }
+  else { fitF(ctx, 'HAPPY BIRTHDAY', 'italic 900', 118, 60, MAXW, fam); ctx.fillStyle = FG; ctx.fillText('HAPPY ', X, y + 100); const w0 = ctx.measureText('HAPPY ').width; ctx.fillStyle = GOLD; ctx.fillText('BIRTHDAY', X + w0, y + 100); y += 136; }
+  ctx.fillStyle = GOLD; ctx.fillRect(X, y, 140, 8); y += 44;
+  // rider cards
+  const foot = H - (S ? 268 : 110), n = TODAY.length || 1, room = foot - 50 - y;
+  const gap = n > 1 ? 16 : 0, ch = Math.min(S ? 220 : 190, (room - gap * (n - 1)) / n), k = Math.min(1, ch / 190);
+  TODAY.forEach((b) => {
+    const col = (window.SMX.mfr[b.t.mfr] || [])[1] || MUTED;
+    rr(ctx, X, y, MAXW, ch, 22); ctx.fillStyle = PANEL; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = LINE; ctx.stroke();
+    ctx.fillStyle = col; rr(ctx, X + 24, y + ch * 0.2, 12, ch * 0.6, 6); ctx.fill();
+    const as = Math.round(100 * k), ax = X + MAXW - 30;
+    ctx.textAlign = 'right'; ctx.font = `800 ${Math.round(22 * k + 4)}px ${fam}`; ctx.fillStyle = MUTED; ctx.fillText('TURNS', ax, y + ch / 2 - as * 0.42);
+    ctx.font = `italic 900 ${as}px ${fam}`; ctx.fillStyle = GOLD; ctx.fillText(String(b.age), ax, y + ch / 2 + as * 0.5); ctx.textAlign = 'left';
+    const nm = b.r.rider.toUpperCase(), IW = MAXW - 64 - 220;
+    const ns = fitF(ctx, nm, 'italic 900', Math.round(64 * k + 6), 24, IW, fam); ctx.fillStyle = FG; ctx.fillText(nm, X + 62, y + ch / 2 - 4);
+    const sub = b.t.team + (clsOf(b.r) ? ' · ' + clsOf(b.r) : '');
+    fitF(ctx, sub, '700', Math.round(28 * k + 4), 16, IW, fam); ctx.fillStyle = '#C9D3DF'; ctx.fillText(sub, X + 62, y + ch / 2 + ns * 0.35 + 18);
+    y += ch + gap;
+  });
+  // footer
+  ctx.fillStyle = LINE; ctx.fillRect(X, foot - 52, MAXW, 2);
+  ctx.font = `700 28px ${fam}`; ctx.fillStyle = MUTED; ctx.fillText('Happy birthday from SMXInsider.au', X, foot);
+  ctx.font = `900 30px ${fam}`; ctx.fillStyle = GOLD; const hd = '@smxinsider.au'; ctx.fillText(hd, X + MAXW - ctx.measureText(hd).width, foot);
+  return cv;
+}
+const tag = (s) => '#' + String(s).replace(/[^A-Za-z0-9]/g, '');
+function caption() {
+  const L = ['🎂 HAPPY BIRTHDAY', '', 'Birthday wishes today to:'];
+  TODAY.forEach((b) => L.push('• ' + b.r.rider + ' (' + b.t.team + '), ' + b.age + ' today'));
+  L.push('', 'Drop your birthday wishes below 👇', '');
+  const tags = ['#SMX', '#HappyBirthday', ...[...new Set(TODAY.map((b) => tag(b.r.rider)))].slice(0, 2), '#Supercross', '#SMXInsider'];
+  L.push([...new Set(tags)].slice(0, 5).join(' ')); return L.join('\n');
+}
+async function showGraphic(kind) {
+  panel.hidden = false; panel.replaceChildren(); const note = mk('p', 'sub', 'Making the graphic…'); panel.append(note);
+  let cv; try { cv = await render(kind); } catch (e) { note.textContent = 'Could not make the graphic.'; return; }
+  const img = mk('img'); img.src = cv.toDataURL('image/png'); img.alt = 'Instagram ' + kind + ' graphic: happy birthday to ' + TODAY.map((b) => b.r.rider).join(', ');
+  img.style.cssText = 'width:min(100%,' + (kind === 'story' ? 320 : 420) + 'px);height:auto;border-radius:12px;border:1px solid var(--smx-line)';
+  const row = mk('div', 'smx-bd-acts'), save = mk('button', 'smx-ig-btn', 'Save image'), close = mk('button', 'smx-ig-btn', 'Close'); save.type = close.type = 'button'; row.append(save, close);
+  note.textContent = kind === 'story' ? '1080 × 1920 Instagram story.' : '1080 × 1350 Instagram post.';
+  panel.replaceChildren(img, row, note);
+  close.addEventListener('click', () => { panel.replaceChildren(); panel.hidden = true; });
+  let dl = null; try { dl = (typeof claude !== 'undefined' && claude.use) ? await claude.use('downloads') : null; } catch (e) { dl = null; }
+  if (!dl) { save.hidden = true; note.textContent += ' Press and hold (or right-click) the image to save it.'; return; }
+  save.addEventListener('click', () => { save.disabled = true; cv.toBlob(async (blob) => {
+    const name = 'smxinsider-birthdays-' + new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney' }).format(new Date()) + '-' + kind + '.png';
+    try { await dl.save({ filename: name, data: blob }); note.textContent = 'Saved ' + name + '.'; } catch (e) { note.textContent = e && e.code === 'declined' ? 'Not saved.' : 'Could not save here: press and hold (or right-click) the image to save it.'; }
+    save.disabled = false; }, 'image/png'); });
+}
+function showCaption() {
+  panel.hidden = false; const ta = mk('textarea', 'smx-bd-cap'); ta.rows = 11; ta.value = caption(); ta.setAttribute('aria-label', "Instagram caption for today's birthdays");
+  const row = mk('div', 'smx-bd-acts'), copy = mk('button', 'smx-ig-btn', 'Copy caption'), close = mk('button', 'smx-ig-btn', 'Close'), note = mk('span', 'sub'); copy.type = close.type = 'button'; row.append(copy, close, note);
+  panel.replaceChildren(ta, row);
+  close.addEventListener('click', () => { panel.replaceChildren(); panel.hidden = true; });
+  copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(ta.value); note.textContent = 'Copied.'; } catch (e) { ta.focus(); ta.select(); note.textContent = 'Select the text and copy it.'; } });
+}
+[['story', 'Story graphic'], ['post', 'Post graphic'], ['caption', 'Caption']].forEach(([k, lab]) => {
+  const b = mk('button', 'smx-ig-btn', lab); b.type = 'button';
+  b.addEventListener('click', () => { if (!TODAY.length) return; if (k === 'caption') showCaption(); else showGraphic(k); });
+  acts.append(b);
+});
+
+// ---- keep both up to date ----
+const go = () => { try { drawTeam(); drawHome(); } catch (e) { /* data not ready */ } };
+const pick = window.SMX.pickTeam; window.SMX.pickTeam = function () { const r = pick.apply(this, arguments); try { drawTeam(); } catch (e) { /* ok */ } return r; };
+let ready = false, last = today().getTime();
+const tick = setInterval(() => { if (!ready && dash.data('teams').status === 'ok') { ready = true; go(); } }, 400);
+setInterval(() => { const t = today().getTime(); if (t !== last) { last = t; go(); } }, 60000);
+void tick; go();
+})();
+
 })();
