@@ -1600,3 +1600,7 @@ table[data-source="schedule"] th:nth-child(4), table[data-source="schedule"] td:
   .hm-games .hm-g-side { grid-column: auto !important; gap: 0; }
   .hm-games .hm-g-btn { flex: none !important; min-height: 38px; padding: 0 16px; font-size: 14px; }
 }
+
+.cmp-share { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 4px; }
+.cmp-share-btn { min-width: 120px; }
+.cmp-share-link { font: inherit; font-size: 13px; width: min(100%, 360px); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--smx-line); background: var(--smx-panel); color: var(--smx-fg); }

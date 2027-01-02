@@ -201,6 +201,8 @@ out.append(block('Their riders’ 2026 results', [['Wins', sa.w, sb.w, true, n0,
 out.append(block('Best 2026 championship finish', [
 ['450 class', sa.b450, sb.b450, false, ord], ['250 class', sa.b250, sb.b250, false, ord], ['Avg finish, last 5', sa.avg, sb.avg, false, n0]
 ]));
+out.append(window.SMX.shareCmp({ key: 't', a, b, label: `${shortTeam(a)} v ${shortTeam(b)}`, file: 'smxinsider-teams-' + norm(shortTeam(a)).replace(/\W+/g, '-') + '-v-' + norm(shortTeam(b)).replace(/\W+/g, '-'), render: (fmt) => render(fmt, sa, sb),
+text: `${shortTeam(a)} v ${shortTeam(b)}: their 2027 riders won ${sa.w}–${sb.w} races and took ${sa.p}–${sb.p} podiums in 2026. Compare any two teams on SMXInsider.au` }));
 out.append(igButtons(`${shortTeam(a)} v ${shortTeam(b)}`, (fmt) => render(fmt, sa, sb), () => caption(sa, sb), 'teams-' + norm(shortTeam(a)).replace(/\W+/g, '-') + '-v-' + norm(shortTeam(b)).replace(/\W+/g, '-')));
 out.append(el('p', 'sub cmp-note', 'Each team’s announced 2027 riders, and what those riders did across all 31 rounds of 2026 (overall results, either class). Championship finishes are from the final 2026 standings. Riders still to be announced aren’t counted.'));
 });
@@ -208,6 +210,7 @@ const go = () => dash.draw('tc-out');
 [A, B].forEach((i) => { i.addEventListener('change', go); i.addEventListener('input', () => { if (resolve(i.value)) go(); }); });
 document.getElementById('tc-swap').addEventListener('click', () => { const t = A.value; A.value = B.value; B.value = t; go(); });
 document.querySelectorAll('.tc-quick button').forEach((b) => b.addEventListener('click', () => { A.value = b.dataset.a; B.value = b.dataset.b; go(); }));
+window.SMX.openShared('t', 'tcompare', A, B, go);
 })();
 
 /* ---------- Rider rankings ---------- */
@@ -807,7 +810,7 @@ box.append(grid);
 });
 dash.draw('home-tools', (grid) => {
 grid.replaceChildren();
-document.querySelectorAll('#more .smx-mlink').forEach((m) => {
+document.querySelectorAll('#play .smx-mlink, #more .smx-mlink').forEach((m) => {
 const k = m.dataset.go; if (!['pickteam', 'pick', 'compare', 'tcompare', 'calc', 'picks'].includes(k)) return;
 const b = m.cloneNode(true); b.classList.add('hm-tool'); if (k === 'calc') { const t = b.querySelector('.ml-txt b'); if (t) t.textContent = 'Title calculator'; }
 b.addEventListener('click', () => go(k));

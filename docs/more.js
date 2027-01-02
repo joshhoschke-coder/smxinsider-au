@@ -42,6 +42,35 @@ from: pr && pr.hometown ? pr.hometown : '—', t26: pr && pr.team_2026 ? pr.team
 };
 const el = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
 
+/* Share button for the compare pages: the 1080×1350 picture, a short line and a link back to this match-up on smxinsider.au */
+window.SMX.shareCmp = (o) => {
+const row = el('div', 'cmp-share');
+const btn = el('button', 'pk-share cmp-share-btn', 'Share'); btn.type = 'button'; btn.setAttribute('aria-label', 'Share ' + o.label);
+const note = el('span', 'gp-copied'); note.setAttribute('aria-live', 'polite');
+const url = 'https://smxinsider.au/?' + o.key + '=' + encodeURIComponent(o.a) + '|' + encodeURIComponent(o.b);
+const text = o.text + '\n' + url;
+const copy = async () => { try { await navigator.clipboard.writeText(text); note.textContent = 'Link copied. Paste it anywhere.'; } catch (e) { note.replaceChildren(); const i = el('input', 'cmp-share-link'); i.value = url; i.readOnly = true; i.setAttribute('aria-label', 'Link to this comparison'); note.append(i); i.select(); } };
+btn.addEventListener('click', async () => {
+note.textContent = '';
+if (navigator.share) {
+let file = null;
+if (navigator.canShare) { try { const cv = await o.render('post'); const blob = await new Promise((r) => cv.toBlob(r, 'image/png')); file = blob ? new File([blob], o.file + '.png', { type: 'image/png' }) : null; } catch (e) { file = null; } }
+const data = file && navigator.canShare({ files: [file] }) ? { files: [file], text } : { title: o.label + ' · SMXInsider.au', text: o.text, url };
+try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+}
+copy();
+});
+row.append(btn, note); return row;
+};
+/* open a shared match-up: ?c=Rider|Rider or ?t=Team|Team */
+window.SMX.openShared = (key, tab, A, B, go) => {
+let q = null; try { q = new URLSearchParams(location.search).get(key); } catch (e) { q = null; }
+if (!q || q.indexOf('|') < 0) return;
+const [a, b] = q.split('|'); A.value = a; B.value = b;
+const open = () => { const nav = document.getElementById('nav-' + tab); if (nav) nav.click(); go(); };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(open, 0)); else setTimeout(open, 0);
+};
+
 /* Instagram post and story of a comparison (dashboard only: the public site hides these buttons) */
 const shortTeam = (t) => String(t || '').replace(/^Monster Energy /, '').replace(/ Factory Racing$/, '').replace(/ Racing$/, ' Racing');
 const shortName = (n, other) => { const p = n.split(' '), q = other.split(' '); const sur = p.slice(1).join(' '); return sur && sur === q.slice(1).join(' ') ? p[0][0] + '. ' + sur : (sur || n); };
@@ -212,12 +241,15 @@ out.append(block('2026 championships', [
 ['Avg finish, last 5', sa.avg, sb.avg, false, (v) => String(v)]
 ]));
 out.append(igActs(a, b, sa, sb));
+out.append(window.SMX.shareCmp({ key: 'c', a, b, label: `${a} v ${b}`, file: `smxinsider-${norm(a)}-v-${norm(b)}`, render: (fmt) => cmpRender(fmt, a, b, sa, sb),
+text: `${a} v ${b}, 2026 head to head: ${sa.w}–${sb.w} wins, ${sa.p}–${sb.p} podiums. Compare any two riders on SMXInsider.au` }));
 out.append(el('p', 'sub cmp-note', 'Wins, podiums and top 10s are overall results across all 31 rounds of 2026, in whichever class each rider raced. Championship finishes are from the final 2026 standings (top 20 shown). Tap a name for the full profile.'));
 });
 const go = () => dash.draw('cmp-out');
 [A, B].forEach((i) => { i.addEventListener('change', go); i.addEventListener('input', () => { if (resolve(i.value)) go(); }); });
 document.getElementById('cmp-swap').addEventListener('click', () => { const t = A.value; A.value = B.value; B.value = t; go(); });
 document.querySelectorAll('.cmp-quick button').forEach((b) => b.addEventListener('click', () => { A.value = b.dataset.a; B.value = b.dataset.b; go(); }));
+window.SMX.openShared('c', 'compare', A, B, go);
 })();
 
 
