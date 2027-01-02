@@ -293,7 +293,7 @@
 <section class="smx-box">
 <h2>Profile</h2>
 <dl class="smx-dl smx-rprof" data-draw="rider-prof" data-source="rider_profiles"></dl>
-<p class="sub smx-rprof-note">"From" is the hometown on the official 2026 SMX entry lists, which isn't always where a rider was born. Birth year and previous teams were compiled by Claude and are left as "Not confirmed" where unsure.</p>
+<p class="sub smx-rprof-note">"From" is the hometown on the official 2026 SMX entry lists. Date and place of birth come from Racer X and team rider bios (checked Jan 2027). Previous teams were compiled by Claude and are left as "Not confirmed" where unsure.</p>
 </section>
 <section class="smx-box">
 <h2>Signings</h2>
@@ -429,7 +429,8 @@
 </div>
 <dl class="smx-dl">
 <div><dt>Age in 2027</dt><dd data-draw="rc-field" data-key="age_2027" data-source="rider_profiles" data-field="age_2027">—</dd></div>
-<div><dt>Born</dt><dd data-draw="rc-field" data-key="born_year" data-source="rider_profiles" data-field="born_year">—</dd></div>
+<div><dt>Born</dt><dd data-draw="rc-field" data-key="born_text" data-source="rider_profiles" data-field="born_text">—</dd></div>
+<div><dt>Birthplace</dt><dd data-draw="rc-field" data-key="birthplace" data-source="rider_profiles" data-field="birthplace">—</dd></div>
 <div><dt>From</dt><dd data-draw="rc-field" data-key="hometown" data-source="rider_profiles" data-field="hometown">—</dd></div>
 <div><dt>2026 team</dt><dd data-draw="rc-field" data-key="team_2026" data-source="rider_profiles" data-field="team_2026">—</dd></div>
 <div class="wide"><dt>Previous teams</dt><dd data-draw="rc-field" data-key="previous_teams" data-source="rider_profiles" data-field="previous_teams">—</dd></div>
@@ -437,7 +438,7 @@
 </dl>
 <section class="smx-l5" aria-labelledby="rc-l5-h"><h4 id="rc-l5-h">Last 5 races</h4><ol class="smx-l5-list" data-draw="rc-last5" data-source="rider_profiles"></ol></section>
 <p class="smx-dlg-note" data-draw="rc-field" data-key="note" data-source="rider_profiles" data-field="note">—</p>
-<p class="sub">"From" is the hometown on the official 2026 SMX entry lists, which isn't always where a rider was born. Birth year, previous teams and titles were compiled by Claude and are left as "Not confirmed" where unsure.</p>
+<p class="sub">"From" is the hometown on the official 2026 SMX entry lists. Date and place of birth come from Racer X and team rider bios (checked Jan 2027). Previous teams and titles were compiled by Claude and are left as "Not confirmed" where unsure.</p>
 <div class="smx-dlg-foot"><span>Sources: SMX entry lists and results, Racer X</span><b>@smxinsider.au</b></div>
 </dialog>
 
@@ -1403,8 +1404,11 @@ if (hit) res.push(`${ord(hit.pos)} ${label} (${hit.points} pts)`);
 if (hit && !mfr && hit.manufacturer) mfr = hit.manufacturer;
 });
 const by = r.born_year == null || r.born_year === '' ? null : +r.born_year;
+const bd = /^\d{4}-\d\d-\d\d$/.test(r.born || '') ? r.born : null;
+const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const bt = bd ? (+bd.slice(8)) + ' ' + MO[+bd.slice(5, 7) - 1] + ' ' + bd.slice(0, 4) : (by ? String(by) : null);
 return {
-rider: r.rider, keys: keys.join('|'), born_year: by, age_2027: by ? 2027 - by : null,
+rider: r.rider, keys: keys.join('|'), born_year: by, born: bd, born_text: bt, birthplace: r.birthplace || null, age_2027: by ? 2027 - by : null,
 hometown: r.hometown || null, team_2026: r.team_2026 || null, previous_teams: r.previous_teams || null,
 note: r.note || null, manufacturer: teamMfr(r.team_2026) || mfr, results_2026: res.length ? res.join(' · ') : null
 };
@@ -1887,7 +1891,7 @@ const r = window.SMX.curRider(); if (!r) return;
 const prof = window.SMX.riderProfile(r.name);
 const t27 = r.team ? r.team + (r.cls && r.cls !== 'TBA' ? ' · ' + r.cls : '') : null;
 const res = (prof && prof.results_2026) || window.SMX.results2026(r.name);
-const fields = [['Age in 2027', prof && prof.age_2027], ['Born', prof && prof.born_year], ['From', prof && prof.hometown], ['2026 team', prof && prof.team_2026], ['2027 team', t27 || 'Not announced yet'], ['Previous teams', prof && prof.previous_teams, 'wide'], ['2026 results', res, 'wide']];
+const fields = [['Age in 2027', prof && prof.age_2027], ['Born', prof && prof.born_text], ['Birthplace', prof && prof.birthplace], ['From', prof && prof.hometown], ['2026 team', prof && prof.team_2026], ['2027 team', t27 || 'Not announced yet'], ['Previous teams', prof && prof.previous_teams, 'wide'], ['2026 results', res, 'wide']];
 fields.forEach(([lab, v, w]) => {
 if (!prof && v == null) return;
 const d = document.createElement('div'); if (w) d.className = w;
