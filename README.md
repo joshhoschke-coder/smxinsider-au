@@ -9,3 +9,5 @@ The public website at **https://smxinsider.au**: the SMXInsider.au SuperMotocros
 - `build.py` builds `docs/`; `sync.py` copies new dashboard files and data in (see its header)
 
 A scheduled task runs `sync.py` a few times a day and pushes any changes.
+
+`shell/analytics.html` also holds the game counter: it adds one to a private daily total when a game is started or finished (no names, IDs or cookies). It is added to the public page only.

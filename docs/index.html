@@ -3157,5 +3157,68 @@ document.addEventListener('cancel', function (e) { var d = e.target; if (d && d.
 
 </div>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9d67c3f35c604fb88806b0571bb1052e"}'></script><!-- End Cloudflare Web Analytics -->
+<script>
+// Game counter: adds one to a private daily total when a daily game is started or finished.
+// Sends only the game's name and "start" or "finish": no names, IDs or cookies. Shows nothing on the page.
+(function () {
+  if (!/(^|\.)(league|cricket|smx)insider\.au$/.test(location.hostname)) return;
+  var URL_ = 'https://insider-plays.insiderau.workers.dev/play';
+  function len(x) { return (x && x.length) || 0; }
+  function one(id, moves) { return function (s) { return [{ id: id, mode: 'daily', round: s.day, moves: moves(s), done: !!s.done }]; }; }
+  function guesses(s) { return len(s.guesses); }
+  // Cricket keeps today's round and the practice round together: 'over' says when each has ended
+  function two(id, move, round, over) {
+    return function (s) {
+      return ['daily', 'practice'].filter(function (m) { return s[m]; }).map(function (m) {
+        var r = s[m];
+        return { id: id, mode: m, round: m === 'daily' ? r.day : round(r), moves: len(r[move]), done: !!over(r, m) };
+      });
+    };
+  }
+  var GAMES = {
+    'leagueinsider-guess': one('guess', guesses),
+    'leagueinsider-career': one('career', guesses),
+    'leagueinsider-grid': one('grid', function (s) { return s.used; }),
+    'leagueinsider-conn': one('conn', function (s) { return len(s.tries); }),
+    'leagueinsider-hilo': one('hilo', function (s) { return s.n || s.last || s.done ? 1 : 0; }),
+    'leagueinsider-squadgame': one('squad', function (s) { return s.t0 ? 1 : 0; }),
+    'leagueinsider-coachgame': one('coach', guesses),
+    'leagueinsider-scoreg': one('score', function (s) { return s.done ? 1 : 0; }),
+    'leagueinsider-venueg': one('venue', guesses),
+    'bbl-guess': two('guess', 'g', function (r) { return r.a; }, function (r) { return r.done; }),
+    'bbl-career': two('career', 'g', function (r) { return r.a; }, function (r, m) {
+      return len(r.g) >= 8 || (m === 'practice' ? len(r.g) && r.g.indexOf(r.a) >= 0 : len(r.g) && ((window.cpStat && window.cpStat()) || {}).over);
+    }),
+    'bbl-hilo': two('hilo', 'a', function (r) { return JSON.stringify(r.c); }, function (r, m) {
+      return len(r.a) && (r.a.indexOf(0) >= 0 || len(r.a) >= (m === 'daily' ? 10 : len(r.c) - 1));
+    }),
+    'bbl-mystery': two('mystery', 'g', function (r) { return r.q; }, function (r) { return r.done; }),
+    'smxinsider-guess': one('guess', guesses),
+    'smxinsider-career': one('career', guesses),
+    'smxinsider-hilo': one('hilo', function (s) { return len(s.picks); }),
+    'smxinsider-track': one('track', guesses)
+  };
+  function rounds(key) {
+    try { var s = JSON.parse(localStorage.getItem(key) || 'null'); return s ? GAMES[key](s) : []; } catch (e) { return []; }
+  }
+  function send(r, event) {
+    try {
+      fetch(URL_, { method: 'POST', body: JSON.stringify({ game: r.id, mode: r.mode, event: event }), keepalive: true, credentials: 'omit' }).catch(function () {});
+    } catch (e) { /* never get in the way of the game */ }
+  }
+  // the games save after every move: compare each save with the one before it
+  var save = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (key) {
+    if (!Object.prototype.hasOwnProperty.call(GAMES, key)) return save.apply(this, arguments);
+    var before = rounds(key), out = save.apply(this, arguments);
+    rounds(key).forEach(function (r) {
+      var b = before.filter(function (x) { return x.mode === r.mode && x.round === r.round; })[0] || {};
+      if (r.moves && !b.moves) send(r, 'start');
+      if (r.done && !b.done) send(r, 'finish');
+    });
+    return out;
+  };
+})();
+</script>
 </body>
 </html>
